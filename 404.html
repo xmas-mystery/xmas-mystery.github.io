@@ -103,6 +103,29 @@
   .result { margin-top: 12px; }
   .result.bad { color: var(--stamp); font-style: italic; }
 
+  .welcome { text-align: center; padding: 8px 4px 0; }
+  .welcome .crest { width: 92px; height: 92px; margin: 0 auto 10px; display: block; filter: drop-shadow(0 0 14px rgba(201,162,74,.35)); }
+  .welcome .disclaimer {
+    text-align: left; margin: 22px 0 26px; padding: 18px 18px 14px; color: var(--ink);
+    background: var(--paper); border-radius: 4px; box-shadow: 0 14px 30px rgba(0,0,0,.4), inset 0 0 0 1px var(--paper-edge);
+    font-family: "Special Elite", monospace; font-size: 15px; line-height: 1.65; position: relative;
+  }
+  .welcome .disclaimer .label { margin-top: 0; }
+  .welcome .disclaimer p { margin: 0 0 .7em; }
+  .welcome .intro { font-style: italic; color: #d8cdb0; font-size: 20px; margin: 0; }
+  .seal {
+    width: 112px; height: 112px; border-radius: 50%; margin: 6px auto 10px; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #c8383d, #8e1b20 60%, #6b1015);
+    box-shadow: 0 6px 18px rgba(0,0,0,.5), inset 0 -4px 10px rgba(0,0,0,.35), inset 0 3px 6px rgba(255,255,255,.18);
+    border: none; padding: 0; cursor: pointer; transition: transform .2s;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  .seal:hover { background: radial-gradient(circle at 35% 30%, #d0424a, #96202a 60%, #6b1015); transform: scale(1.04); }
+  .seal svg { width: 58px; height: 58px; }
+  .seal.broken { animation: crack .7s ease forwards; }
+  .seal-hint { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-soft); margin: 0; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 0 rgba(201,162,74,.45); } 50% { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 12px rgba(201,162,74,0); } }
+  @keyframes crack { 0% { transform: scale(1) rotate(0); opacity: 1; } 40% { transform: scale(1.12) rotate(-8deg); } 100% { transform: scale(.4) rotate(25deg); opacity: 0; } }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -198,6 +221,27 @@
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
+  const STAR = (fill, extra = "") => `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="${fill}" d="M0,-46 L9,-22 L33,-33 L22,-9 L46,0 L22,9 L33,33 L9,22 L0,46 L-9,22 L-33,33 L-22,9 L-46,0 L-22,-9 L-33,-33 L-9,-22Z"/>${extra}</svg>`;
+
+  function welcome(c) {
+    const w = c.welcome;
+    document.title = "The Christmas Mystery";
+    document.getElementById("title").textContent = w.title || "Willkommen";
+    document.getElementById("subtitle").textContent = w.subtitle || "";
+    show(`<div class="welcome">
+      <span class="crest">${STAR("#c9a24a", '<circle r="17" fill="#183026"/><circle cx="-2" cy="-2" r="8" fill="none" stroke="#e3c77e" stroke-width="3"/><path d="M4 4 L11 11" stroke="#e3c77e" stroke-width="3.5" stroke-linecap="round"/>')}</span>
+      ${w.intro ? `<p class="intro">${w.intro}</p>` : ""}
+      <div class="disclaimer"><p class="label">${w.label || "Hinweis"}</p>${w.html}</div>
+      <button class="seal" id="seal" aria-label="${w.button || "Akte öffnen"}">${STAR("#e3c77e")}</button>
+      <p class="seal-hint">${w.button || "Siegel brechen"}</p>
+    </div>`);
+    const seal = document.getElementById("seal");
+    seal.onclick = () => {
+      seal.classList.add("broken"); seal.onclick = null;
+      setTimeout(() => { scrollTo(0, 0); render(c); }, 650);
+    };
+  }
+
   function render(c) {
     document.title = (c.day ? `Tag ${c.day} · ` : "") + "The Christmas Mystery";
     document.getElementById("title").textContent = c.title || `Tag ${c.day}`;
@@ -248,7 +292,7 @@
     const preview = pv && (await sha(pv)) === PREVIEW_HASH;
     if (!preview && todayBerlin() < rec.unlock) return sealed(rec.unlock);
 
-    try { render(await decrypt(token, rec)); }
+    try { const c = await decrypt(token, rec); c.welcome ? welcome(c) : render(c); }
     catch { unknown(); }
   }
 
