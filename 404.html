@@ -159,6 +159,13 @@
   .scrap p:last-child { margin-bottom: 0; }
   .reveal-box { display: none; }
   .reveal-btn { display: block; margin: 18px auto 4px; }
+  .closing { text-align: center; margin-top: 26px; padding-top: 20px; border-top: 1px dashed #b9a985; }
+  .closing-stamp {
+    display: inline-block; transform: rotate(-4deg); border: 3px double var(--stamp); color: var(--stamp);
+    font-family: "Special Elite", monospace; letter-spacing: .14em; padding: 4px 12px; font-size: 15px; opacity: .85; margin-bottom: 14px;
+  }
+  .closing .line { font-size: 21px; font-style: italic; margin: 0 0 .4em; }
+  .closing .next { font-family: "Special Elite", monospace; font-size: 14px; color: #7a6a52; margin: 0; }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -275,6 +282,34 @@
     };
   }
 
+  // Abschluss jeder Akte: erscheint erst, wenn der Tag geloest ist
+  const OUTROS = [
+    "Du kommst dem Täter einen Schritt näher. Er ahnt es noch nicht.",
+    "Spur gesichert. Irgendwo in Tannwinkel wird gerade jemand sehr nervös.",
+    "Ein Puzzleteil mehr. Das Bild wird langsam klarer.",
+    "K. Ruprecht hat deinen Bericht gelesen und genickt. Das macht er selten.",
+    "Der Fall ist noch nicht gelöst. Aber du bist auf der richtigen Spur.",
+    "Gute Arbeit, Agentin. Ruh dich aus, morgen wird es wieder kalt.",
+    "Der Täter hat heute einen Fehler gemacht. Und du hast ihn bemerkt.",
+    "Schließ heute Nacht gut ab. Nur zur Sicherheit."
+  ];
+  function closingHtml(c, button = true) {
+    if (c.outro === false || !c.day || c.day >= 24) return "";
+    const line = c.outro || OUTROS[(c.day * 5) % OUTROS.length];
+    const next = c.outroNext || (c.overtime ? "Die nächste liegen gebliebene Akte wartet schon auf dich."
+      : c.day === 23 ? "Morgen ist Heiligabend. Der Täter wartet auf dich."
+      : "Die nächste Akte öffnet sich morgen. Wir warten auf dich.");
+    const box = `<div class="closing"><div class="closing-stamp">AKTE ${c.day} GESCHLOSSEN</div>
+      <p class="line">${line}</p><p class="next">${next}</p></div>`;
+    return button ? `<button class="reveal-btn">${c.closeButton || "Gefunden! Akte schließen"}</button><div class="reveal-box">${box}</div>` : box;
+  }
+  function appendClosing(container, c) {
+    const boxes = container.querySelectorAll(".reveal-box");
+    const html = closingHtml(c, !boxes.length);
+    if (!html) return;
+    (boxes.length ? boxes[boxes.length - 1] : container).insertAdjacentHTML("beforeend", html);
+  }
+
   function render(c) {
     document.title = (c.day ? `Tag ${c.day} · ` : "") + "The Christmas Mystery";
     document.getElementById("title").textContent = c.title || `Tag ${c.day}`;
@@ -291,6 +326,7 @@
     if (c.check) h += `<p class="label">${c.check.label || "Deine Lösung"}</p>
       <form class="check" id="checkForm"><input id="answer" autocomplete="off" placeholder="${c.check.placeholder || "Antwort eingeben"}"><button>Prüfen</button></form>
       <div class="result" id="result"></div>`;
+    if (!c.check) h += closingHtml(c);
     h += `</div>`;
     show(h);
     view.onclick = e => {
@@ -312,11 +348,12 @@
       const ok = c.check.answers.includes(await sha(norm(document.getElementById("answer").value)));
       r.className = "result" + (ok ? "" : " bad");
       r.innerHTML = ok ? c.check.success : (c.check.fail || "Das stimmt noch nicht. Ermittle weiter!");
+      if (ok) appendClosing(r, c);
     };
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "TZ88Xko2hqGjbgEe", "ct": "3dVL4rfk6wVHyPgXv+7p1nQkB1/3ymr9+e5L+buSKHpEvTUitWaX6ACJg16TIfFFLR3G4hBDqLUfTfr6icc4wfLq1W2X7nQm8Fd1TqdLYpHbYNRNjgYRSii4r8SXPbNyvBKJOsT3XTtzRDWRZYmUK4mL1CvnZ/n43NjYVOcBHh3cjiKc/ILy3fo49c2i8oTvUq/10yzt/CmK+lLPaugcdqTWLNoRnfd3XVKvXFlPs+SNz37jOG5XyMgxOiI2deHY+vhO2XcED/supTO77IqMg//JZMNmGdCCRHUAAg5lqkwgm4+ookN9KvvxfJfIFtIWkwlFMQ79AhLzpZtoTdbZQdTT/VdKzb7yH4NOkU7rYgac7daFrP9580eHYsz5xCHWHEsgErJ5cCFQ1NXzgZi2fp1ED3oeQXOoZ5f7f/sSguGekxicnaT2fAXJWvSgvtSqpvtFlqHSZij5gKks7ZncwZmJSVLdJ/tdgvWtC52kQIjCvQYKR9rUMhqmvAqDlHmyLAnGja8J8qvVhca41PKOx1hw0E/wpDHQN/BTMEbixZJeFLY2G4JLmTj3QiXU6yyzoSjmpN5T/f7AD1NHdVaGdo8ZbsofTmJp"};
+  const DEV = {"iv": "2eNPItA4ye0UxQMM", "ct": "fO1sOdU4a6gbectmP95hfUO03n+qbLUH/jD5ffOqz0OdC4FM2c+0bIMd44NiXAlWEj1Hp4yqCN0yRvasRjFsI4ZHy+5XKOQi2Vt0DxyeRFAhZQ+2Tkl+M3Qd2lnGfWAj6PQbTd/84npGBXoAKK207//67dZmBMlsGYY3mfJGAcyUsRNCz7nq61Aode0WdwF9EZa9Snd3wN+/MagPgyhjvjdqf9a5SHA9lSqOFhdZ3zXJM1WRS7O7tpICSwx6y2pIhVG2n2GGRMTu+/xOh7fdW9IKAlyynQwsDv5ubVw70nlZdYjrgmr7Sd+lfPOoQZSVxUVV5nsY/KIFgBUDKBoOl7ioxKM5i6fRBgPEC6xyuIBL4OTR/zg9U5VIZS4EMsMztAw9rxig4uO/aCZOpYaH08e3ZeFlNEaTn+CiyM6vE2UvoaZTYc8kUkd9os61+hZX4RmqRJK8zptrSXOcTL5Wtgduabd+mTmMi6bpkBAky1VukH3jlx7dI1W4OHsOCCDH7WHhVmycBcbmi5UvwfdeEjSYPf8FYzcjiIFAXfpALOrTYyHUPgWt86NIeKeDDNRwotXkWSz6fNPXCl4egPQSkuRMYXbIOxnX"};
   async function devBar(pv, token) {
     let map;
     try {
