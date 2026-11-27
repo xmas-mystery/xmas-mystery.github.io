@@ -173,6 +173,21 @@
   }
   .letter p { margin: 0 0 .6em; }
   .letter .sig { text-align: right; font-size: 28px; margin-top: .4em; }
+  .tape { position: relative; height: 190px; margin: 1.2em 0; border-radius: 6px; overflow: hidden; background: #1b1712; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+  .tape iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .tape .cover {
+    position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(180deg, #2b241b, #16120d); color: var(--gold-soft); font-family: "Special Elite", monospace; text-align: center;
+  }
+  .tape .reels { display: flex; gap: 46px; }
+  .tape .reel { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #8a7a5a;
+    background: radial-gradient(circle, #16120d 0 7px, #c9a24a 7px 10px, #3a3127 10px 20px, #5a4c3a 20px); }
+  .tape .reel::after { content: ""; display: block; width: 100%; height: 100%; border-radius: 50%;
+    background: conic-gradient(transparent 0 20%, rgba(0,0,0,.55) 20% 28%, transparent 28% 53%, rgba(0,0,0,.55) 53% 61%, transparent 61% 86%, rgba(0,0,0,.55) 86% 94%, transparent 94%); }
+  .tape.playing .reel { animation: spin 1.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tape .tlabel { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #b8a77f; }
+  .tape .tstatus { font-size: 16px; }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -317,6 +332,34 @@
     (boxes.length ? boxes[boxes.length - 1] : container).insertAdjacentHTML("beforeend", html);
   }
 
+  // Abgefangene Tonaufnahme: YouTube-Player unsichtbar hinter einem Tonband, Tippen geht durch zum Player
+  function initTapes(root) {
+    const tapes = [...root.querySelectorAll(".tape[data-yt]")];
+    if (!tapes.length) return;
+    for (const t of tapes) {
+      const q = new URLSearchParams({ start: t.dataset.start || 0, end: t.dataset.end || 10, playsinline: 1, controls: 0,
+        disablekb: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0, enablejsapi: 1, origin: location.origin });
+      t.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${t.dataset.yt}?${q}" allow="autoplay; encrypted-media" title="Aufnahme"></iframe>
+        <div class="cover"><div class="tlabel">${t.dataset.label || "Abgefangene Aufnahme"}</div>
+        <div class="reels"><div class="reel"></div><div class="reel"></div></div>
+        <div class="tstatus">&#9654; Antippen zum Abspielen</div></div>`;
+    }
+    const hook = () => tapes.forEach(t => {
+      const st = t.querySelector(".tstatus");
+      new YT.Player(t.querySelector("iframe"), { events: { onStateChange: e => {
+        const on = e.data === 1 || e.data === 3;
+        t.classList.toggle("playing", on);
+        st.innerHTML = on ? "läuft …" : e.data === 0 ? "&#8635; Nochmal antippen" : "&#9654; Antippen zum Abspielen";
+      } } });
+    });
+    if (window.YT && YT.Player) return hook();
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { prev && prev(); hook(); };
+    if (!document.getElementById("ytapi")) {
+      const sc = document.createElement("script"); sc.id = "ytapi"; sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc);
+    }
+  }
+
   function render(c) {
     document.title = (c.day ? `Tag ${c.day} · ` : "") + "The Christmas Mystery";
     document.getElementById("title").textContent = c.title || `Tag ${c.day}`;
@@ -338,6 +381,7 @@
     if (!c.check) h += closingHtml(c);
     h += `</div>`;
     show(h);
+    initTapes(view);
     view.onclick = e => {
       const b = e.target.closest(".reveal-btn");
       if (!b) return;
@@ -363,12 +407,12 @@
       const ok = c.check.answers.includes(await sha(norm(document.getElementById("answer").value)));
       r.className = "result" + (ok ? "" : " bad");
       r.innerHTML = ok ? c.check.success : (c.check.fail || "Das stimmt noch nicht. Ermittle weiter!");
-      if (ok) appendClosing(r, c);
+      if (ok) { appendClosing(r, c); initTapes(r); }
     };
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "/sabIRDmwMXya/kF", "ct": "njmpAc4zSQKGJoVsld31zjfo4+OjodeBk07DacTCfu+HM04X5pS5yl0cQ46OHRfnDbSytc3BPzA0oFxUmMjvNj0zcMhjB7OwsujFlmAyjxCsHEsZy5oYY8wNtuQs0ilI/JeZjpVnubp/P3dZu9vQ4Ye9/hrHBgyA6cNykQiJ3u0Q4fdlxVVJJdlQ1KYtvqJOy1os5XWM3y0+rJPtbPS0b11ZdQqY28NyJYjDiL/l7Y5fb2I3MVAxDx4RscMfTGRG1HkZN9kLFVQbsxGAYjZiQ8zRVOYRTAgF7pfbY4Liptj8Emn+6fcZpYIIeUerug4Eh981ewvrDGOr1z7fwgQtnlE5nAlqw3oXQgBqS7wJMAW65Y1I5XyP9BBRlgSbopXuyjqi3a2o0aru9gXZ4weDhkDhuSdJcIEMEhKB0lE35UDIa1YYfXKfm3bJG/5JvWKtfJOJZR0629AEiKEwdUHS6jtgCUeUKGCrrJdsIMsRRZyqiR3+BjN/dVoQCUHNDFFfzXjFevSIp96PqnifwQ+SgMsJny43N2+W4aY+92ryBUZ/cojrabgrcwFU363bEUIjXHutCrAukMYDZG2MkqgH9w6rwEwTC+yI"};
+  const DEV = {"iv": "Rm5YHqHFfWbWqqfH", "ct": "O0M3Gv8oi9/cpPocF3dUtnROEhzbtCvTsp+G0vCZvyTqCzHE/4O46bIU3Uqs56xDeqUIyoeU6dw1GhhES9tD6YJavyTPM3+RdLKh3JeCY6t4NSbu/oDuNDl9d7tGfWBYqXKAguVBLdSqfacHKopK+T0iteEhkHbI2jiEbEVU26Ju0TEvsStU0+8swapogiw7P+yVKs9jJP7qu0S8vNdXjPmi59iuPP5kzykhpU22OmM9JmVpYS+c59GXw0d6km54Mya1C7g2w5tsY81G9wBlS4CpjvDVnG6PZx+0Sm8pXZydz6Lsw7Y0Ko2TxL86nu4JAy+g6vfXrzUd2pcpxmiNyoMk6QKTtTvSG2hxTsZgvSpnQb8p/b6OQBIsu80ERIA5YTyT8vevPn7vBeRkvjv8fzcayXenIH6mDbSx8hYE7V9F9ley6B8IGPT9dQ5nbVZWWHIfjHLZyk/CdzJS3LAro9ajGReIAvlTuufymor0xbOn5+N8ISIfmfMCLR3E8IUwXgPFfXc6ciZl7XVct3kxyhTsyyckLW3tO8AOfX1bmzQnhzfS5XQWqm4FhzTf6R7oJhwun/WN9thQL8RR/eQ1Rf5/2I7CGi+D"};
   async function devBar(pv, token) {
     let map;
     try {
