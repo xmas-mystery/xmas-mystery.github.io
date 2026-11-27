@@ -255,6 +255,7 @@
   .phone .pane { padding: 14px; font-size: 14px; line-height: 1.5; }
   .phone .q { background: #f4f4f6; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
   .phone .q b { display: block; margin-bottom: 2px; }
+  .popt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px 14px; font-size: 15px; letter-spacing: .02em; }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -579,7 +580,7 @@
   // Bearphone: Sperrbildschirm mit PIN (+ Sicherheitsfragen), Startbildschirm mit Apps, App-Bildschirme
   function phoneHtml(c) {
     if (!c.phone) return "";
-    return `<div class="phone"><div class="scr"><div class="notch"></div>
+    return `<div id="phBefore">${c.phone.before || ""}</div><div class="phone"><div class="scr"><div class="notch"></div>
       <div class="sbar"><span id="phTime">22:03</span><span>&#128267; 12 %</span></div>
       <div class="lock" id="phLock"><div style="font-size:22px">&#128274;</div><div class="clock" id="phClock">22:03</div>
         <div class="date">${c.phone.date || ""}</div>
@@ -610,7 +611,8 @@
       if (pin.length === 4) {
         if (await sha(pin) === c.phone.pin) {
           scr.style.display = "none";
-          setTimeout(() => { document.getElementById("phLock").style.display = "none"; document.getElementById("phHome").style.display = "grid"; }, 250);
+          setTimeout(() => { document.getElementById("phLock").style.display = "none"; document.getElementById("phHome").style.display = "grid";
+            if (c.phone.unlocked) { const bf = document.getElementById("phBefore"); bf.innerHTML = c.phone.unlocked; bf.classList.add("fade"); } }, 250);
         } else {
           const l = document.getElementById("phDots"); l.classList.add("shake");
           setTimeout(() => { l.classList.remove("shake"); pin = ""; draw(); }, 450);
@@ -626,10 +628,27 @@
       if (app.screen) {
         open(app.title || app.name, app.screen, app.logo);
         if (app.feed) {
-          const after = document.getElementById("phAfter");
-          if (!after.innerHTML) { after.innerHTML = c.phone.after || ""; appendClosing(after, c); }
+          const check = () => {
+            const key = scr.querySelector(".post.key");
+            if (!key || key.offsetTop + 120 < scr.scrollTop + scr.clientHeight) { scr.onscroll = null; showQuiz(); }
+          };
+          scr.onscroll = check; setTimeout(check, 50);
         }
       } else toast(app.msg || "Akku zu schwach.");
+    };
+    const showQuiz = () => {
+      const after = document.getElementById("phAfter");
+      if (after.innerHTML) return;
+      const finish = () => { after.innerHTML = c.phone.after || ""; appendClosing(after, c); };
+      const qz = c.phone.quiz;
+      if (!qz) return finish();
+      after.innerHTML = `<div class="pquiz fade"><p class="label">${qz.label || "Hast du es erkannt?"}</p><p>${qz.q}</p>
+        ${qz.options.map((o, i) => `<button class="popt" data-i="${i}">${o.t}</button>`).join("")}<p class="result bad" id="pqRes"></p></div>`;
+      after.querySelectorAll(".popt").forEach(b => b.onclick = e => {
+        e.preventDefault();
+        const o = qz.options[+b.dataset.i];
+        if (o.ok) finish(); else document.getElementById("pqRes").textContent = o.no || qz.wrong || "Nicht ganz. Schau nochmal genau hin.";
+      });
     };
     scr.onclick = e => {
       if (e.target.closest(".back")) { scr.style.display = "none"; return; }
