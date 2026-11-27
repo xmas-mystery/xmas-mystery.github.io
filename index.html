@@ -198,6 +198,12 @@
   .play-full .ic::before { content: "\25B6"; }
   .play-full.on .ic::before { content: "\275A\275A"; font-size: 11px; }
   .play-full.on { background: var(--night); box-shadow: inset 0 0 0 1px var(--gold-soft); }
+  .radio { margin: 1.2em 0; padding: 16px; border-radius: 6px; background: linear-gradient(180deg, #3a3a33, #22221d); color: #d9d2b8; box-shadow: 0 8px 18px rgba(0,0,0,.35), inset 0 0 0 2px #55554a; font-family: "Special Elite", monospace; text-align: center; }
+  .radio .rlabel { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #a9a28a; }
+  .radio .lamp { width: 26px; height: 26px; border-radius: 50%; margin: 12px auto; background: #4a1c1c; box-shadow: inset 0 2px 4px rgba(0,0,0,.6); transition: background .03s, box-shadow .03s; }
+  .radio .lamp.on { background: #ff5a4a; box-shadow: 0 0 16px 4px rgba(255,90,74,.7); }
+  .radio .rbtns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .radio button { background: #2c2c26; border-color: #8a8470; color: #e8e0c4; }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -465,6 +471,49 @@
   }
   fullAudio.onended = () => fullBtn && fullBtn.classList.remove("on");
 
+  // Funkgeraet: spielt einen Morse-Funkspruch als Piepton ab
+  const MORSE = { A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..", M: "--",
+    N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--.." };
+  function initRadios(root) {
+    root.querySelectorAll(".radio[data-morse]").forEach(r => {
+      if (r._init) return; r._init = true;
+      r.innerHTML = `<div class="rlabel">${r.dataset.label || "Funkspruch"}</div><div class="lamp"></div>
+        <div class="rbtns"><button class="rplay">&#9654; Abspielen</button><button class="rslow">Langsamer</button></div>`;
+      const lamp = r.querySelector(".lamp");
+      let ctx = null, playing = false;
+      const play = async slow => {
+        if (playing) return; playing = true;
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === "suspended") await ctx.resume();
+        const unit = (slow ? 2.2 : 1) * 1.2 / (+r.dataset.wpm || 12);
+        let t = ctx.currentTime + .25; const marks = [];
+        for (const word of r.dataset.morse.toUpperCase().split(" ")) {
+          for (const ch of word) {
+            for (const sym of (MORSE[ch] || "")) {
+              const d = sym === "." ? unit : 3 * unit;
+              const o = ctx.createOscillator(), g = ctx.createGain();
+              o.frequency.value = 650; o.type = "sine";
+              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .005);
+              g.gain.setValueAtTime(.35, t + d - .005); g.gain.linearRampToValueAtTime(0, t + d);
+              o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .01);
+              marks.push([t, d]); t += d + unit;
+            }
+            t += 2 * unit;
+          }
+          t += 4 * unit;
+        }
+        const t0 = ctx.currentTime;
+        marks.forEach(([st, d]) => {
+          setTimeout(() => lamp.classList.add("on"), (st - t0) * 1000);
+          setTimeout(() => lamp.classList.remove("on"), (st - t0 + d) * 1000);
+        });
+        setTimeout(() => { playing = false; }, (t - t0) * 1000);
+      };
+      r.querySelector(".rplay").onclick = e => { e.preventDefault(); play(false); };
+      r.querySelector(".rslow").onclick = e => { e.preventDefault(); play(true); };
+    });
+  }
+
   function render(c) {
     document.title = (c.day ? `Tag ${c.day} · ` : "") + "The Christmas Mystery";
     document.getElementById("title").textContent = c.title || `Tag ${c.day}`;
@@ -489,6 +538,7 @@
     show(h);
     initSongs(c);
     initTapes(view);
+    initRadios(view);
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
       if (pf) { e.preventDefault(); playFull(pf, c); return; }
@@ -521,7 +571,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "2u4+89HLPNIwkjiu", "ct": "DuSc+DkEJwQoGbmvuMpZqRrZZDpyvRl7WK9dBSWUXgd9aP1a7DO92ftA1+ONRCKrcjQ+R4yuwMpP8xT5Gb6hv3de0S6OjeOpquxWt9TGbKH0V/Szx55xvL+6WDVbJzeHLOy7sRbcpWWm1vmPvZ4+DWnQ6ANMaUkf8cExmxBYO7pahVat+Oc9YnaRF15uV4lrmXF1/otWEUv6aWig2rCrSG+A2VNRYs0sjBKM3VOG4tnaC+N+ZtzFNgYkdmeRzwjdtmWBdDCM6fhJrqxfN5XQINUlFT4AHfzsVZ/A3h8WY4ZOiZGy8ytsJjL7Aj8PzNO4PI4jt3o8rG2S2rWNzMt1gosnf0nstPuyEDheW1oWOhUk7bq1VU7U5+Z9klvG7XgHettOhN1yDjqkbVO7HEQ+7VaS031qaMwKB6vwt8NOfKV7Cz5cl3aQAttbtm39QRTKfQ23U84GhksfJCIW5qiieX5yHtFB4/NHgOSJi+48AXLOw/fazaZvR7oHLiAKHFLiobH3mLiituz/34KQp4WrBWCuQcyFB0BoGsg1uwcA+0W4oLGaxmcKi6zxe3OUxYLMl/7frefS9yXTIU4uIlv1qtKkvKVF/g7b"};
+  const DEV = {"iv": "t+vxNVCeW7sHNnNs", "ct": "83NU9qk9SIbGCA9AwIgI9v5ZUJHlp3dKi1/VelWSymW87V4m/3jsYtTbK2ovOcmbYScGw02n1QGvsLTtdTpYqv90RrJDQnGp6qh+CMcrxefQsauqpuP72XHH5OAjj+6ZsITCQw3SDNGDqcWy6++tvnimn2iN/R2+RqhllL7PTuSTd05V4mei4CcUaSbfuCMoBcLHkLUdVxtAkAn7Ej09GqgIicYOQPJqTMRHvJaSFEc+U0kkALKiSSl5px7cvC+hAB6w2r9Zs7r+OLXSQfMRqrMSDcfEppQ41tpibxdYQLlwqp3euYZdpWLUXR8GNapd5YwdMXw02w9JqAT1OnPyPg8z9rlJUhIs5OVaY5H8mMf7Cp7rsCEuxmZTAtHiIlDSUvvXjCM2FExoeq25PnsZ632KHab94tuviUdReI0LZRwufFnoqXHAoYZc915DnQXWK/S6TMjVXAELV3ELAdGvzIQ0NVzZAYOmC9rQSCppoGBujaiuF0h4ZgjsY7RF9x36cRjmLz2Tzs41xFb0hsoGVVwOu1qAmfzsGb1dIw2/Xv0112WIhbLM4C31Ao/P+wRKwm010nbivyvE6R0DwIXk1AtLjR+flFu0"};
   async function devBar(pv, token) {
     let map;
     try {
