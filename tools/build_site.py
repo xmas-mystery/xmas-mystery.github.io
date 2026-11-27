@@ -44,6 +44,10 @@ for day_s, token in tokens.items():
     if chk and "plain_answers" in chk:
         chk["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in chk.pop("plain_answers")]
 
+    for song in content.get("songs", []):
+        if "plain_answers" in song:
+            song["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in song.pop("plain_answers")]
+
     key = hashlib.pbkdf2_hmac("sha256", token.encode(), SALT, ITER, dklen=32)
     iv = secrets.token_bytes(12)
     ct = AESGCM(key).encrypt(iv, json.dumps(content, ensure_ascii=False).encode(), None)

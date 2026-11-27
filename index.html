@@ -188,6 +188,11 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .tape .tlabel { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #b8a77f; }
   .tape .tstatus { font-size: 16px; }
+  .song { margin: 1.4em 0 .6em; }
+  .song .snum { font-family: "Special Elite", monospace; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #7a6a52; }
+  .song .solved { font-family: "Special Elite", monospace; font-size: 16px; color: #2f5d3a; margin: .4em 0; }
+  .song .more { margin: 2px 0 10px; }
+  .song.locked { display: none; }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -332,13 +337,58 @@
     (boxes.length ? boxes[boxes.length - 1] : container).insertAdjacentHTML("beforeend", html);
   }
 
+  // Lieder-Quiz: mehrere ganz kurze Ausschnitte, Lied fuer Lied erraten
+  function songQuiz(c) {
+    if (!c.songs) return "";
+    return `<div id="songs">${c.songs.map((s, i) => `<div class="song${i ? " locked" : ""}" data-i="${i}">
+      <p class="snum">Fetzen ${i + 1} von ${c.songs.length}</p>
+      <div class="tape" data-yt="${s.yt}" data-label="${s.label || "Abgefangen"}"></div>
+      ${s.clips.length > 1 ? `<button class="more">Längerer Ausschnitt</button>` : ""}
+      <form class="check"><input autocomplete="off" placeholder="Welches Lied ist das?"><button>Prüfen</button></form>
+      <div class="result"></div></div>`).join("")}</div><div class="result" id="songsDone"></div>`;
+  }
+  function initSongs(c) {
+    if (!c.songs) return;
+    view.querySelectorAll(".song").forEach(el => {
+      const s = c.songs[+el.dataset.i], tape = el.querySelector(".tape");
+      tape._clips = s.clips; tape._clip = 0;
+      const more = el.querySelector(".more");
+      if (more) more.onclick = e => {
+        e.preventDefault();
+        tape._clip = Math.min(tape._clip + 1, s.clips.length - 1);
+        tape._reset && tape._reset();
+        tape.querySelector(".tstatus").innerHTML = "&#9654; Längeren Ausschnitt antippen";
+        if (tape._clip >= s.clips.length - 1) more.remove();
+      };
+      el.querySelector("form").onsubmit = async e => {
+        e.preventDefault();
+        const r = el.querySelector(".result"), v = el.querySelector("input").value;
+        if (s.answers.includes(await sha(norm(v)))) {
+          tape._stop && tape._stop();
+          el.querySelector("form").remove(); more && more.remove();
+          r.className = "result"; r.innerHTML = `<p class="solved">&#10003; ${s.reveal || "Richtig!"}</p>`;
+          const next = view.querySelector(`.song[data-i="${+el.dataset.i + 1}"]`);
+          if (next) { next.classList.remove("locked"); next.classList.add("fade"); }
+          else {
+            const d = document.getElementById("songsDone");
+            d.innerHTML = c.songsDone || ""; appendClosing(d, c); initTapes(d);
+          }
+        } else { r.className = "result bad"; r.textContent = s.fail || "Das ist es nicht. Hör nochmal hin."; }
+      };
+    });
+    initTapes(view);
+  }
+
   // Abgefangene Tonaufnahme: YouTube-Player unsichtbar hinter einem Tonband, Tippen geht durch zum Player
   function initTapes(root) {
-    const tapes = [...root.querySelectorAll(".tape[data-yt]")];
+    const tapes = [...root.querySelectorAll(".tape[data-yt]")].filter(t => !t._init);
     if (!tapes.length) return;
     for (const t of tapes) {
-      const q = new URLSearchParams({ start: t.dataset.start || 0, end: t.dataset.end || 10, playsinline: 1, controls: 0,
+      t._init = true;
+      const clip = t._clips ? t._clips[0] : null;
+      const q = new URLSearchParams({ start: clip ? Math.floor(clip.start) : (t.dataset.start || 0), playsinline: 1, controls: 0,
         disablekb: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0, enablejsapi: 1, origin: location.origin });
+      if (!clip) q.set("end", t.dataset.end || 10);
       t.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${t.dataset.yt}?${q}" allow="autoplay; encrypted-media" title="Aufnahme"></iframe>
         <div class="cover"><div class="tlabel">${t.dataset.label || "Abgefangene Aufnahme"}</div>
         <div class="reels"><div class="reel"></div><div class="reel"></div></div>
@@ -346,11 +396,23 @@
     }
     const hook = () => tapes.forEach(t => {
       const st = t.querySelector(".tstatus");
-      new YT.Player(t.querySelector("iframe"), { events: { onStateChange: e => {
-        const on = e.data === 1 || e.data === 3;
-        t.classList.toggle("playing", on);
-        st.innerHTML = on ? "läuft …" : e.data === 0 ? "&#8635; Nochmal antippen" : "&#9654; Antippen zum Abspielen";
-      } } });
+      let timer = null;
+      const player = new YT.Player(t.querySelector("iframe"), { events: {
+        onReady: () => {
+          t._reset = () => { clearTimeout(timer); timer = null; const cl = t._clips && t._clips[t._clip]; if (cl) { player.pauseVideo(); player.seekTo(cl.start, true); player.pauseVideo(); } };
+          t._stop = () => { clearTimeout(timer); player.stopVideo(); };
+        },
+        onStateChange: e => {
+          const on = e.data === 1 || e.data === 3;
+          t.classList.toggle("playing", on);
+          const cl = t._clips && t._clips[t._clip];
+          if (cl && e.data === 1 && !timer) {
+            if (Math.abs(player.getCurrentTime() - cl.start) > 1.5) player.seekTo(cl.start, true);
+            timer = setTimeout(() => { player.pauseVideo(); player.seekTo(cl.start, true); player.pauseVideo(); timer = null; st.innerHTML = "&#8635; Nochmal antippen"; t.classList.remove("playing"); }, cl.ms);
+          }
+          if (cl) { if (on) st.innerHTML = "läuft …"; return; }
+          st.innerHTML = on ? "läuft …" : e.data === 0 ? "&#8635; Nochmal antippen" : "&#9654; Antippen zum Abspielen";
+        } } });
     });
     if (window.YT && YT.Player) return hook();
     const prev = window.onYouTubeIframeAPIReady;
@@ -372,15 +434,17 @@
     if (c.image) h += `<img src="${c.image}" alt="">`;
     for (const s of c.sections || []) h += `<p class="label">${s.label}</p><div class="${s.cls || "story"}">${s.html}</div>`;
     if (c.puzzle) h += `<p class="label">${c.puzzleLabel || "Dein heutiges Rätsel"}</p><div class="puzzle">${c.puzzle}</div>`;
+    h += songQuiz(c);
     const hints = c.hint ? (Array.isArray(c.hint) ? c.hint : [c.hint]) : [];
     if (hints.length) h += hints.map((t, i) => `<div class="hint" data-hint="${i}">${hints.length > 1 ? `<strong>Tipp ${i + 1}:</strong> ` : ""}${t}</div>`).join("")
       + `<p style="margin-top:14px"><button id="hintBtn">${hints.length > 1 ? "Tipp 1 anzeigen" : "Tipp anzeigen"}</button></p>`;
     if (c.check) h += `<p class="label">${c.check.label || "Deine Lösung"}</p>
       <form class="check" id="checkForm"><input id="answer" autocomplete="off" placeholder="${c.check.placeholder || "Antwort eingeben"}"><button>Prüfen</button></form>
       <div class="result" id="result"></div>`;
-    if (!c.check) h += closingHtml(c);
+    if (!c.check && !c.songs) h += closingHtml(c);
     h += `</div>`;
     show(h);
+    initSongs(c);
     initTapes(view);
     view.onclick = e => {
       const b = e.target.closest(".reveal-btn");
@@ -412,7 +476,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "Rm5YHqHFfWbWqqfH", "ct": "O0M3Gv8oi9/cpPocF3dUtnROEhzbtCvTsp+G0vCZvyTqCzHE/4O46bIU3Uqs56xDeqUIyoeU6dw1GhhES9tD6YJavyTPM3+RdLKh3JeCY6t4NSbu/oDuNDl9d7tGfWBYqXKAguVBLdSqfacHKopK+T0iteEhkHbI2jiEbEVU26Ju0TEvsStU0+8swapogiw7P+yVKs9jJP7qu0S8vNdXjPmi59iuPP5kzykhpU22OmM9JmVpYS+c59GXw0d6km54Mya1C7g2w5tsY81G9wBlS4CpjvDVnG6PZx+0Sm8pXZydz6Lsw7Y0Ko2TxL86nu4JAy+g6vfXrzUd2pcpxmiNyoMk6QKTtTvSG2hxTsZgvSpnQb8p/b6OQBIsu80ERIA5YTyT8vevPn7vBeRkvjv8fzcayXenIH6mDbSx8hYE7V9F9ley6B8IGPT9dQ5nbVZWWHIfjHLZyk/CdzJS3LAro9ajGReIAvlTuufymor0xbOn5+N8ISIfmfMCLR3E8IUwXgPFfXc6ciZl7XVct3kxyhTsyyckLW3tO8AOfX1bmzQnhzfS5XQWqm4FhzTf6R7oJhwun/WN9thQL8RR/eQ1Rf5/2I7CGi+D"};
+  const DEV = {"iv": "4ZmBEJxGNa6pyOJ9", "ct": "vM1c4DNZyhBl9+u/D/JS2HGilpwdCU3ibGvBtGzOdQs+kKTWXxnWUk9Ogad8wSqJisVwYsSbo8SUTmCb+QWjw3kr59JUY8FJVvXjAruzI2X9k2y7CZ6MpIKQbEdHtxG9MKUkGe9kaIriaRAcbqb4sM4yg0Rf/SDOVrXIMCCRNh/wnbqP1qgIhf7V0t2JwOzrtC2gXwtIEX3Q4W9Uhz+dovFQTQNG2ru7Bkagaa5NEMrfmqVyleGQCVY+ckqgTPc6vPTqcFM7glHSyhNyWEYar4JeMvO6mo/Oyqm7YcCJUBwuzy0Mobnxw6xncq8lt3wYIgqs1VX8jcK2PmuHYvpv+RDE1K0DaixHkFEKvh81QY1y27n0g4i2iWhwAn3KmwVID9Q2tQsLkDnepTXfw6INBOpHtZ/eCRD1Fi01I1MhbbPNFJ0UE2O/nyvrpBOZ+ozpsnIvxSNIDh8TvHXMLN/bJ+DyJlsYLNFyAB9qS/PHSQRkuODhwrU57d3Qlea58BwKg0ozOvm3hc8ntX3kfN4K4mLkfwr70p8x3ML1UbgkKNi2hB+mWxYhOV4i/b0MIVb/XP15t+nrtQqI5WegX60YgzMooI4o5EZW"};
   async function devBar(pv, token) {
     let map;
     try {
