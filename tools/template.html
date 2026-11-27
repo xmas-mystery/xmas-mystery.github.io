@@ -342,7 +342,7 @@
     if (!c.songs) return "";
     return `<div id="songs">${c.songs.map((s, i) => `<div class="song${i ? " locked" : ""}" data-i="${i}">
       <p class="snum">Fetzen ${i + 1} von ${c.songs.length}</p>
-      <div class="tape" data-yt="${s.yt}" data-label="${s.label || "Abgefangen"}"></div>
+      <div class="tape${s.clips[0].src ? " audio" : ""}" ${s.clips[0].src ? "" : `data-yt="${s.yt}"`} data-label="${s.label || "Abgefangen"}"></div>
       ${s.clips.length > 1 ? `<button class="more">Längerer Ausschnitt</button>` : ""}
       <form class="check"><input autocomplete="off" placeholder="Welches Lied ist das?"><button>Prüfen</button></form>
       <div class="result"></div></div>`).join("")}</div><div class="result" id="songsDone"></div>`;
@@ -352,6 +352,18 @@
     view.querySelectorAll(".song").forEach(el => {
       const s = c.songs[+el.dataset.i], tape = el.querySelector(".tape");
       tape._clips = s.clips; tape._clip = 0;
+      if (tape.classList.contains("audio")) {
+        tape.innerHTML = `<div class="cover" style="pointer-events:auto;cursor:pointer"><div class="tlabel">${tape.dataset.label}</div>
+          <div class="reels"><div class="reel"></div><div class="reel"></div></div><div class="tstatus">&#9654; Antippen zum Abspielen</div></div>`;
+        const st = tape.querySelector(".tstatus"), audio = new Audio();
+        audio.preload = "auto"; audio.src = s.clips[0].src;
+        audio.onended = () => { tape.classList.remove("playing"); st.innerHTML = "&#8635; Nochmal antippen"; };
+        tape._reset = () => { audio.pause(); audio.src = s.clips[tape._clip].src; audio.load(); tape.classList.remove("playing"); };
+        tape._stop = () => { audio.pause(); tape.classList.remove("playing"); };
+        tape.onclick = () => {
+          audio.currentTime = 0; audio.play().then(() => { tape.classList.add("playing"); st.innerHTML = "läuft …"; }).catch(() => { st.textContent = "Ton geht nicht? Lautlos-Schalter prüfen."; });
+        };
+      }
       const more = el.querySelector(".more");
       if (more) more.onclick = e => {
         e.preventDefault();

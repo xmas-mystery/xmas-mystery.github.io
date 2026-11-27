@@ -342,7 +342,7 @@
     if (!c.songs) return "";
     return `<div id="songs">${c.songs.map((s, i) => `<div class="song${i ? " locked" : ""}" data-i="${i}">
       <p class="snum">Fetzen ${i + 1} von ${c.songs.length}</p>
-      <div class="tape" data-yt="${s.yt}" data-label="${s.label || "Abgefangen"}"></div>
+      <div class="tape${s.clips[0].src ? " audio" : ""}" ${s.clips[0].src ? "" : `data-yt="${s.yt}"`} data-label="${s.label || "Abgefangen"}"></div>
       ${s.clips.length > 1 ? `<button class="more">Längerer Ausschnitt</button>` : ""}
       <form class="check"><input autocomplete="off" placeholder="Welches Lied ist das?"><button>Prüfen</button></form>
       <div class="result"></div></div>`).join("")}</div><div class="result" id="songsDone"></div>`;
@@ -352,6 +352,18 @@
     view.querySelectorAll(".song").forEach(el => {
       const s = c.songs[+el.dataset.i], tape = el.querySelector(".tape");
       tape._clips = s.clips; tape._clip = 0;
+      if (tape.classList.contains("audio")) {
+        tape.innerHTML = `<div class="cover" style="pointer-events:auto;cursor:pointer"><div class="tlabel">${tape.dataset.label}</div>
+          <div class="reels"><div class="reel"></div><div class="reel"></div></div><div class="tstatus">&#9654; Antippen zum Abspielen</div></div>`;
+        const st = tape.querySelector(".tstatus"), audio = new Audio();
+        audio.preload = "auto"; audio.src = s.clips[0].src;
+        audio.onended = () => { tape.classList.remove("playing"); st.innerHTML = "&#8635; Nochmal antippen"; };
+        tape._reset = () => { audio.pause(); audio.src = s.clips[tape._clip].src; audio.load(); tape.classList.remove("playing"); };
+        tape._stop = () => { audio.pause(); tape.classList.remove("playing"); };
+        tape.onclick = () => {
+          audio.currentTime = 0; audio.play().then(() => { tape.classList.add("playing"); st.innerHTML = "läuft …"; }).catch(() => { st.textContent = "Ton geht nicht? Lautlos-Schalter prüfen."; });
+        };
+      }
       const more = el.querySelector(".more");
       if (more) more.onclick = e => {
         e.preventDefault();
@@ -476,7 +488,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "sXaJtc2S8lUJt/GA", "ct": "hWvU3BfKjLsmQkeQMQwVcQIYD4+zm45XOwcBP3fDYSEjRxTY41fSQcJRv/sWng+1a2KGKvLJ0puApvoxqEsaAEcl00RzbwNBSodNE3HztzBOvR8V1EdPUN69HYiDt0JYx+hi3fWY++jfLQdbcuZoJ4+g4SRiRwe5r4iIXl2FUzrGBq2bKqgYW0/wxSGjd9iTKpmDZic2F7HNzf+wJJSwx/zcsGZSPBy4VPgg8V6wgOS1xuGgazDvgk/EiAmy54uNlVb3XoWrOFOaaDrbAY1F9R5i15fdrD+cZpK/TJNCjxbpI1vXmvoLzeqlslMoHoxC8Alb7jeMHDuFBQNvZnO0sHtfTYvKJ/52ORfdgRCElaLAc8YhBsSv5l+amBaaWFXeBD0XTb8Cwfp++a2FSF2Rrm42ShwgswKIEiPNSXUQ6Z5NhhNhnywkzYNFaWXrqYqKmZInb059QXBgaQ0JjWjDiXGZOV7XidFkN8LDiRW0AHUuISL7yFXEngBX0HA/V9yQbYtgh97Xq5eQFg8NX85zUitE4auNxoNZCk96Atn3REKpiyev/xmCN514cf/BwMSxAJBr0Ronjnwp1Mo+zHdi84BlNWNCRRXA"};
+  const DEV = {"iv": "VJ+xNApgE084Zov6", "ct": "wdLu6YpkQZ2hmsitkd3l9OZ4VR1aql0S2z+DbgbJ9KtuykUrQ/4Tw0OzEIXrLyR977izkHZECmluTz8PGZbm5ppgGiwHGU8U6VN+S9RYhDuFxjKh7EDk3Pc+bwWbjaRQeV4qArYDWnMW+oiCqLRb4vTPIIlR41fCYcv7PNv0poElJUkqbp/D3THhuAzsl98CyZV/R5DeTntZZ3UBoHKUl8RJcdXTiz8iug6OeOfAEmF0XSHi9ykXjX4FSq3Xz54zhYiVPJcBu2+UwxQuhZDFEuJu3b2nxixns5PkL1+0TMST96rKDpRyqFAop3snUDYW5j+p4qmjMAUqACQ65/hKlv7QgIsUELbCDTLLFnHxmi2n0KT3OZoqe45gfpBTUbsuwyK3K7zDYAkNE83TxtJxPHhQR1S27lPc8LpfEbZno1b6JwA0/iDhZE/l0XMT47SWjgPVIWBvCQuV99AkEbeBnmYrNn9HFg3ZFMgfo9lxQw9k+oZ05el+J8fL5pxSDk0dusWEaoNyEFSdJMAY3xHIH4AWcEUIhGfOsZFC40/14PUCPBY7xjBH4WcQNdKwVu0cNnQvbe7HXf9Bkw3fBaxNcp6sKe5Rcc5V"};
   async function devBar(pv, token) {
     let map;
     try {
