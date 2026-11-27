@@ -204,6 +204,42 @@
   .radio .lamp.on { background: #ff5a4a; box-shadow: 0 0 16px 4px rgba(255,90,74,.7); }
   .radio .rbtns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .radio button { background: #2c2c26; border-color: #8a8470; color: #e8e0c4; }
+  .phone { width: 290px; max-width: 100%; margin: 1.4em auto; border-radius: 38px; padding: 12px; background: #111; box-shadow: 0 14px 34px rgba(0,0,0,.5), inset 0 0 0 2px #333; }
+  .phone .scr { position: relative; height: 560px; border-radius: 28px; overflow: hidden; background: linear-gradient(160deg, #9b2226, #3a0d10 70%); color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .phone .sbar { display: flex; justify-content: space-between; padding: 10px 20px 0; font-size: 12px; font-weight: 600; }
+  .phone .notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 74px; height: 22px; border-radius: 12px; background: #000; }
+  .phone .lock { text-align: center; padding-top: 34px; }
+  .phone .lock .clock { font-size: 64px; font-weight: 300; line-height: 1; margin: 6px 0 2px; }
+  .phone .lock .date { font-size: 15px; opacity: .85; }
+  .phone .lock .ptitle { margin-top: 26px; font-size: 15px; }
+  .phone .dots { display: flex; gap: 14px; justify-content: center; margin: 14px 0 18px; }
+  .phone .dots span { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #fff; }
+  .phone .dots span.f { background: #fff; }
+  .phone .pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 14px 22px; justify-content: center; }
+  .phone .pad button { width: 64px; height: 64px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font: 400 26px -apple-system, sans-serif; padding: 0; letter-spacing: 0; }
+  .phone .pad button.x { background: none; font-size: 15px; }
+  .phone .shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-10px); } 40%,80% { transform: translateX(10px); } }
+  .phone .home { padding: 40px 14px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 8px; text-align: center; font-size: 10px; }
+  .phone .app { cursor: pointer; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .phone .app i { display: grid; place-items: center; width: 50px; height: 50px; margin: 0 auto 5px; border-radius: 13px; font-style: normal; font-size: 26px; box-shadow: 0 3px 8px rgba(0,0,0,.3); }
+  .phone .toast { position: absolute; left: 18px; right: 18px; bottom: 40px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.75); font-size: 13px; text-align: center; display: none; }
+  .phone .feed { position: absolute; inset: 0; background: #fff; color: #111; overflow-y: auto; display: none; }
+  .phone .fhead { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 40px 14px 8px; border-bottom: 1px solid #eee; font-weight: 700; font-size: 18px; z-index: 2; }
+  .phone .fhead .logo { font-family: "Caveat", cursive; font-size: 28px; font-weight: 700; }
+  .phone .back { background: none; border: 0; color: #111; font-size: 22px; padding: 0 6px; }
+  .phone .post .ph { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 13px; }
+  .phone .post .av { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(45deg, #f0a500, #c4194a); padding: 2px; }
+  .phone .post .av b { display: block; width: 100%; height: 100%; border-radius: 50%; background: #fff center/cover; border: 2px solid #fff; }
+  .phone .post img, .phone .post .imgph { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #ddd; }
+  .phone .post .imgph { display: grid; place-items: center; color: #777; font-size: 13px; padding: 20px; text-align: center; }
+  .phone .post .acts { display: flex; gap: 14px; padding: 8px 12px 4px; font-size: 22px; }
+  .phone .post .acts .liked { color: #e0245e; }
+  .phone .post .txt { padding: 0 12px 6px; font-size: 13px; line-height: 1.4; }
+  .phone .post .tags { color: #1c5aa6; }
+  .phone .post .com { padding: 0 12px 3px; font-size: 13px; }
+  .phone .post .time { padding: 4px 12px 16px; font-size: 10px; color: #888; letter-spacing: .04em; text-transform: uppercase; }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -525,6 +561,57 @@
     });
   }
 
+  // Bearphone: Sperrbildschirm mit PIN, Startbildschirm, Fake-Feed mit einem Post
+  function phoneHtml(c) {
+    if (!c.phone) return "";
+    return `<div class="phone"><div class="scr"><div class="notch"></div>
+      <div class="sbar"><span id="phTime">22:03</span><span>&#128267; 12 %</span></div>
+      <div class="lock" id="phLock"><div style="font-size:22px">&#128274;</div><div class="clock" id="phClock">22:03</div>
+        <div class="date">${c.phone.date || "Mittwoch, 25. November"}</div>
+        <div class="ptitle">PIN eingeben</div><div class="dots" id="phDots"><span></span><span></span><span></span><span></span></div>
+        <div class="pad" id="phPad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-n="${n}">${n}</button>`).join("")}<span></span><button data-n="0">0</button><button class="x" data-n="del">Löschen</button></div></div>
+      <div class="home" id="phHome" style="display:none">${(c.phone.apps || []).map((a, i) => `<div class="app" data-app="${i}"><i style="background:${a.bg}">${a.icon}</i>${a.name}</div>`).join("")}</div>
+      <div class="toast" id="phToast"></div>
+      <div class="feed" id="phFeed">${c.phone.feed || ""}</div>
+    </div></div><div id="phAfter"></div>`;
+  }
+  function initPhone(c) {
+    if (!c.phone) return;
+    const pad = document.getElementById("phPad"), dots = [...document.querySelectorAll("#phDots span")];
+    const hm = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("phClock").textContent = hm; document.getElementById("phTime").textContent = hm;
+    let pin = "";
+    const draw = () => dots.forEach((d, i) => d.classList.toggle("f", i < pin.length));
+    pad.onclick = async e => {
+      const b = e.target.closest("button"); if (!b) return;
+      e.preventDefault();
+      if (b.dataset.n === "del") pin = pin.slice(0, -1); else if (pin.length < 4) pin += b.dataset.n;
+      draw();
+      if (pin.length === 4) {
+        if (await sha(pin) === c.phone.pin) {
+          setTimeout(() => { document.getElementById("phLock").style.display = "none"; document.getElementById("phHome").style.display = "grid"; }, 250);
+        } else {
+          const l = document.getElementById("phDots"); l.classList.add("shake");
+          setTimeout(() => { l.classList.remove("shake"); pin = ""; draw(); }, 450);
+        }
+      }
+    };
+    const toast = t => { const el = document.getElementById("phToast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 2200); };
+    document.getElementById("phHome").onclick = e => {
+      const a = e.target.closest(".app"); if (!a) return;
+      const app = c.phone.apps[+a.dataset.app];
+      if (app.feed) {
+        document.getElementById("phFeed").style.display = "block";
+        const after = document.getElementById("phAfter");
+        if (!after.innerHTML) { after.innerHTML = c.phone.after || ""; appendClosing(after, c); }
+      } else toast(app.msg || "Akku zu schwach.");
+    };
+    document.getElementById("phFeed").onclick = e => {
+      if (e.target.closest(".back")) document.getElementById("phFeed").style.display = "none";
+      const h = e.target.closest(".like"); if (h) h.classList.toggle("liked");
+    };
+  }
+
   function render(c) {
     document.title = (c.day ? `Tag ${c.day} · ` : "") + "The Christmas Mystery";
     document.getElementById("title").textContent = c.title || `Tag ${c.day}`;
@@ -541,13 +628,15 @@
     const hints = c.hint ? (Array.isArray(c.hint) ? c.hint : [c.hint]) : [];
     if (hints.length) h += hints.map((t, i) => `<div class="hint" data-hint="${i}">${hints.length > 1 ? `<strong>Tipp ${i + 1}:</strong> ` : ""}${t}</div>`).join("")
       + `<p style="margin-top:14px"><button id="hintBtn">${hints.length > 1 ? "Tipp 1 anzeigen" : "Tipp anzeigen"}</button></p>`;
+    h += phoneHtml(c);
     if (c.check) h += `<p class="label">${c.check.label || "Deine Lösung"}</p>
       <form class="check" id="checkForm"><input id="answer" autocomplete="off" placeholder="${c.check.placeholder || "Antwort eingeben"}"><button>Prüfen</button></form>
       <div class="result" id="result"></div>`;
-    if (!c.check && !c.songs) h += closingHtml(c);
+    if (!c.check && !c.songs && !c.phone) h += closingHtml(c);
     h += `</div>`;
     show(h);
     initSongs(c);
+    initPhone(c);
     initTapes(view);
     initRadios(view);
     view.onclick = e => {
@@ -582,7 +671,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "r2FE7FoNo9yscLkS", "ct": "REaKj2QP758yBCHkEQDfTL4kG6QuxfFwIEsn5SHQjgFBKpVqQECnNjp5KEpkSU+vZPxlk5J1ccBc7GDplbn9Vq3h65Hlttuie67/A1pyAE2H6N/IxebUU+yM5vB+CnzIg/FtFJftJGnfnuzBfS4nHLZd2SRE3vE+UY2NxAYB41XO34vsCrnofgORiLyaiFWAEjicTogOjwkl+ohEU7lkQhFMrDCi2ZkCkFWhzzo9Xi8hrNmCJAn2NJe5cxTYDzRZfw8BRqtxZ+89HM73RmIAv2twkpVRfKDYz+rQHhrogNJNA/s714qg5iO+ZUsuHUl+CGbqxkddeKEqzhSJQfijMFZIYXZYUOk2eHq5N52Zau5orNAq/5P+eBgzfQrluTEZSeVb83Kowlnkfu0y2/URo6vH4lrZKJaNIOz05QLdlzm6WhU50P6xbScj9FRAZDTSxmlqzww/TvG4ZeO5zIuolSRQcnuF7tPkcJ08y6Mdpqn2p8hgFMmyV3Mw1m12w3eFaGpj12y+pETYtGHicxKczX9baGrCkNfPi0Irrp7K5iHoIl3RzoiwdohIDvfMpPtO9gYKautXjhH3KYW6/+2q5CXqVoSDeemE"};
+  const DEV = {"iv": "jDHe0PCO5jknPfr+", "ct": "IjOszN+j4ugY2iSYko+bqPdPip+Yhn6k/DJpH34a5rCUzIiQSmOR9Czt3JQly4oRpnMpxMMPc58dR3QCCej1UxwWZpdbw5TrTxVgvq1DZI/S7033rp3zmgJUX4Eu9MTNTLKqZW2vV6yeOwzPhaHPJo6FcIUDOFmGQ0griHD2RMBDrIx2JMW/gng5iTB7wV74areGen6WsSViZSbTzmzfxp1xLmoGE22YQXPHus+OTAVygqbZlWLBEAFAtj1GpyRxHtzEN/VvGzswQxr9M+787iji5CuN2WjeRqYyx8TpZCu8czdNg/m7FSeipygJgXZQ8jR4Xqzr8epsmm78CWh8zuJkajlEAKsp0xdHvFDbb0SBcIrWQGMMDOqOBW9QCtq80CUYSJnIH8ivowGhgiViljAzf84sRQBvIDoSAtU8YfCVkOwqJ2ebsnZRI4K9ZLqSSsMSsgYbPXhdC8H9N9vTgwK0D9yUNrnlvVQHH64jm8hx4ZmIdx1JZRb1+BeAsOOmDGZWgcnP0VfUVEbLQwMzvagJJSvop6OXiqTajjVIbL1rCxgsBsc1jtAcbRE9QwmOBmA/Tn+8LNJKdORrmZvsB5iM0SN6GF9U"};
   async function devBar(pv, token) {
     let map;
     try {

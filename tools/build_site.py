@@ -44,6 +44,10 @@ for day_s, token in tokens.items():
     if chk and "plain_answers" in chk:
         chk["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in chk.pop("plain_answers")]
 
+    ph = content.get("phone")
+    if ph and "plain_pin" in ph:
+        ph["pin"] = hashlib.sha256(norm(ph.pop("plain_pin")).encode()).hexdigest()
+
     for song in content.get("songs", []):
         if "plain_answers" in song:
             song["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in song.pop("plain_answers")]
