@@ -7,7 +7,7 @@
 <title>The Christmas Mystery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Special+Elite&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --night: #10201a;
@@ -140,6 +140,25 @@
   #devNote .row { margin-top: 6px; flex-wrap: wrap; }
   #devMsg { color: #cbbf9f; font-size: 13px; }
   body.dev main { padding-bottom: 120px; }
+  .scrap {
+    position: relative; margin: 1.3em 4px; padding: 20px 18px 18px; color: var(--ink);
+    font-family: "Caveat", "Segoe Print", cursive; font-size: 26px; font-weight: 500; text-align: center; line-height: 1.15;
+    transform: rotate(-1.2deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,.28));
+  }
+  .scrap.r { transform: rotate(1.4deg); }
+  .scrap::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 29px, rgba(70,110,160,.18) 29px 30px),
+      linear-gradient(90deg, transparent 0 22px, rgba(190,60,60,.25) 22px 23px, transparent 23px),
+      #fffaf0;
+    clip-path: polygon(0.0% 2.3px, 3.57% 1.1px, 7.14% 4.6px, 10.71% 0.5px, 14.29% 3.8px, 17.86% 2.6px, 21.43% 0.4px, 25.0% 3.6px, 28.57% 0.3px, 32.14% 3.0px, 35.71% 0.5px, 39.29% 0.6px, 42.86% 3.0px, 46.43% 5.8px, 50.0% 0.9px, 53.57% 1.6px, 57.14% 4.4px, 60.71% 6.6px, 64.29% 4.0px, 67.86% 2.8px, 71.43% 6.8px, 75.0% 0.3px, 78.57% 6.0px, 82.14% 2.0px, 85.71% 1.0px, 89.29% 0.8px, 92.86% 2.2px, 96.43% 5.7px, 100.0% 1.3px, 100.0% calc(100% - 4.7px), 96.43% calc(100% - 0.3px), 92.86% calc(100% - 3.4px), 89.29% calc(100% - 1.1px), 85.71% calc(100% - 5.3px), 82.14% calc(100% - 2.9px), 78.57% calc(100% - 0.8px), 75.0% calc(100% - 6.9px), 71.43% calc(100% - 2.0px), 67.86% calc(100% - 5.1px), 64.29% calc(100% - 6.1px), 60.71% calc(100% - 3.7px), 57.14% calc(100% - 4.0px), 53.57% calc(100% - 1.7px), 50.0% calc(100% - 4.9px), 46.43% calc(100% - 5.6px), 42.86% calc(100% - 2.1px), 39.29% calc(100% - 3.2px), 35.71% calc(100% - 4.1px), 32.14% calc(100% - 2.2px), 28.57% calc(100% - 3.0px), 25.0% calc(100% - 4.8px), 21.43% calc(100% - 1.4px), 17.86% calc(100% - 0.4px), 14.29% calc(100% - 0.4px), 10.71% calc(100% - 3.8px), 7.14% calc(100% - 2.6px), 3.57% calc(100% - 4.5px), 0.0% calc(100% - 4.1px));
+  }
+  .scrap em { font-style: normal; }
+  .scrap p { margin: 0 0 .5em; }
+  .scrap p:last-child { margin-bottom: 0; }
+  .reveal-box { display: none; }
+  .reveal-btn { display: block; margin: 18px auto 4px; }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -274,6 +293,12 @@
       <div class="result" id="result"></div>`;
     h += `</div>`;
     show(h);
+    view.onclick = e => {
+      const b = e.target.closest(".reveal-btn");
+      if (!b) return;
+      const box = b.nextElementSibling;
+      if (box && box.classList.contains("reveal-box")) { box.style.display = "block"; box.classList.add("fade"); b.remove(); }
+    };
     const hb = document.getElementById("hintBtn");
     if (hb) hb.onclick = () => {
       const el = document.getElementById("hint"), open = el.style.display === "block";
@@ -291,7 +316,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "0MOoJYDaU5+28cU4", "ct": "+H9OzhJ1KqEc0u4ic/6r7YvCcs+2OW/qgRQObNAbb2o/s0Jf/BbjW+Nv0s1xtV0czCHT6AaxH17YzFCcjegz4rnk8gpAs2RWgdFQJItH4kEu5MADb9csIf13j8h1mKOOTXfRvJJtefV/M8L6o40E+bud6nd9eHYB2ny+xTJZYiePSxW+KVw9qkJ+XsZBVXL2Yo09PCnLb4Jl497R+x3dWDrbGUkTN88+bcrY5MGB/GwFj/F7zBJuENG/x6wS93Jo+1rTxfDPud68pOtNPv8h8hjJXerGcbFKxslpvqmMpes/XWKgbXXtzMmY6snvTB1a511TeFuMrk2KtiYthhLBc2+sgxHXq2G+IAbKJIAKLg4l/FDfL9G344hZQvphYlOnpyWiFFNNXlpvg24NDYmXVCue5H4id5Tzmf60Eww7FMr20bM4sf65/13JMhGWgfoY7QO3olC4YKnoIdA9ijccl/wtfVPBpKaYNoF+rXFu5bn4QyeIfAIwOP4oly045BjvDn8I8Be2WGSPyo3EFCrNTOWUuBuARmKZ/O9yoo+GzGa8/0Z02qpSUpDUCdmhkwen1TwRpOMjR3wts9Xjz3v9YpmiDYv6OGRj"};
+  const DEV = {"iv": "TZ88Xko2hqGjbgEe", "ct": "3dVL4rfk6wVHyPgXv+7p1nQkB1/3ymr9+e5L+buSKHpEvTUitWaX6ACJg16TIfFFLR3G4hBDqLUfTfr6icc4wfLq1W2X7nQm8Fd1TqdLYpHbYNRNjgYRSii4r8SXPbNyvBKJOsT3XTtzRDWRZYmUK4mL1CvnZ/n43NjYVOcBHh3cjiKc/ILy3fo49c2i8oTvUq/10yzt/CmK+lLPaugcdqTWLNoRnfd3XVKvXFlPs+SNz37jOG5XyMgxOiI2deHY+vhO2XcED/supTO77IqMg//JZMNmGdCCRHUAAg5lqkwgm4+ookN9KvvxfJfIFtIWkwlFMQ79AhLzpZtoTdbZQdTT/VdKzb7yH4NOkU7rYgac7daFrP9580eHYsz5xCHWHEsgErJ5cCFQ1NXzgZi2fp1ED3oeQXOoZ5f7f/sSguGekxicnaT2fAXJWvSgvtSqpvtFlqHSZij5gKks7ZncwZmJSVLdJ/tdgvWtC52kQIjCvQYKR9rUMhqmvAqDlHmyLAnGja8J8qvVhca41PKOx1hw0E/wpDHQN/BTMEbixZJeFLY2G4JLmTj3QiXU6yyzoSjmpN5T/f7AD1NHdVaGdo8ZbsofTmJp"};
   async function devBar(pv, token) {
     let map;
     try {
