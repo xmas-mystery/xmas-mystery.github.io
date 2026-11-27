@@ -165,6 +165,7 @@
     font-family: "Special Elite", monospace; letter-spacing: .14em; padding: 4px 12px; font-size: 15px; opacity: .85; margin-bottom: 14px;
   }
   .closing .line { font-size: 21px; font-style: italic; margin: 0 0 .4em; }
+  .closing .gift { font-family: "Caveat", cursive; font-size: 26px; color: #9b2226; margin: 0 0 .5em; line-height: 1.2; }
   .closing .next { font-family: "Special Elite", monospace; font-size: 14px; color: #7a6a52; margin: 0; }
   .letter {
     margin: 1.2em 2px; padding: 22px 20px; color: #1f2a44; background: #fffaf0;
@@ -333,7 +334,7 @@
       : c.day === 23 ? "Morgen ist Heiligabend. Der Täter wartet auf dich."
       : "Die nächste Akte öffnet sich morgen. Wir warten auf dich.");
     const box = `<div class="closing"><div class="closing-stamp">AKTE ${c.day} GESCHLOSSEN</div>
-      <p class="line">${line}</p><p class="next">${next}</p></div>`;
+      ${c.outroGift ? `<p class="gift">${c.outroGift}</p>` : ""}<p class="line">${line}</p><p class="next">${next}</p></div>`;
     return button ? `<button class="reveal-btn">${c.closeButton || "Gefunden! Akte schließen"}</button><div class="reveal-box">${box}</div>` : box;
   }
   function appendClosing(container, c) {
@@ -520,7 +521,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "Sf3gkQA0YplB0HgG", "ct": "9/E3Ls/XV85abM0wK3JlEOyJc72FHLoedkpu4cnavNN60Ph2uarrrLNCi4Q/yEQXlT1u25Cu9R97UVdqaPIcuxXytbCVl0ILCRGGHu0qeHoem5jUe+9pEm7tgV1Fl27FXIgdhgWmvxwiHCa63+RET8xgSCV+FFrnQr4jzyL6cppGX5eAUvsFLv8WznKH8Wjhj9P74nf/Vmzy51aER30h+ADTIcgjFhGTlJM4J9h0JgItY+H1avcJA4yArpZuwFYAEgi2c4ed7Oq1w4DOe+R9D4fMCaLEgYuSxJ85R6AM9Y5FXHqX8jDbsKFolG2lwM9kHYW0PMQBcJUxroi5DjwtJgrSn2xIHdpgZm+MOYydDw4mzn2blA7TojjCUZ9mJoG7jKMF931zYPCCLW+QMMTCxvJT1GXV7vcslatA1o1O8oWbWoORuw/5Nc/Kujo6zjNecxGGylUZ1nv+hsNW2Yl8iNjiZA16kHz1zSdo14z1j4WC8veoxPjj2mt54ybIvgd2djsppntGDvkAkJi+KhfFWFVBa18do3noUPhdi+K7TiST+OvcLqe5J1MIkQ8E/HE65idkDiWAuW540Gj6scQ0m7r1viQaNkjw"};
+  const DEV = {"iv": "P65ZDzbQAnMkgsH0", "ct": "y0C1XCvqyjz7XpBg6em9BUPaK9Y923J9VRLEnYNWoRNWpclwOUPUfcfBThtYp9gj39Ksm/Ae1iIl/clehkggJPrBSWY9lF9n037nw/ErBZbGGkV30u7lonTzBsDHqThoF6W683EtBLG8HltODXzC2+SXKx2Hiofgkj5NxMGxxEhImMTVQ0FUznMsOK9vNZks/5O0Buie/ZZ80hFfb9cGdt0W1HmpPa/FF+mrS2awrtAO8X4y0/vVP7iaTW5Vgjz5Yr02ovgbbgW/3RzTb3mTW+6fNEGNEMMVKW5/LX7pYNGyMtAJzRaPO9wRHjRYJvzjdYQNwKQS9YO5zwnKPme2zBG/0r7AV7TURIY6ql0AfjAh4z+47BY95mXh6y8nnUAtu8PSZmM2XHadKNwAQBXSz9MC9lY1gGGVlD6w7N5RHOmmd3iK9lSNv1vZCM4CrylrzRtzqPsb2ELgFJ+OWsO9NsmcDFxbTaWoyiP0I0ZN8lUIzRM3uNUJdRsJQyKxawlPD71Oem08oe/yciBerx9G+fjCDZgid2sGO1ISOy0gluPAs6i+kCrk9nMqaA3+UkdRdcWk6Q4ArI1Jo+rhsCDT6D3pICGSF53B"};
   async function devBar(pv, token) {
     let map;
     try {

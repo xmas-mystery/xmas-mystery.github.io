@@ -165,6 +165,7 @@
     font-family: "Special Elite", monospace; letter-spacing: .14em; padding: 4px 12px; font-size: 15px; opacity: .85; margin-bottom: 14px;
   }
   .closing .line { font-size: 21px; font-style: italic; margin: 0 0 .4em; }
+  .closing .gift { font-family: "Caveat", cursive; font-size: 26px; color: #9b2226; margin: 0 0 .5em; line-height: 1.2; }
   .closing .next { font-family: "Special Elite", monospace; font-size: 14px; color: #7a6a52; margin: 0; }
   .letter {
     margin: 1.2em 2px; padding: 22px 20px; color: #1f2a44; background: #fffaf0;
@@ -333,7 +334,7 @@
       : c.day === 23 ? "Morgen ist Heiligabend. Der Täter wartet auf dich."
       : "Die nächste Akte öffnet sich morgen. Wir warten auf dich.");
     const box = `<div class="closing"><div class="closing-stamp">AKTE ${c.day} GESCHLOSSEN</div>
-      <p class="line">${line}</p><p class="next">${next}</p></div>`;
+      ${c.outroGift ? `<p class="gift">${c.outroGift}</p>` : ""}<p class="line">${line}</p><p class="next">${next}</p></div>`;
     return button ? `<button class="reveal-btn">${c.closeButton || "Gefunden! Akte schließen"}</button><div class="reveal-box">${box}</div>` : box;
   }
   function appendClosing(container, c) {
