@@ -193,6 +193,10 @@
   .song .solved { font-family: "Special Elite", monospace; font-size: 16px; color: #2f5d3a; margin: .4em 0; }
   .song .more { margin: 2px 0 10px; }
   .song.locked { display: none; }
+  .play-full { display: flex; width: 100%; align-items: center; gap: 10px; margin: 8px 0; text-align: left; }
+  .play-full .ic::before { content: "\25B6"; }
+  .play-full.on .ic::before { content: "\275A\275A"; font-size: 11px; }
+  .play-full.on { background: var(--night); box-shadow: inset 0 0 0 1px var(--gold-soft); }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -279,11 +283,13 @@
       <p>Zu diesem Code existiert keine Akte. Hast du den QR-Code vollständig gescannt?</p></div>`);
   }
 
+  let DAYKEY = null;
   async function decrypt(token, rec) {
     const base = await crypto.subtle.importKey("raw", enc.encode(token), "PBKDF2", false, ["deriveKey"]);
     const key = await crypto.subtle.deriveKey(
       { name: "PBKDF2", salt: enc.encode(SALT), iterations: ITER, hash: "SHA-256" },
       base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    DAYKEY = key;
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(rec.iv) }, key, b64(rec.ct));
     return JSON.parse(new TextDecoder().decode(pt));
   }
@@ -434,6 +440,30 @@
     }
   }
 
+  // Ganze Lieder: verschluesselte Datei erst beim Antippen laden
+  const fullAudio = new Audio();
+  let fullBtn = null;
+  const mediaCache = {};
+  async function playFull(btn, c) {
+    const name = btn.dataset.media, id = c.mediaIds && c.mediaIds[name];
+    if (!id) return;
+    if (fullBtn === btn && !fullAudio.paused) { fullAudio.pause(); btn.classList.remove("on"); return; }
+    if (fullBtn && fullBtn !== btn) fullBtn.classList.remove("on");
+    fullBtn = btn;
+    if (!mediaCache[name]) {
+      const old = btn.innerHTML; btn.innerHTML = "lädt …";
+      try {
+        const buf = new Uint8Array(await (await fetch(`/d/${id}.bin`)).arrayBuffer());
+        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, DAYKEY, buf.slice(12));
+        mediaCache[name] = URL.createObjectURL(new Blob([pt], { type: "audio/mpeg" }));
+      } catch { btn.innerHTML = old; return; }
+      btn.innerHTML = old;
+    }
+    if (fullAudio.src !== mediaCache[name]) fullAudio.src = mediaCache[name];
+    fullAudio.play().then(() => btn.classList.add("on")).catch(() => {});
+  }
+  fullAudio.onended = () => fullBtn && fullBtn.classList.remove("on");
+
   function render(c) {
     document.title = (c.day ? `Tag ${c.day} · ` : "") + "The Christmas Mystery";
     document.getElementById("title").textContent = c.title || `Tag ${c.day}`;
@@ -459,6 +489,8 @@
     initSongs(c);
     initTapes(view);
     view.onclick = e => {
+      const pf = e.target.closest(".play-full");
+      if (pf) { e.preventDefault(); playFull(pf, c); return; }
       const b = e.target.closest(".reveal-btn");
       if (!b) return;
       const box = b.nextElementSibling;
@@ -488,7 +520,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "RJl4h6Aj6EDgf4qp", "ct": "OHeXmChVwIMCkFzW+HGjUwAz1YKD56l8It3UzYUFMUJnFxRjoSz1xUkOPptZVW4miYPkI0kuf97UxFGc70XW8QB8raT3/qlPh3rzIpEZ3RgOSPVC+Ik7emSPgmF1ugM/5EEP3W5MHE1zfFCNR+jEi2lST2JjwcnlEo800pUV0VQdUMIrcX5W8qk8B6TZPkmJn05tE0K4Hwyg2hrBAnKwdTGteVCM6UUqogXL7d2gWVTYNEegaTLNrOlIiYo2i4wSP+pLZAnMfUdKyzNuNc+uiJZkXoyISyBx9lr8QdAFhvQ3cc55O6lNXgVouYioHdIBsBQFSzLTM2tMTlU+42VaOAiUN6PQV8ZX5d3dBY08uuZ0jYHiGUIIeT9ubID+HZf9Rfsp4MmiNyH6f+98YYZsHOXZFeSqnb7Zak4KnVmcDDuiFosJCJ3UspV5H2Nx+NqmGZae6PkrgrOJ35v1Uwrog4ZTAKwDlvPTtH2nokt8oQEg/lHQgkjeTGXGcv2Oops/GpdBazZ+rOrPzWhpSGeOVV6rJwfEv9nM0hcC3JgjjP5I0khcDWaS0aBVDfkbI0r86klboSc8pLbZEzf2qN2woWjbFvwMFWgv"};
+  const DEV = {"iv": "kzpiNdT3UOXgcXar", "ct": "umFDa8Kbt+ehY1q+wfyNS2qd0RpttXGL2l6/RPu6E7+K7+DSQss7Q+plai3/oY10lICb8wyIAV2M/JjDV2kJLdjnFJUyJm6m0TbnBkDRRjA+sVZnl1Ep8cmviqDUui2dJQk7d2mksAXuFo5pG/nvGWt8mwIzDNjckYoy/m7bzR1I+TjzNBbuAWqshgMt+Ae7+liLcvRU/a/XcMbKvWb6rvJiA7EjqqiItKe7ycR/Au3gU/qeIuS7jbSGcficQjxbD679hiaR9ZE9BJtJh06GqS9GSCsp/mjgWPTE0HLQgLI6/AwJZmvIUHh/A4883w1THVerkx4DHgZEAk/v87z4yXj9ByWUJZfAwSvr8vDDNzwoLACK3uBwfKST+IntixeT+DzssSprfMmNmuenT0dW9Pln7whYp8jqNFXpjrtOcS3WBLuVYDHdB/IqTRGW5LqegXBsLuhkGhvZ/zxBkt1hsHlCWG5XF+9xWWCXXJGjUGMy2wxFyJHE9hOIraClaPTmkaK6T4X0/YxQP/GoKe6pbe3AW5SuUEuRwuNK8QzkAF0GQPTyBOaQ8fC+B49En9xb6qlvI2sSSDufK4gCBEccZqWPl8kxtGs7"};
   async function devBar(pv, token) {
     let map;
     try {

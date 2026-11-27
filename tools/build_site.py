@@ -49,6 +49,15 @@ for day_s, token in tokens.items():
             song["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in song.pop("plain_answers")]
 
     key = hashlib.pbkdf2_hmac("sha256", token.encode(), SALT, ITER, dklen=32)
+    # Grosse Mediendateien separat verschluesselt ablegen, Akte enthaelt nur die Datei-ID
+    media = content.pop("media", {})
+    if media:
+        content["mediaIds"] = {}
+        for name, path in media.items():
+            mid = hashlib.sha256((token + "/" + name).encode()).hexdigest()[:20]
+            miv = secrets.token_bytes(12)
+            open(f"{REPO}/d/{mid}.bin", "wb").write(miv + AESGCM(key).encrypt(miv, open(path, "rb").read(), None))
+            content["mediaIds"][name] = mid
     iv = secrets.token_bytes(12)
     ct = AESGCM(key).encrypt(iv, json.dumps(content, ensure_ascii=False).encode(), None)
     rec = {"unlock": "2026-11-01" if day == 0 else f"2026-12-{day:02d}", "iv": b64(iv), "ct": b64(ct)}

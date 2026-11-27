@@ -193,6 +193,10 @@
   .song .solved { font-family: "Special Elite", monospace; font-size: 16px; color: #2f5d3a; margin: .4em 0; }
   .song .more { margin: 2px 0 10px; }
   .song.locked { display: none; }
+  .play-full { display: flex; width: 100%; align-items: center; gap: 10px; margin: 8px 0; text-align: left; }
+  .play-full .ic::before { content: "\25B6"; }
+  .play-full.on .ic::before { content: "\275A\275A"; font-size: 11px; }
+  .play-full.on { background: var(--night); box-shadow: inset 0 0 0 1px var(--gold-soft); }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -279,11 +283,13 @@
       <p>Zu diesem Code existiert keine Akte. Hast du den QR-Code vollständig gescannt?</p></div>`);
   }
 
+  let DAYKEY = null;
   async function decrypt(token, rec) {
     const base = await crypto.subtle.importKey("raw", enc.encode(token), "PBKDF2", false, ["deriveKey"]);
     const key = await crypto.subtle.deriveKey(
       { name: "PBKDF2", salt: enc.encode(SALT), iterations: ITER, hash: "SHA-256" },
       base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    DAYKEY = key;
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(rec.iv) }, key, b64(rec.ct));
     return JSON.parse(new TextDecoder().decode(pt));
   }
@@ -434,6 +440,30 @@
     }
   }
 
+  // Ganze Lieder: verschluesselte Datei erst beim Antippen laden
+  const fullAudio = new Audio();
+  let fullBtn = null;
+  const mediaCache = {};
+  async function playFull(btn, c) {
+    const name = btn.dataset.media, id = c.mediaIds && c.mediaIds[name];
+    if (!id) return;
+    if (fullBtn === btn && !fullAudio.paused) { fullAudio.pause(); btn.classList.remove("on"); return; }
+    if (fullBtn && fullBtn !== btn) fullBtn.classList.remove("on");
+    fullBtn = btn;
+    if (!mediaCache[name]) {
+      const old = btn.innerHTML; btn.innerHTML = "lädt …";
+      try {
+        const buf = new Uint8Array(await (await fetch(`/d/${id}.bin`)).arrayBuffer());
+        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, DAYKEY, buf.slice(12));
+        mediaCache[name] = URL.createObjectURL(new Blob([pt], { type: "audio/mpeg" }));
+      } catch { btn.innerHTML = old; return; }
+      btn.innerHTML = old;
+    }
+    if (fullAudio.src !== mediaCache[name]) fullAudio.src = mediaCache[name];
+    fullAudio.play().then(() => btn.classList.add("on")).catch(() => {});
+  }
+  fullAudio.onended = () => fullBtn && fullBtn.classList.remove("on");
+
   function render(c) {
     document.title = (c.day ? `Tag ${c.day} · ` : "") + "The Christmas Mystery";
     document.getElementById("title").textContent = c.title || `Tag ${c.day}`;
@@ -459,6 +489,8 @@
     initSongs(c);
     initTapes(view);
     view.onclick = e => {
+      const pf = e.target.closest(".play-full");
+      if (pf) { e.preventDefault(); playFull(pf, c); return; }
       const b = e.target.closest(".reveal-btn");
       if (!b) return;
       const box = b.nextElementSibling;
