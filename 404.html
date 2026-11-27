@@ -478,23 +478,30 @@
     root.querySelectorAll(".radio[data-morse]").forEach(r => {
       if (r._init) return; r._init = true;
       r.innerHTML = `<div class="rlabel">${r.dataset.label || "Funkspruch"}</div><div class="lamp"></div>
-        <div class="rbtns"><button class="rplay">&#9654; Abspielen</button><button class="rslow">Langsamer</button></div>`;
-      const lamp = r.querySelector(".lamp");
-      let ctx = null, playing = false;
-      const play = async slow => {
-        if (playing) return; playing = true;
-        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        <div class="rbtns"><button class="rplay">&#9654; Abspielen</button><button class="rrestart">&#8634; Von vorn</button></div>`;
+      const lamp = r.querySelector(".lamp"), btn = r.querySelector(".rplay");
+      let ctx = null, marks = [], tEnd = 0, state = "idle";
+      const setBtn = () => btn.innerHTML = state === "playing" ? "&#10074;&#10074; Pause" : state === "paused" ? "&#9654; Weiter" : "&#9654; Abspielen";
+      const loop = () => {
+        if (!ctx || state === "idle") { lamp.classList.remove("on"); return; }
+        const now = ctx.currentTime;
+        lamp.classList.toggle("on", marks.some(([st, d]) => now >= st && now < st + d));
+        if (now > tEnd) { state = "idle"; setBtn(); lamp.classList.remove("on"); ctx.close(); ctx = null; return; }
+        requestAnimationFrame(loop);
+      };
+      const start = async () => {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
         if (ctx.state === "suspended") await ctx.resume();
-        const unit = (slow ? 2.2 : 1) * 1.2 / (+r.dataset.wpm || 12);
-        let t = ctx.currentTime + .25; const marks = [];
+        const unit = 2.2 * 1.2 / (+r.dataset.wpm || 12);
+        let t = ctx.currentTime + .3; marks = [];
         for (const word of r.dataset.morse.toUpperCase().split(" ")) {
           for (const ch of word) {
             for (const sym of (MORSE[ch] || "")) {
               const d = sym === "." ? unit : 3 * unit;
               const o = ctx.createOscillator(), g = ctx.createGain();
               o.frequency.value = 650; o.type = "sine";
-              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .005);
-              g.gain.setValueAtTime(.35, t + d - .005); g.gain.linearRampToValueAtTime(0, t + d);
+              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .006);
+              g.gain.setValueAtTime(.35, t + d - .006); g.gain.linearRampToValueAtTime(0, t + d);
               o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .01);
               marks.push([t, d]); t += d + unit;
             }
@@ -502,15 +509,19 @@
           }
           t += 4 * unit;
         }
-        const t0 = ctx.currentTime;
-        marks.forEach(([st, d]) => {
-          setTimeout(() => lamp.classList.add("on"), (st - t0) * 1000);
-          setTimeout(() => lamp.classList.remove("on"), (st - t0 + d) * 1000);
-        });
-        setTimeout(() => { playing = false; }, (t - t0) * 1000);
+        tEnd = t; state = "playing"; setBtn(); loop();
       };
-      r.querySelector(".rplay").onclick = e => { e.preventDefault(); play(false); };
-      r.querySelector(".rslow").onclick = e => { e.preventDefault(); play(true); };
+      btn.onclick = async e => {
+        e.preventDefault();
+        if (state === "idle") return start();
+        if (state === "playing") { await ctx.suspend(); state = "paused"; setBtn(); lamp.classList.remove("on"); return; }
+        if (state === "paused") { await ctx.resume(); state = "playing"; setBtn(); loop(); }
+      };
+      r.querySelector(".rrestart").onclick = async e => {
+        e.preventDefault();
+        if (ctx) { state = "idle"; try { await ctx.close(); } catch {} ctx = null; }
+        start();
+      };
     });
   }
 
@@ -571,7 +582,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "t+vxNVCeW7sHNnNs", "ct": "83NU9qk9SIbGCA9AwIgI9v5ZUJHlp3dKi1/VelWSymW87V4m/3jsYtTbK2ovOcmbYScGw02n1QGvsLTtdTpYqv90RrJDQnGp6qh+CMcrxefQsauqpuP72XHH5OAjj+6ZsITCQw3SDNGDqcWy6++tvnimn2iN/R2+RqhllL7PTuSTd05V4mei4CcUaSbfuCMoBcLHkLUdVxtAkAn7Ej09GqgIicYOQPJqTMRHvJaSFEc+U0kkALKiSSl5px7cvC+hAB6w2r9Zs7r+OLXSQfMRqrMSDcfEppQ41tpibxdYQLlwqp3euYZdpWLUXR8GNapd5YwdMXw02w9JqAT1OnPyPg8z9rlJUhIs5OVaY5H8mMf7Cp7rsCEuxmZTAtHiIlDSUvvXjCM2FExoeq25PnsZ632KHab94tuviUdReI0LZRwufFnoqXHAoYZc915DnQXWK/S6TMjVXAELV3ELAdGvzIQ0NVzZAYOmC9rQSCppoGBujaiuF0h4ZgjsY7RF9x36cRjmLz2Tzs41xFb0hsoGVVwOu1qAmfzsGb1dIw2/Xv0112WIhbLM4C31Ao/P+wRKwm010nbivyvE6R0DwIXk1AtLjR+flFu0"};
+  const DEV = {"iv": "r2FE7FoNo9yscLkS", "ct": "REaKj2QP758yBCHkEQDfTL4kG6QuxfFwIEsn5SHQjgFBKpVqQECnNjp5KEpkSU+vZPxlk5J1ccBc7GDplbn9Vq3h65Hlttuie67/A1pyAE2H6N/IxebUU+yM5vB+CnzIg/FtFJftJGnfnuzBfS4nHLZd2SRE3vE+UY2NxAYB41XO34vsCrnofgORiLyaiFWAEjicTogOjwkl+ohEU7lkQhFMrDCi2ZkCkFWhzzo9Xi8hrNmCJAn2NJe5cxTYDzRZfw8BRqtxZ+89HM73RmIAv2twkpVRfKDYz+rQHhrogNJNA/s714qg5iO+ZUsuHUl+CGbqxkddeKEqzhSJQfijMFZIYXZYUOk2eHq5N52Zau5orNAq/5P+eBgzfQrluTEZSeVb83Kowlnkfu0y2/URo6vH4lrZKJaNIOz05QLdlzm6WhU50P6xbScj9FRAZDTSxmlqzww/TvG4ZeO5zIuolSRQcnuF7tPkcJ08y6Mdpqn2p8hgFMmyV3Mw1m12w3eFaGpj12y+pETYtGHicxKczX9baGrCkNfPi0Irrp7K5iHoIl3RzoiwdohIDvfMpPtO9gYKautXjhH3KYW6/+2q5CXqVoSDeemE"};
   async function devBar(pv, token) {
     let map;
     try {

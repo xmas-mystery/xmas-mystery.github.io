@@ -478,23 +478,30 @@
     root.querySelectorAll(".radio[data-morse]").forEach(r => {
       if (r._init) return; r._init = true;
       r.innerHTML = `<div class="rlabel">${r.dataset.label || "Funkspruch"}</div><div class="lamp"></div>
-        <div class="rbtns"><button class="rplay">&#9654; Abspielen</button><button class="rslow">Langsamer</button></div>`;
-      const lamp = r.querySelector(".lamp");
-      let ctx = null, playing = false;
-      const play = async slow => {
-        if (playing) return; playing = true;
-        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        <div class="rbtns"><button class="rplay">&#9654; Abspielen</button><button class="rrestart">&#8634; Von vorn</button></div>`;
+      const lamp = r.querySelector(".lamp"), btn = r.querySelector(".rplay");
+      let ctx = null, marks = [], tEnd = 0, state = "idle";
+      const setBtn = () => btn.innerHTML = state === "playing" ? "&#10074;&#10074; Pause" : state === "paused" ? "&#9654; Weiter" : "&#9654; Abspielen";
+      const loop = () => {
+        if (!ctx || state === "idle") { lamp.classList.remove("on"); return; }
+        const now = ctx.currentTime;
+        lamp.classList.toggle("on", marks.some(([st, d]) => now >= st && now < st + d));
+        if (now > tEnd) { state = "idle"; setBtn(); lamp.classList.remove("on"); ctx.close(); ctx = null; return; }
+        requestAnimationFrame(loop);
+      };
+      const start = async () => {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
         if (ctx.state === "suspended") await ctx.resume();
-        const unit = (slow ? 2.2 : 1) * 1.2 / (+r.dataset.wpm || 12);
-        let t = ctx.currentTime + .25; const marks = [];
+        const unit = 2.2 * 1.2 / (+r.dataset.wpm || 12);
+        let t = ctx.currentTime + .3; marks = [];
         for (const word of r.dataset.morse.toUpperCase().split(" ")) {
           for (const ch of word) {
             for (const sym of (MORSE[ch] || "")) {
               const d = sym === "." ? unit : 3 * unit;
               const o = ctx.createOscillator(), g = ctx.createGain();
               o.frequency.value = 650; o.type = "sine";
-              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .005);
-              g.gain.setValueAtTime(.35, t + d - .005); g.gain.linearRampToValueAtTime(0, t + d);
+              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .006);
+              g.gain.setValueAtTime(.35, t + d - .006); g.gain.linearRampToValueAtTime(0, t + d);
               o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .01);
               marks.push([t, d]); t += d + unit;
             }
@@ -502,15 +509,19 @@
           }
           t += 4 * unit;
         }
-        const t0 = ctx.currentTime;
-        marks.forEach(([st, d]) => {
-          setTimeout(() => lamp.classList.add("on"), (st - t0) * 1000);
-          setTimeout(() => lamp.classList.remove("on"), (st - t0 + d) * 1000);
-        });
-        setTimeout(() => { playing = false; }, (t - t0) * 1000);
+        tEnd = t; state = "playing"; setBtn(); loop();
       };
-      r.querySelector(".rplay").onclick = e => { e.preventDefault(); play(false); };
-      r.querySelector(".rslow").onclick = e => { e.preventDefault(); play(true); };
+      btn.onclick = async e => {
+        e.preventDefault();
+        if (state === "idle") return start();
+        if (state === "playing") { await ctx.suspend(); state = "paused"; setBtn(); lamp.classList.remove("on"); return; }
+        if (state === "paused") { await ctx.resume(); state = "playing"; setBtn(); loop(); }
+      };
+      r.querySelector(".rrestart").onclick = async e => {
+        e.preventDefault();
+        if (ctx) { state = "idle"; try { await ctx.close(); } catch {} ctx = null; }
+        start();
+      };
     });
   }
 
