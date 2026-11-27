@@ -51,8 +51,14 @@ for day_s, token in tokens.items():
     fid = hashlib.sha256(token.encode()).hexdigest()[:20]
     json.dump(rec, open(f"{REPO}/d/{fid}.json", "w"))
 
+# Entwicklermodus: Liste aller Tages-Links, nur mit dem Vorschau-Code entschluesselbar
+dkey = hashlib.pbkdf2_hmac("sha256", preview.encode(), b"xmas-mystery-dev", ITER, dklen=32)
+div = secrets.token_bytes(12)
+dct = AESGCM(dkey).encrypt(div, json.dumps({int(d): t for d, t in tokens.items()}).encode(), None)
+dev_blob = json.dumps({"iv": b64(div), "ct": b64(dct)})
+
 page = open(f"{BUILD}/template.html").read().replace(
-    "__PREVIEW_HASH__", hashlib.sha256(preview.encode()).hexdigest())
+    "__PREVIEW_HASH__", hashlib.sha256(preview.encode()).hexdigest()).replace("__DEV_BLOB__", dev_blob)
 for name in ("index.html", "404.html"):
     open(f"{REPO}/{name}", "w").write(page)
 open(f"{REPO}/.nojekyll", "w").write("")

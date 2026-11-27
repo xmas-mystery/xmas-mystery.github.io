@@ -126,6 +126,20 @@
   .seal-hint { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-soft); margin: 0; }
   @keyframes pulse { 0%,100% { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 0 rgba(201,162,74,.45); } 50% { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 12px rgba(201,162,74,0); } }
   @keyframes crack { 0% { transform: scale(1) rotate(0); opacity: 1; } 40% { transform: scale(1.12) rotate(-8deg); } 100% { transform: scale(.4) rotate(25deg); opacity: 0; } }
+  #dev {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(10,20,16,.96);
+    border-top: 1px solid var(--gold); padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    font-family: "Special Elite", monospace; font-size: 14px; color: var(--gold-soft);
+  }
+  #dev .row { display: flex; gap: 6px; align-items: center; max-width: 640px; margin: 0 auto; }
+  #dev select { flex: 1; min-width: 0; font: inherit; background: var(--night-2); color: var(--gold-soft); border: 1px solid var(--gold); border-radius: 3px; padding: 8px 6px; }
+  #dev button { padding: 8px 12px; font-size: 14px; }
+  #dev .tag { font-size: 11px; letter-spacing: .14em; color: #8f876f; text-transform: uppercase; }
+  #devNote { display: none; max-width: 640px; margin: 8px auto 0; }
+  #devNote textarea { width: 100%; min-height: 110px; font: 15px/1.5 "Special Elite", monospace; background: #fbf6ea; color: var(--ink); border-radius: 3px; border: 1px solid var(--gold); padding: 8px; }
+  #devNote .row { margin-top: 6px; flex-wrap: wrap; }
+  #devMsg { color: #cbbf9f; font-size: 13px; }
+  body.dev main { padding-bottom: 120px; }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -276,6 +290,56 @@
     };
   }
 
+  // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
+  const DEV = __DEV_BLOB__;
+  async function devBar(pv, token) {
+    let map;
+    try {
+      const base = await crypto.subtle.importKey("raw", enc.encode(pv), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: enc.encode("xmas-mystery-dev"), iterations: ITER, hash: "SHA-256" },
+        base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      map = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(DEV.iv) }, key, b64(DEV.ct))));
+    } catch { return; }
+    const days = Object.keys(map).map(Number).sort((a, b) => a - b);
+    const cur = days.find(d => map[d] === token);
+    const url = d => `/${map[d]}?vorschau=${encodeURIComponent(pv)}`;
+    const noteKey = d => `xm-note-${d}`;
+    const get = d => { try { return localStorage.getItem(noteKey(d)) || ""; } catch { return ""; } };
+    const set = (d, v) => { try { v ? localStorage.setItem(noteKey(d), v) : localStorage.removeItem(noteKey(d)); } catch {} };
+    const label = d => (d === 0 ? "Tag 0 · Einstieg" : `Tag ${d}`) + (get(d) ? " ✎" : "");
+    const bar = document.createElement("div");
+    bar.id = "dev";
+    bar.innerHTML = `<div class="row"><span class="tag">Entwickler</span>
+        <button id="devPrev" aria-label="Vorheriger Tag">&#9664;</button>
+        <select id="devSel">${days.map(d => `<option value="${d}" ${d === cur ? "selected" : ""}>${label(d)}</option>`).join("")}</select>
+        <button id="devNext" aria-label="Nächster Tag">&#9654;</button>
+        <button id="devNoteBtn">Notiz</button></div>
+      <div id="devNote"><textarea id="devText" placeholder="Was soll an ${cur === 0 ? "Tag 0" : "Tag " + cur} geändert werden?"></textarea>
+        <div class="row"><button id="devCopy">Alle Notizen kopieren</button><button id="devClear">Notizen löschen</button><span id="devMsg"></span></div></div>`;
+    document.body.appendChild(bar); document.body.classList.add("dev");
+    const go = d => { if (d !== undefined) location.href = url(d); };
+    const i = days.indexOf(cur);
+    document.getElementById("devPrev").onclick = () => go(days[i - 1]);
+    document.getElementById("devNext").onclick = () => go(days[i + 1]);
+    document.getElementById("devSel").onchange = e => go(Number(e.target.value));
+    const panel = document.getElementById("devNote"), ta = document.getElementById("devText"), msg = document.getElementById("devMsg");
+    ta.value = get(cur);
+    document.getElementById("devNoteBtn").onclick = () => { panel.style.display = panel.style.display === "block" ? "none" : "block"; if (panel.style.display === "block") ta.focus(); };
+    ta.oninput = () => { set(cur, ta.value.trim()); msg.textContent = "gespeichert"; };
+    document.getElementById("devCopy").onclick = async () => {
+      const txt = days.filter(d => get(d)).map(d => `Tag ${d}: ${get(d)}`).join("\n\n");
+      if (!txt) { msg.textContent = "Noch keine Notizen."; return; }
+      try { await navigator.clipboard.writeText(txt); msg.textContent = "Kopiert! Jetzt im Chat einfügen."; }
+      catch { ta.value = txt; ta.select(); msg.textContent = "Bitte markierten Text kopieren."; }
+    };
+    document.getElementById("devClear").onclick = () => {
+      if (!confirmClear) { confirmClear = true; msg.textContent = "Nochmal tippen zum Löschen aller Notizen."; return; }
+      days.forEach(d => set(d, "")); ta.value = ""; msg.textContent = "Alle Notizen gelöscht."; confirmClear = false;
+    };
+    let confirmClear = false;
+  }
+
   async function main() {
     const token = location.pathname.replace(/\//g, "").toLowerCase();
     if (!token || token === "index.html" || token === "404.html") return landing();
@@ -290,6 +354,7 @@
     const params = new URLSearchParams(location.search);
     const pv = params.get("vorschau");
     const preview = pv && (await sha(pv)) === PREVIEW_HASH;
+    if (preview) devBar(pv, token);
     if (!preview && todayBerlin() < rec.unlock) return sealed(rec.unlock);
 
     try { const c = await decrypt(token, rec); c.welcome ? welcome(c) : render(c); }
