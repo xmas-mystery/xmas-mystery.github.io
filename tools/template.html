@@ -123,6 +123,7 @@
   .seal:hover { background: radial-gradient(circle at 35% 30%, #d0424a, #96202a 60%, #6b1015); transform: scale(1.04); }
   .seal svg { width: 58px; height: 58px; }
   .seal.broken { animation: crack .7s ease forwards; }
+  .seal.locked { filter: grayscale(.85) brightness(.75); animation: none; }
   .seal-hint { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-soft); margin: 0; }
   @keyframes pulse { 0%,100% { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 0 rgba(201,162,74,.45); } 50% { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 12px rgba(201,162,74,0); } }
   @keyframes crack { 0% { transform: scale(1) rotate(0); opacity: 1; } 40% { transform: scale(1.12) rotate(-8deg); } 100% { transform: scale(.4) rotate(25deg); opacity: 0; } }
@@ -364,13 +365,34 @@
       <span class="crest">${STAR("#c9a24a", '<circle r="17" fill="#183026"/><circle cx="-2" cy="-2" r="8" fill="none" stroke="#e3c77e" stroke-width="3"/><path d="M4 4 L11 11" stroke="#e3c77e" stroke-width="3.5" stroke-linecap="round"/>')}</span>
       ${w.intro ? `<p class="intro">${w.intro}</p>` : ""}
       <div class="disclaimer"><p class="label">${w.label || "Hinweis"}</p>${w.html}</div>
-      <button class="seal" id="seal" aria-label="${w.button || "Akte öffnen"}">${STAR("#e3c77e")}</button>
-      <p class="seal-hint">${w.button || "Siegel brechen"}</p>
+      ${w.confirm ? `<div id="wConfirm"><p class="label" style="margin-top:0">${w.confirm.label || "Empfang bestätigen"}</p>
+        <p style="margin:.2em 0 .6em">${w.confirm.text || ""}</p>
+        <form class="check" id="wForm"><input id="wInput" inputmode="numeric" autocomplete="off" placeholder="${w.confirm.placeholder || "TT.MM."}"><button>Bestätigen</button></form>
+        <div class="result" id="wRes"></div></div>` : ""}
+      <button class="seal${w.confirm ? " locked" : ""}" id="seal" aria-label="${w.button || "Akte öffnen"}">${STAR("#e3c77e")}</button>
+      <p class="seal-hint" id="sealHint">${w.confirm ? (w.confirm.lockedHint || "Siegel gesperrt") : (w.button || "Siegel brechen")}</p>
     </div>`);
     const seal = document.getElementById("seal");
-    seal.onclick = () => {
+    let unlocked = !w.confirm;
+    const breakSeal = () => {
       seal.classList.add("broken"); seal.onclick = null;
       setTimeout(() => { scrollTo(0, 0); render(c); }, 650);
+    };
+    seal.onclick = () => {
+      if (unlocked) return breakSeal();
+      const r = document.getElementById("wRes"); r.className = "result bad"; r.textContent = w.confirm.needFirst || "Bestätige zuerst den Empfang.";
+      document.getElementById("wInput").focus();
+    };
+    const wf = document.getElementById("wForm");
+    if (wf) wf.onsubmit = async e => {
+      e.preventDefault();
+      const r = document.getElementById("wRes");
+      if (w.confirm.answers.includes(await sha(norm(document.getElementById("wInput").value)))) {
+        unlocked = true; seal.classList.remove("locked");
+        r.className = "result"; r.innerHTML = w.confirm.success || "Empfang bestätigt.";
+        document.getElementById("sealHint").textContent = w.button || "Siegel brechen";
+        wf.remove();
+      } else { r.className = "result bad"; r.textContent = w.confirm.fail || "Dieses Datum stimmt nicht mit unseren Unterlagen überein."; }
     };
   }
 

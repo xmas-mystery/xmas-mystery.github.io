@@ -44,6 +44,10 @@ for day_s, token in tokens.items():
     if chk and "plain_answers" in chk:
         chk["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in chk.pop("plain_answers")]
 
+    wc = (content.get("welcome") or {}).get("confirm")
+    if wc and "plain_answers" in wc:
+        wc["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in wc.pop("plain_answers")]
+
     ph = content.get("phone")
     if ph and "plain_pin" in ph:
         ph["pin"] = hashlib.sha256(norm(ph.pop("plain_pin")).encode()).hexdigest()
