@@ -450,9 +450,10 @@
     const next = c.outroNext || (c.overtime ? "Die nächste liegen gebliebene Akte wartet schon auf dich."
       : c.day === 23 ? "Morgen ist Heiligabend. Der Täter wartet auf dich."
       : "Die nächste Akte öffnet sich morgen. Wir warten auf dich.");
-    const box = `<div class="closing"><div class="closing-stamp">AKTE ${c.day} GESCHLOSSEN</div>
+    const found = c.found ? `<div class="found"><p class="label">${c.foundLabel || "Im Versteck"}</p><div class="story">${c.found}</div></div>` : "";
+    const box = found + `<div class="closing"><div class="closing-stamp">AKTE ${c.day} GESCHLOSSEN</div>
       ${c.outroGift ? `<p class="gift">${c.outroGift}</p>` : ""}<p class="line">${line}</p><p class="next">${next}</p></div>`;
-    return button ? `<button class="reveal-btn">${c.closeButton || "Gefunden! Akte schließen"}</button><div class="reveal-box">${box}</div>` : box;
+    return button ? `<button class="reveal-btn">${c.closeButton || "Gefunden!"}</button><div class="reveal-box">${box}</div>` : box;
   }
   function appendClosing(container, c) {
     const boxes = container.querySelectorAll(".reveal-box");
