@@ -257,6 +257,7 @@
   .phone .q { background: #f4f4f6; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
   .phone .q b { display: block; margin-bottom: 2px; }
   .popt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px 14px; font-size: 15px; letter-spacing: .02em; }
+  .shake { animation: shake .4s; }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -344,6 +345,42 @@
   }
 
   let DAYKEY = null;
+  async function decryptWith(secret, iv, ct) {
+    const base = await crypto.subtle.importKey("raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: enc.encode(SALT), iterations: ITER, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(iv) }, key, b64(ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  // Code-Sperre vor einer Akte (z. B. Tag 0 bis zum Brief mit dem Zugangscode)
+  function gatePage(c, token) {
+    const g = c.gate;
+    document.getElementById("title").textContent = g.title || "Akte versiegelt";
+    document.getElementById("subtitle").textContent = g.subtitle || "";
+    show(`<div class="welcome">
+      <span class="crest">${STAR("#c9a24a", '<circle r="17" fill="#183026"/><path d="M-7 2 h14 v10 h-14z M-4 2 v-5 a4 4 0 0 1 8 0 v5" fill="none" stroke="#e3c77e" stroke-width="2.6"/>')}</span>
+      <div class="disclaimer"><p class="label">${g.label || "Hinweis"}</p>${g.html || ""}</div>
+      <p class="label" style="margin-top:0">${g.codeLabel || "Zugangscode"}</p>
+      <form class="check" id="gForm" style="justify-content:center"><input id="gInput" inputmode="numeric" autocomplete="off" maxlength="8"
+        style="max-width:150px;text-align:center;font-size:26px;letter-spacing:.3em" placeholder="••••"><button>${g.button || "Öffnen"}</button></form>
+      <div class="result" id="gRes"></div></div>`);
+    document.getElementById("gForm").onsubmit = async e => {
+      e.preventDefault();
+      const r = document.getElementById("gRes"), v = norm(document.getElementById("gInput").value);
+      r.className = "result"; r.textContent = "Prüfe Zugangscode …";
+      try {
+        const inner = await decryptWith(token + "#" + v, g.iv, g.ct);
+        inner.day = c.day; scrollTo(0, 0);
+        inner.welcome ? welcome(inner) : render(inner);
+      } catch {
+        r.className = "result bad"; r.textContent = g.fail || "Falscher Zugangscode. Dieser Versuch wurde protokolliert.";
+        const f = document.getElementById("gForm"); f.classList.add("shake"); setTimeout(() => f.classList.remove("shake"), 450);
+      }
+    };
+  }
+
   async function decrypt(token, rec) {
     const base = await crypto.subtle.importKey("raw", enc.encode(token), "PBKDF2", false, ["deriveKey"]);
     const key = await crypto.subtle.deriveKey(
@@ -803,7 +840,7 @@
     if (preview) devBar(pv, token);
     if (!preview && todayBerlin() < rec.unlock) return sealed(rec.unlock);
 
-    try { const c = await decrypt(token, rec); c.welcome ? welcome(c) : render(c); }
+    try { const c = await decrypt(token, rec); c.gate ? gatePage(c, token) : c.welcome ? welcome(c) : render(c); }
     catch { unknown(); }
   }
 

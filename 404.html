@@ -257,6 +257,7 @@
   .phone .q { background: #f4f4f6; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
   .phone .q b { display: block; margin-bottom: 2px; }
   .popt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px 14px; font-size: 15px; letter-spacing: .02em; }
+  .shake { animation: shake .4s; }
   .center { text-align: center; }
   .wait-date { font-size: 28px; color: var(--gold-soft); margin: 6px 0 2px; }
   .countdown { font-family: "Special Elite", monospace; color: #cbbf9f; }
@@ -344,6 +345,42 @@
   }
 
   let DAYKEY = null;
+  async function decryptWith(secret, iv, ct) {
+    const base = await crypto.subtle.importKey("raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: enc.encode(SALT), iterations: ITER, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(iv) }, key, b64(ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  // Code-Sperre vor einer Akte (z. B. Tag 0 bis zum Brief mit dem Zugangscode)
+  function gatePage(c, token) {
+    const g = c.gate;
+    document.getElementById("title").textContent = g.title || "Akte versiegelt";
+    document.getElementById("subtitle").textContent = g.subtitle || "";
+    show(`<div class="welcome">
+      <span class="crest">${STAR("#c9a24a", '<circle r="17" fill="#183026"/><path d="M-7 2 h14 v10 h-14z M-4 2 v-5 a4 4 0 0 1 8 0 v5" fill="none" stroke="#e3c77e" stroke-width="2.6"/>')}</span>
+      <div class="disclaimer"><p class="label">${g.label || "Hinweis"}</p>${g.html || ""}</div>
+      <p class="label" style="margin-top:0">${g.codeLabel || "Zugangscode"}</p>
+      <form class="check" id="gForm" style="justify-content:center"><input id="gInput" inputmode="numeric" autocomplete="off" maxlength="8"
+        style="max-width:150px;text-align:center;font-size:26px;letter-spacing:.3em" placeholder="••••"><button>${g.button || "Öffnen"}</button></form>
+      <div class="result" id="gRes"></div></div>`);
+    document.getElementById("gForm").onsubmit = async e => {
+      e.preventDefault();
+      const r = document.getElementById("gRes"), v = norm(document.getElementById("gInput").value);
+      r.className = "result"; r.textContent = "Prüfe Zugangscode …";
+      try {
+        const inner = await decryptWith(token + "#" + v, g.iv, g.ct);
+        inner.day = c.day; scrollTo(0, 0);
+        inner.welcome ? welcome(inner) : render(inner);
+      } catch {
+        r.className = "result bad"; r.textContent = g.fail || "Falscher Zugangscode. Dieser Versuch wurde protokolliert.";
+        const f = document.getElementById("gForm"); f.classList.add("shake"); setTimeout(() => f.classList.remove("shake"), 450);
+      }
+    };
+  }
+
   async function decrypt(token, rec) {
     const base = await crypto.subtle.importKey("raw", enc.encode(token), "PBKDF2", false, ["deriveKey"]);
     const key = await crypto.subtle.deriveKey(
@@ -737,7 +774,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "6Vxzm3Y9uEqL+8s/", "ct": "01Y7V4G6W8SnSHNPtgowIr11sda21Y6s4KZX3mDpCTrgWkS/bj3P4QGEx+yaJ6aNqkDQ0QhnEp1xIXzUgj5v2g7lXMMysMBTwoEpsRXY32nik5g4klC+x5YFxDHmDYHW1ta+7QGsHItC/v96bJfZyW/tlFK/wtE4BXBQY2alljCjuGNacXe6JKvUcOoIh3G+V+z4829mlyYKbNJQRZw0eeMqhJvPB4g6x15P0sFQOwLl3ZLYJ/sHuQDfCmtrVb2Y8pCcW4WnQEwxw9wDmjECZt5pYx/af9tswp+GGhBG+menvpfojaJdVlxYOCsqPgDkGtrMso6rHsuppQR4s6CuZ7ZVG6AunOY9hPHDyusUc8opygxXhZ4+5ZX0zD06NVAWOhtwKzTyCymy21S01XILnUhhAUTPKLTKsVVVl1GB/utS7dPRZS1au6KctLTRkFU/X5La4Drvhbioh/i0HJ9IIqVczwz21T9WBKadLIVTd+BEoHL+u2pPossJWeaS7qwiFq/D8Z1RX1kobGueKkeLSpEyYphA6p7mirZtp4+2jLkEEawSR/4Bzu3EdvfeSMLp5BlRk+NyPolkweloSUs4s1YwU45qb7HV"};
+  const DEV = {"iv": "oHAhLlmNjNf9jOj4", "ct": "BvUWv2fXT3y+u9xynyzLU1xEg/SSoRK2H9ydhlZPl1jD7TjK04x2+FmD/CeyQkjllLiuAca87YBx8/xk2xnGdyIkeEqwy4XV/cKLjuOxB7t4UsKjZiv5SETfThNx/MBOUAzQiUvok6jHZecRZn77EHK6mxnlQWF6KmJkYk4GUHNk93KDUsrrCx0142RghkVcC/eY0Ap/lugL1m4k2qtMG6m1P2LEaa2D8SJVcDASR+JEVPuT3XU7vbY1fA7QcyyhptR1ZnbV6cTFF/duVxGACQmrJD73cTJYfHVt0bIozeA5BDfht+Z7W56UJE68/QrxRMgZ40QSso00eiopsGIJaopW33U/JyF1nGEEd1A5p5YxQ8gRiWhqJHtRRy1Jv54ABtMY8tjmm1CUH3NRityKFEKVb7k3GxRB9hKdwBA3juX1nAqxQky1Qn+0MzUcS4Fer3wL+2iFWZXNGD8l9edOy9uN/HUwunut027LiyDmwKEHpnG4QgF8xq8jC4dP0spoie1D5AwUVH/kbhjQ7XKxmSFlviScXMa+OKGjPtDkeS/WwEKOyIyR8r6CPZuTxLLQJh67CpDMUPE9dUj2SLrF+OFTvqlb67Hg"};
   async function devBar(pv, token) {
     let map;
     try {
@@ -803,7 +840,7 @@
     if (preview) devBar(pv, token);
     if (!preview && todayBerlin() < rec.unlock) return sealed(rec.unlock);
 
-    try { const c = await decrypt(token, rec); c.welcome ? welcome(c) : render(c); }
+    try { const c = await decrypt(token, rec); c.gate ? gatePage(c, token) : c.welcome ? welcome(c) : render(c); }
     catch { unknown(); }
   }
 

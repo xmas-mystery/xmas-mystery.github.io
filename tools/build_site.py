@@ -66,6 +66,14 @@ for day_s, token in tokens.items():
             miv = secrets.token_bytes(12)
             open(f"{REPO}/d/{mid}.bin", "wb").write(miv + AESGCM(key).encrypt(miv, open(path, "rb").read(), None))
             content["mediaIds"][name] = mid
+    # Optionale Code-Sperre: Inhalt zusaetzlich mit Token + Zugangscode verschluesseln
+    gate = content.pop("gate", None)
+    if gate:
+        gpin = gate.pop("pin")
+        gkey = hashlib.pbkdf2_hmac("sha256", (token + "#" + norm(gpin)).encode(), SALT, ITER, dklen=32)
+        giv = secrets.token_bytes(12)
+        gct = AESGCM(gkey).encrypt(giv, json.dumps(content, ensure_ascii=False).encode(), None)
+        content = {"day": day, "title": content.get("title", ""), "gate": {**gate, "iv": b64(giv), "ct": b64(gct)}}
     iv = secrets.token_bytes(12)
     ct = AESGCM(key).encrypt(iv, json.dumps(content, ensure_ascii=False).encode(), None)
     rec = {"unlock": "2026-11-01" if day == 0 else f"2026-12-{day:02d}", "iv": b64(iv), "ct": b64(ct)}
