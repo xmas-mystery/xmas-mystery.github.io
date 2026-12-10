@@ -52,6 +52,10 @@ for day_s, token in tokens.items():
     if ph and "plain_pin" in ph:
         ph["pin"] = hashlib.sha256(norm(ph.pop("plain_pin")).encode()).hexdigest()
 
+    for item in (content.get("passport") or {}).get("stamps", []) + ((content.get("check") or {}).get("special") or []):
+        if "plain_answers" in item:
+            item["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in item.pop("plain_answers")]
+
     for song in content.get("songs", []):
         if "plain_answers" in song:
             song["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in song.pop("plain_answers")]

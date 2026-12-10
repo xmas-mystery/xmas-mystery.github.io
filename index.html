@@ -147,6 +147,40 @@
     transform: rotate(-1.2deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,.28));
   }
   .scrap.r { transform: rotate(1.4deg); }
+  /* Reiseakte mit Stempeln + UV-Lampe */
+  .pp { position: relative; background: #f4efe2; border: 1px solid #cdbf9c; border-radius: 6px; padding: 12px 8px 14px; margin: 14px 0; box-shadow: 0 2px 6px rgba(0,0,0,.15); transition: background .5s; overflow: hidden; }
+  .pp-head { font-family: "Courier New", monospace; font-size: 12px; letter-spacing: .16em; color: #5a5141; text-align: center; border-bottom: 1px solid #cdbf9c; padding-bottom: 8px; margin-bottom: 14px; }
+  .pp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 6px; align-items: start; }
+  .pp-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .pst { width: 92px; height: 92px; box-sizing: border-box; border: 3px solid var(--c); outline: 1.5px solid var(--c); outline-offset: -8px; color: var(--c);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: "Courier New", monospace; line-height: 1.12; padding: 6px; opacity: .9; transition: opacity .5s; }
+  .pst .t { font-size: 8.5px; letter-spacing: .1em; }
+  .pst .m { font-size: 12px; font-weight: 700; margin: 3px 0; letter-spacing: .02em; }
+  .pst .b { font-size: 10px; letter-spacing: .1em; }
+  .pst .k { font-size: 9px; letter-spacing: 0; margin: 3px 0; line-height: 1.25; }
+  .pst .smudge { filter: blur(2.6px); opacity: .75; }
+  .pst.thump { animation: thump .45s ease-out; }
+  @keyframes thump { 0% { transform: var(--r) scale(1.5); opacity: 0; } 70% { transform: var(--r) scale(.94); opacity: 1; } 100% { transform: var(--r) scale(1); } }
+  .pst-form { display: flex; width: 100%; }
+  .pst-form input { width: 100%; min-width: 0; font-size: 14px; padding: 6px 6px; border: 1px solid #b9ab86; border-radius: 4px 0 0 4px; background: #fffdf6; }
+  .pst-form button { padding: 6px 9px; font-size: 14px; border-radius: 0 4px 4px 0; }
+  .pst-form.bad input { border-color: #9b2226; animation: shake .3s; }
+  .pst-ok { font-family: "Caveat", cursive; font-size: 18px; white-space: nowrap; color: #2c6e3f; height: 32px; line-height: 32px; }
+  .pp-blank { position: relative; min-height: 112px; margin-top: 14px; border-top: 1px dashed #d7cba9; }
+  .ink { position: absolute; color: #d4ff8a; text-shadow: 0 0 6px #b6ff4a, 0 0 14px #7dff3a; opacity: 0; pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle 62px at var(--x, -999px) var(--y, -999px), #000 55%, transparent 100%);
+            mask-image: radial-gradient(circle 62px at var(--x, -999px) var(--y, -999px), #000 55%, transparent 100%); }
+  .ink.scrawl { left: 0; right: 0; top: 12px; text-align: center; font-family: "Caveat", cursive; font-size: 22px; line-height: 1.2; transform: rotate(-3deg); }
+  .ink.wave { left: 50%; top: 30px; transform: translateX(-50%) rotate(-8deg); }
+  .pp.uv { background: #1d1233; border-color: #3b2a63; touch-action: none; cursor: none; }
+  .pp.uv .pst, .pp.uv .pp-head, .pp.uv .pst-ok { opacity: .28; }
+  .pp.uv .pp-blank { border-color: #3b2a63; }
+  .pp.uv .ink { opacity: 1; }
+  .lamp { position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; pointer-events: none; display: none;
+    background: radial-gradient(circle, rgba(170,120,255,.42) 0%, rgba(120,70,255,.2) 45%, transparent 70%); mix-blend-mode: screen; }
+  .pp.uv .lamp { display: block; }
+  .uv-btn { margin-top: 6px; }
+
   .scrap::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
     background:
@@ -716,6 +750,67 @@
     };
   }
 
+
+  // Reiseakte: verwischte Stempel per Ortseingabe wiederherstellen, dann UV-Lampe ueber die Seite fuehren
+  const WAVE = `<svg width="86" height="34" viewBox="0 0 86 34" aria-hidden="true"><path d="M2 10 q10 -9 20 0 t20 0 t20 0 t20 0 M2 24 q10 -9 20 0 t20 0 t20 0 t20 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
+  function stampInner(s, solved) {
+    return solved
+      ? `<span class="t">${s.country}</span><span class="m">${s.name}</span><span class="b">${s.year}</span>`
+      : `<span class="t smudge">${s.country.replace(/./g, "X")}</span><span class="k">${s.coords.replace("|", "<br>")}</span><span class="m smudge">${s.name.replace(/[^ ]/g, "W").slice(0, 9)}</span><span class="b">${s.year}</span>`;
+  }
+  function passportHtml(c) {
+    const p = c.passport; if (!p) return "";
+    return `<div class="pp" id="pp"><div class="pp-head">${p.title || "REISEAKTE"}</div><div class="pp-grid">${p.stamps.map((s, i) => `
+      <div class="pp-cell"><div class="pst" data-i="${i}" style="--c:${s.color};--r:rotate(${s.rot}deg);transform:rotate(${s.rot}deg);border-radius:${s.radius}">${stampInner(s, false)}</div>
+      <form class="pst-form" data-i="${i}"><input autocomplete="off" placeholder="${p.placeholder || "Ort?"}" aria-label="Ort für Stempel ${i + 1}"><button aria-label="Prüfen">✓</button></form>
+      <div class="ink wave">${WAVE}</div></div>`).join("")}</div>
+      <div class="pp-blank"><div class="ink scrawl">${p.ink}</div></div><div class="lamp" id="ppLamp"></div></div>
+      <div id="ppMid" style="display:none">${p.mid || ""}<p><button class="uv-btn" id="uvBtn">UV-Lampe einschalten</button></p></div>
+      <div id="ppUvNote" class="hint" style="display:none">${p.uvNote || "Fahr mit dem Finger langsam über die ganze Seite."}</div>
+      <div id="ppDone" style="display:none">${p.done || ""}</div>`;
+  }
+  function initPassport(c) {
+    const p = c.passport; if (!p) return;
+    const pp = document.getElementById("pp"), solved = new Set();
+    pp.querySelectorAll(".pst-form").forEach(f => f.onsubmit = async e => {
+      e.preventDefault();
+      const i = +f.dataset.i, s = p.stamps[i], inp = f.querySelector("input");
+      if (s.answers.includes(await sha(norm(inp.value)))) {
+        const st = pp.querySelector(`.pst[data-i="${i}"]`);
+        st.innerHTML = stampInner(s, true); st.classList.remove("thump"); void st.offsetWidth; st.classList.add("thump");
+        f.outerHTML = `<div class="pst-ok">${s.name.split(" ")[0]} ✓</div>`;
+        solved.add(i);
+        if (solved.size === p.stamps.length) { const m = document.getElementById("ppMid"); m.style.display = "block"; m.classList.add("fade"); }
+      } else { f.classList.remove("bad"); void f.offsetWidth; f.classList.add("bad"); }
+    });
+    const inks = [...pp.querySelectorAll(".ink")], seen = new Set(), lamp = document.getElementById("ppLamp");
+    const move = (x, y) => {
+      const pr = pp.getBoundingClientRect();
+      lamp.style.left = (x - pr.left) + "px"; lamp.style.top = (y - pr.top) + "px";
+      inks.forEach((el, k) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--x", (x - r.left) + "px"); el.style.setProperty("--y", (y - r.top) + "px");
+        if (x > r.left - 25 && x < r.right + 25 && y > r.top - 25 && y < r.bottom + 25) seen.add(k);
+      });
+      if (seen.size === inks.length && !pp.dataset.done) {
+        pp.dataset.done = 1;
+        setTimeout(() => {
+          document.getElementById("ppUvNote").style.display = "none";
+          for (const id of ["ppDone", "checkWrap"]) { const d = document.getElementById(id); if (d) { d.style.display = "block"; d.classList.add("fade"); } }
+        }, 900);
+      }
+    };
+    document.getElementById("uvBtn").onclick = e => {
+      const on = !pp.classList.contains("uv");
+      pp.classList.toggle("uv", on);
+      e.target.textContent = on ? "UV-Lampe ausschalten" : "UV-Lampe einschalten";
+      document.getElementById("ppUvNote").style.display = on && !pp.dataset.done ? "block" : "none";
+      if (on) { pp.scrollIntoView({ behavior: "smooth", block: "center" }); const r = pp.getBoundingClientRect(); move(r.left + r.width / 2, r.top + 40); }
+    };
+    pp.addEventListener("pointermove", e => { if (pp.classList.contains("uv")) move(e.clientX, e.clientY); });
+    pp.addEventListener("pointerdown", e => { if (pp.classList.contains("uv")) move(e.clientX, e.clientY); });
+    pp.addEventListener("touchmove", e => { if (pp.classList.contains("uv")) { e.preventDefault(); const t = e.touches[0]; move(t.clientX, t.clientY); } }, { passive: false });
+  }
   function render(c) {
     document.title = (c.day ? `Tag ${c.day} · ` : "") + "The Christmas Mystery";
     document.getElementById("title").textContent = c.title || `Tag ${c.day}`;
@@ -728,19 +823,21 @@
     if (c.image) h += `<img src="${c.image}" alt="">`;
     for (const s of c.sections || []) h += `<p class="label">${s.label}</p><div class="${s.cls || "story"}">${s.html}</div>`;
     if (c.puzzle) h += `<p class="label">${c.puzzleLabel || "Dein heutiges Rätsel"}</p><div class="puzzle">${c.puzzle}</div>`;
+    h += passportHtml(c);
     h += songQuiz(c);
     const hints = c.hint ? (Array.isArray(c.hint) ? c.hint : [c.hint]) : [];
     if (hints.length) h += hints.map((t, i) => `<div class="hint" data-hint="${i}">${hints.length > 1 ? `<strong>Tipp ${i + 1}:</strong> ` : ""}${t}</div>`).join("")
       + `<p style="margin-top:14px"><button id="hintBtn">${hints.length > 1 ? "Tipp 1 anzeigen" : "Tipp anzeigen"}</button></p>`;
     h += phoneHtml(c);
-    if (c.check) h += `<p class="label">${c.check.label || "Deine Lösung"}</p>
+    if (c.check) h += `<div id="checkWrap"${c.passport ? ' style="display:none"' : ""}><p class="label">${c.check.label || "Deine Lösung"}</p>
       <form class="check" id="checkForm"><input id="answer" autocomplete="off" placeholder="${c.check.placeholder || "Antwort eingeben"}"><button>Prüfen</button></form>
-      <div class="result" id="result"></div>`;
+      <div class="result" id="result"></div></div>`;
     if (!c.check && !c.songs && !c.phone) h += closingHtml(c);
     h += `</div>`;
     show(h);
     initSongs(c);
     initPhone(c);
+    initPassport(c);
     initTapes(view);
     initRadios(view);
     view.onclick = e => {
@@ -767,15 +864,17 @@
     if (f) f.onsubmit = async e => {
       e.preventDefault();
       const r = document.getElementById("result");
-      const ok = c.check.answers.includes(await sha(norm(document.getElementById("answer").value)));
+      const hv = await sha(norm(document.getElementById("answer").value));
+      const ok = c.check.answers.includes(hv);
+      const sp = !ok && (c.check.special || []).find(x => x.answers.includes(hv));
       r.className = "result" + (ok ? "" : " bad");
-      r.innerHTML = ok ? c.check.success : (c.check.fail || "Das stimmt noch nicht. Ermittle weiter!");
+      r.innerHTML = ok ? c.check.success : sp ? sp.html : (c.check.fail || "Das stimmt noch nicht. Ermittle weiter!");
       if (ok) { appendClosing(r, c); initTapes(r); }
     };
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "wpujJdW3KIF0XAYJ", "ct": "NOSZkp8m2GMyTbl4yaJgDpEdNBifOnBftS+r6p8MHbvCSK4Mjl0n+4nrQwtWbNKhEED9qgh9VN2Tu3qs7qzeIvdU0lJDGsheutKYmw2Ie6K74Ej0u/lF0wS6wBxPwtw0NmCwn1k52ljlA8T/VQ2ljLvgHa5MnDTaoWaRHDZUBcBtR7ddHkHaZ92VtmAZpFXFdpIJreVGQs/1CyI+QIb0eqa93zSU/Y+GF2m0Vl0A951mBWM8WMC6GEh9IGf1d4ZsGUNo/Tpfli8z4fRT9FN+rrMo/XrJpJiGVxGOyS4qYmLqQuxxbo32ttxHQW6+aVMNTr6nVo4tbZtNbV8BnCixjbJeRIDi7YVYTxvIbXLmZgtIFNOFeZWvMGZ7Pq64cRfuOOrfAfc5teATr7PqG4AbrRkZz7gI7FHMWD7kije/AWEnoD9VTw62qy3hqDq0QkFNJ/WPktNKA+GRDpN2nXHK8BltxikzG5RgZxeNo1v6lYqqeRDjo30Sgw6umRKQfrdQ6zjMlWtm0+TkpqTSQWEoL91VZbre24x9XQ+pqWNFY0FsmzibW6RWPA4cZOsPMCBOVKYA1Z44MtdGCLM3cxJuf1AKJVOI2m7z"};
+  const DEV = {"iv": "5y/I6sxkrgE8B6Ex", "ct": "BHAmYFAGhpwWscCVqV4MUbEFN5TGglbUNXSAbv8aUv5RdGtW9hjdx2I0LruI35OoDyXBOz2qt4MxD+ebE1smckVxV+rQYlqR1dwGto2gIXdZF5MW1bdu9AXISimMIGajCbY8qCi0XSr8I2xQIglKevslynixaRqrOm/ztKRifJzI5P9eUr6x/OpdZQrbjpvutbCFXjj+tWxoI+2wsgw5LeuQk135y37tLZr3hy9yoOmFcFRKRd/ZRDPeftJDi/rf08tNpq52jQxhtGztBwmscAObELSC1EGu7o6bcRXtG+B+/InRNZ6DD0d62jo57kuZAxLpCgL3AjvYFL3HJZyRZ0P4un90jVqjLSXgbJ1PkZ07xivuB16UyUmEaddkYGJFoz381lLSRQsqFJ5BGS8vZpKJZHKVxrfdRNcNt/nD9b4bsnm7S83V3sP+fBkQ9gfNlquN8IHT6sQTxDTsebbtfit5AWvEHrHTbkD3UMa0e+Wxr+aks3Lj3TboipuQMaWQ/fjYVd5fyKMeJjBuHGKfyivyYEO/8ptAiSn7ssGxVO/RCUvAsW4GQaMeYQru0RKcqRh5rni1XwmLZceHxeBLjDjIlqLkRSum"};
   async function devBar(pv, token) {
     let map;
     try {
