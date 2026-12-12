@@ -147,6 +147,9 @@
     transform: rotate(-1.2deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,.28));
   }
   .scrap.r { transform: rotate(1.4deg); }
+  .zf.zoomin img { animation: zoomout .7s ease-out; }
+  @keyframes zoomout { from { transform: scale(2.2); filter: blur(4px); } to { transform: scale(1); filter: none; } }
+  .zf { overflow: hidden; }
   /* Reiseakte mit Stempeln + UV-Lampe */
   .pp { position: relative; background: #f4efe2; border: 1px solid #cdbf9c; border-radius: 6px; padding: 12px 8px 14px; margin: 14px 0; box-shadow: 0 2px 6px rgba(0,0,0,.15); transition: background .5s; overflow: hidden; }
   .pp-head { font-family: "Courier New", monospace; font-size: 12px; letter-spacing: .16em; color: #5a5141; text-align: center; border-bottom: 1px solid #cdbf9c; padding-bottom: 8px; margin-bottom: 14px; }
@@ -847,6 +850,13 @@
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
       if (pf) { e.preventDefault(); playFull(pf, c); return; }
+      const zb = e.target.closest(".zoom-btn");
+      if (zb) {
+        const figs = [...zb.parentElement.querySelectorAll(".zf")], k = figs.findIndex(f => !f.hidden);
+        if (k < figs.length - 1) { figs[k].hidden = true; const n = figs[k + 1]; n.hidden = false; n.classList.remove("zoomin"); void n.offsetWidth; n.classList.add("zoomin"); }
+        if (k + 1 >= figs.length - 1) zb.remove();
+        return;
+      }
       const b = e.target.closest(".reveal-btn");
       if (!b) return;
       const box = b.nextElementSibling;
@@ -878,7 +888,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "dlGbBLrqm6MNJrI2", "ct": "FQyl/bU6+C2bCzsXhFpzKrQGCATiABl73NIeX5WWijFN8N+e869OqYuilyQkdmQXSVpbGKCqMWDbg7nr6gIrLvHVfdANKon6IRKpgKDvgg+eaZ705q637rbWo27AuUQNZzgGmNOj9D/OfE47LvcyYgMcaaqoxgfOyZi3OnQEd/a7TWhJuMAhDud2qdWWyHVBKmJy5oLbfqV8DrRtaXetgQriN3/rd1szoTNtdDMDRWn60WbGYmcQB3rK8vdGm/I4WcgvKS8cufxtClvh3tsC+arCBloQTwxBKFQ3/JBjNKJP9fAFwpBmvD7SuZ0oaHiO7Y3EA81BYDn3o+/cNpTI3T96sQuvS+Q/Tk4tYAa4MaA9cfkNS2ZpZX6lM2PiwhBXMou9KHVLPSKm7vZibmoq71MyJhCA1y+YBzQNN32xpl5K7P8yVB4Fp1gUv+norfxj22RBBR6qam0zR7nCXLiB/Nxbb5+8qVqZJ2BhOtH203Q/oP77lNOSK/OyrliqpE2y3gXmRY7OM3xe0pJIV+kJ0KAG4SCqSgAzgGo7QiP7zpjPZShWrSjEtS4TbXtB1Fmeq07bDOzWcz6PsvGgawARDvEsghXPxtuc"};
+  const DEV = {"iv": "vGjHmEiGLmw4w0+8", "ct": "fpFRPpMYfMtLvFQ2irnvyUoY2nFUJZcc8unoYZqtGTLq3epM0KkVv1/+ba3PW58VtVGPPII1oOauvz/E18ExBTSfIM6qqt6nOvbq6azQoMn275xtjwOsmQzVpKKEyEQqmKpjRdV02ab9w70PpVEkqxULNmg8IgNnOOMROffVHv9mKPEFzhrcN5euGUGSHIDNOEPM9d2dqfT2ugET1++L+hhR/B2vheuDDPdxxdI5H9iFM4178e5OdRKhHNkGIq9jcy32K+aPO1Pbx9yjPEQdMtk7KeMj6vmRPBRkEWOUmIQMjNuUNnlt4inz4eb0Wl8Qcgh972FfVGx2Mv1STZtRCy6NUxrXES00oRjdpqMN/x99xgqNStGOKZx3f3ynlQe11i5bPmdsG/B5fLC2xH5wiRolwUh5f1M2sp6MBrLmQf1sNXaz8NLcQ4/2YfcH/6iuChOoxd/l3Wa1t+E7DXR++IxVHDD7AZaKCO7oRkPvNqZsfqYB33sSjSMckisi3on21jvYpM9Ujl3keSiqK21DSGNmkduMPyX84syIMhgcnnFye9qM6X9rFqVBB/nJZpJtiovrnzeaujl4w5iGinurcGJOqSNKD8N/"};
   async function devBar(pv, token) {
     let map;
     try {

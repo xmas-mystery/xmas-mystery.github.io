@@ -147,6 +147,9 @@
     transform: rotate(-1.2deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,.28));
   }
   .scrap.r { transform: rotate(1.4deg); }
+  .zf.zoomin img { animation: zoomout .7s ease-out; }
+  @keyframes zoomout { from { transform: scale(2.2); filter: blur(4px); } to { transform: scale(1); filter: none; } }
+  .zf { overflow: hidden; }
   /* Reiseakte mit Stempeln + UV-Lampe */
   .pp { position: relative; background: #f4efe2; border: 1px solid #cdbf9c; border-radius: 6px; padding: 12px 8px 14px; margin: 14px 0; box-shadow: 0 2px 6px rgba(0,0,0,.15); transition: background .5s; overflow: hidden; }
   .pp-head { font-family: "Courier New", monospace; font-size: 12px; letter-spacing: .16em; color: #5a5141; text-align: center; border-bottom: 1px solid #cdbf9c; padding-bottom: 8px; margin-bottom: 14px; }
@@ -847,6 +850,13 @@
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
       if (pf) { e.preventDefault(); playFull(pf, c); return; }
+      const zb = e.target.closest(".zoom-btn");
+      if (zb) {
+        const figs = [...zb.parentElement.querySelectorAll(".zf")], k = figs.findIndex(f => !f.hidden);
+        if (k < figs.length - 1) { figs[k].hidden = true; const n = figs[k + 1]; n.hidden = false; n.classList.remove("zoomin"); void n.offsetWidth; n.classList.add("zoomin"); }
+        if (k + 1 >= figs.length - 1) zb.remove();
+        return;
+      }
       const b = e.target.closest(".reveal-btn");
       if (!b) return;
       const box = b.nextElementSibling;
