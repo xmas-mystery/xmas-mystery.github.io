@@ -1,3 +1,4 @@
+import unicodedata
 """Baut die Website: verschluesselt die Tagesinhalte und schreibt sie ins Repository.
 
 Klartext-Inhalte liegen in build/content/day-XX.json und werden NIE ins Repo kopiert.
@@ -23,6 +24,7 @@ def norm(s):
     s = s.lower().strip()
     for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
         s = s.replace(a, b)
+    s = "".join(ch for ch in unicodedata.normalize("NFD", s) if not unicodedata.combining(ch))
     return "".join(ch for ch in s if ch.isascii() and ch.isalnum())
 
 
@@ -57,6 +59,8 @@ for day_s, token in tokens.items():
             item["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in item.pop("plain_answers")]
 
     for song in content.get("songs", []):
+        if "plain_keys" in song:
+            song["keys"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in song.pop("plain_keys")]
         if "plain_answers" in song:
             song["answers"] = [hashlib.sha256(norm(a).encode()).hexdigest() for a in song.pop("plain_answers")]
 

@@ -327,7 +327,9 @@
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const norm = s => s.toLowerCase().trim()
     .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]/g, "");
+  const tokens = s => s.toLowerCase().split(/[\s,.\-–!?'"„“]+/).map(norm).filter(Boolean);
 
   // Heutiges Datum in Berliner Zeit als YYYY-MM-DD
   const todayBerlin = () => new Intl.DateTimeFormat("en-CA", {
@@ -534,7 +536,9 @@
       el.querySelector("form").onsubmit = async e => {
         e.preventDefault();
         const r = el.querySelector(".result"), v = el.querySelector("input").value;
-        if (s.answers.includes(await sha(norm(v)))) {
+        let hit = s.answers.includes(await sha(norm(v)));
+        if (!hit && s.keys) for (const w of tokens(v)) if (s.keys.includes(await sha(w))) { hit = true; break; }
+        if (hit) {
           tape._stop && tape._stop();
           el.querySelector("form").remove(); more && more.remove();
           r.className = "result"; r.innerHTML = `<p class="solved">&#10003; ${s.reveal || "Richtig!"}</p>`;
@@ -874,7 +878,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "nKHEolvN3DNpyGOL", "ct": "ggj4/J9A9Ps/Rc7RGH7IjnTT1HS6K5S0RzowSBSCm4ZwPGJh1jDo1zTHMIupFFcYxJYubhGGW2R1xuE1v8qPwClo5srtB2DgGIlBfFXQmGbPFdsRNJxyWsXm3zOZ4hfYv60zu8LkAsY22Wl6i6liCN7TcEBiAW4MLrDO/LDK16hV6YKT7e7K6vnKQVDgOc0WqO5Rxe+gX/VPncDgoR0J4JDGkBlB0DFbyOdTFu1kAG8NDqMsfWVOuh3IBjMnnkJOGpQt6eIuFcfDni/4DPLhf2YESXj26BUrTPitvXlKlEk2cmsuS/zvqkI9qyzUkH3AKX9ZXxUDh5BdbggCKbULr+FgdGE71/3Ye5cS9TtqEZDlaVYMIFa47xSZbl05/focNHw5aMqfiTlw02RnUMZvkxmIIwQpNDU5497qGRVYW4z99QBi98M6G7MXpqp2RLtHL/1wXLNq3arAbvJAEAONk8IwD8vu+NTzOxCGh7U2GdI/c5Thz5gPL2fhWQfg6EjOU4WtQQcDjTsjB+kEc4PbFqVDipeiBAPHgYN4Wnp+K614V+bepNyAXYhsjrcETSbseI0AR2wpg0OB1A4ZjQJ92dUYeJs7/s7w"};
+  const DEV = {"iv": "74i11EqJQjPWrPBb", "ct": "lCn0cKxlXvUl2R3+Pr5Tdf/6EuHPKigmIABO4GHZwoljYoxk9ElLiA1/uptVVZ/McbeHY3KACTXO0JCaIT/RcVOrCXm/krz7qq9HI6LVVO7AzeclY3NPX04qz/L5lNF8PFFGN1V9nns0tV17kt6T5oULEe3RixLih7yBoPYTSUHDaOOQoGXuN04+5ySMkPcGnJmrRILw/ma9Ht/bkwxxbeP2rvaihYNZLET2Unyr80NjQlOnzkZy/HXIgd5I05kWaRsy3B1Z5kGj7ZI7DWkM1KBNzoYsVcMCOAUxff5hwbotovGWTzjC2ksQwfTycdbhgDHrSqVgNTqZCkitLNuAbcj+nFSUbcBZVvFPEoyjACiiumZ/XsbX6oF4o1L6qunukpG6vI014MOwPqK7Bn4Z2S08LcMHozpdQqzTQSSJpCeWElXrwQ1Ll4U2fbgLZExdBIGmKhS9dp+7bc6PGYGZBs3qvpXCl3kq8OFb9fws29Buh9TPg4vNeaRkTgyT5Z79xIJXPaiQOWxACN9d/VWJ1P6oWWJImel/+LXZG8q+EBuEhw68Bv/XoX60GIgHETlLBWjU2lGoS1Fl4E2Sj4aJh4BhpeaNT9BG"};
   async function devBar(pv, token) {
     let map;
     try {

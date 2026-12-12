@@ -327,7 +327,9 @@
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const norm = s => s.toLowerCase().trim()
     .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]/g, "");
+  const tokens = s => s.toLowerCase().split(/[\s,.\-–!?'"„“]+/).map(norm).filter(Boolean);
 
   // Heutiges Datum in Berliner Zeit als YYYY-MM-DD
   const todayBerlin = () => new Intl.DateTimeFormat("en-CA", {
@@ -534,7 +536,9 @@
       el.querySelector("form").onsubmit = async e => {
         e.preventDefault();
         const r = el.querySelector(".result"), v = el.querySelector("input").value;
-        if (s.answers.includes(await sha(norm(v)))) {
+        let hit = s.answers.includes(await sha(norm(v)));
+        if (!hit && s.keys) for (const w of tokens(v)) if (s.keys.includes(await sha(w))) { hit = true; break; }
+        if (hit) {
           tape._stop && tape._stop();
           el.querySelector("form").remove(); more && more.remove();
           r.className = "result"; r.innerHTML = `<p class="solved">&#10003; ${s.reveal || "Richtig!"}</p>`;
