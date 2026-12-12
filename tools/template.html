@@ -855,7 +855,7 @@
     if (hints.length) h += hints.map((t, i) => `<div class="hint" data-hint="${i}">${hints.length > 1 ? `<strong>Tipp ${i + 1}:</strong> ` : ""}${t}</div>`).join("")
       + `<p style="margin-top:14px"><button id="hintBtn">${hints.length > 1 ? "Tipp 1 anzeigen" : "Tipp anzeigen"}</button></p>`;
     h += phoneHtml(c);
-    if (c.check) h += `<div id="checkWrap"${c.passport ? ' style="display:none"' : ""}><p class="label">${c.check.label || "Deine Lösung"}</p>
+    if (c.check) h += `<div id="checkWrap"${c.passport || c.checkLocked ? ' style="display:none"' : ""}><p class="label">${c.check.label || "Deine Lösung"}</p>
       <form class="check" id="checkForm"><input id="answer" autocomplete="off" placeholder="${c.check.placeholder || "Antwort eingeben"}"><button>Prüfen</button></form>
       <div class="result" id="result"></div></div>`;
     if (!c.check && !c.songs && !c.phone) h += closingHtml(c);
@@ -895,7 +895,12 @@
       e.preventDefault();
       const ok = f.dataset.answers.split(",").includes(await sha(norm(f.querySelector("input").value)));
       const root = f.parentElement, g = root.querySelector(".mini-ok"), bd = root.querySelector(".mini-bad");
-      if (ok) { g.hidden = false; g.classList.add("fade"); if (bd) bd.hidden = true; f.remove(); } else if (bd) { bd.hidden = false; }
+      if (ok) {
+        g.hidden = false; g.classList.add("fade"); if (bd) bd.hidden = true;
+        const u = f.dataset.unlock && document.getElementById(f.dataset.unlock);
+        if (u) { u.style.display = "block"; u.classList.add("fade"); }
+        f.remove();
+      } else if (bd) { bd.hidden = false; bd.classList.remove("shake"); void bd.offsetWidth; bd.classList.add("shake"); }
     });
     view.onclick = e => {
       const pf = e.target.closest(".play-full");

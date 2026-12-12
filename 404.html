@@ -855,7 +855,7 @@
     if (hints.length) h += hints.map((t, i) => `<div class="hint" data-hint="${i}">${hints.length > 1 ? `<strong>Tipp ${i + 1}:</strong> ` : ""}${t}</div>`).join("")
       + `<p style="margin-top:14px"><button id="hintBtn">${hints.length > 1 ? "Tipp 1 anzeigen" : "Tipp anzeigen"}</button></p>`;
     h += phoneHtml(c);
-    if (c.check) h += `<div id="checkWrap"${c.passport ? ' style="display:none"' : ""}><p class="label">${c.check.label || "Deine Lösung"}</p>
+    if (c.check) h += `<div id="checkWrap"${c.passport || c.checkLocked ? ' style="display:none"' : ""}><p class="label">${c.check.label || "Deine Lösung"}</p>
       <form class="check" id="checkForm"><input id="answer" autocomplete="off" placeholder="${c.check.placeholder || "Antwort eingeben"}"><button>Prüfen</button></form>
       <div class="result" id="result"></div></div>`;
     if (!c.check && !c.songs && !c.phone) h += closingHtml(c);
@@ -895,7 +895,12 @@
       e.preventDefault();
       const ok = f.dataset.answers.split(",").includes(await sha(norm(f.querySelector("input").value)));
       const root = f.parentElement, g = root.querySelector(".mini-ok"), bd = root.querySelector(".mini-bad");
-      if (ok) { g.hidden = false; g.classList.add("fade"); if (bd) bd.hidden = true; f.remove(); } else if (bd) { bd.hidden = false; }
+      if (ok) {
+        g.hidden = false; g.classList.add("fade"); if (bd) bd.hidden = true;
+        const u = f.dataset.unlock && document.getElementById(f.dataset.unlock);
+        if (u) { u.style.display = "block"; u.classList.add("fade"); }
+        f.remove();
+      } else if (bd) { bd.hidden = false; bd.classList.remove("shake"); void bd.offsetWidth; bd.classList.add("shake"); }
     });
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
@@ -938,7 +943,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "LDLppZvA1msQUsMM", "ct": "JjGMw74dFnfubj0ORKw1jLuKvqG73G1pTtWKES/8dSTxaPqlJ8OFRHvt9x3shBR1vufCJE/NrvkLOW9zmN9UrkvG4lO1W4mB+g6beb/XW662zkaFXqNeiIEMA3YpMT7e74yt4pkNR4/PEOgpT6DZ6kWjMjtC/5PY7RHRCfqVkc+DT8xaKgacu5riRIvVuVFH8bailmfjYRcILqMQWcGNg/RQdylMWU1rirfVMtLrVj+6epx4kbQXqR+bGTdXSCDitLqc0WZbM/vYECHXNVfEY5Fp+YVi3PC7+1CVfa6sJdCoW6RzIgaDYx7dNwYW8flKdtTBKCZhJfx0SCc0ChlESz04YDapWuL9YltUvHlBjwXpRykEbiQDSnm47aelqvqHNCYkXXaFSnl51Us3yn97Ep/8Bu+oyYxcvHsLuWZo6M2bkWPLL6p8bNEn1iSOkTEynhb1S5yOS+wyhJdd0JCE6Uqt9CpTK0wubYAiD5MXmeeFCHxSQuK0JgmaRfiht026VdUoXeN/IGE2q7iGL343HVlRpuMfB2une7G9vXpdHYQCzEJYyfSU5FyhuHASbc05eSvc5uJKOiV6PGcbi09O2tazg9RcLExi"};
+  const DEV = {"iv": "K7FwUqvqiwAN2W7l", "ct": "eqL/osbLnF/HOSYMrXkgD3cBtdiXrUpMQQI8jrG8RHgCI7eKWxmAO/wXowDlNUYud7l7pdh34w7224Hx5YIMrdDF54H0T/+34m09oaew40mWiFQWNyXggGRu7v/3WKFBJO6QR5vRJ4k3CCBzlBGpd5i3+uTL05lFzIkTFyLKR/ab1zuH3VysmIzIqGUTD3yo1TCSky9Zgk1+lKX/WnlLxKU95JEBuFPA4Ey8fmCseJzulIbo3lT2IyWROSqzl4Lj2OBHOlFnoxtWMfFGVqyYN72f3KPW67vuIZR4QDI3WyJQLWJmJmSssGTmOfWKO05Ahiv7SQdmncISWvbxG4CpKhTnAvDkjB5FNxGeYNPYerlGQm2OP3l+lEAxLTjRqYzlGTxvVQIxCeGYXokA6lel5xdrHwLq3Ht3ACkN+CODw7ogVQzxt15zmO3Hoo9v/ISnSyLDT2hR37dsy1B8qgzGPnMwAGtVFz5n/Z2G6pmYyAufuNEmXiYg8DSHXZkouJWGb5CxIxrRMlhYCEbPiKD/gocumrfb9gp12ir1vGCcQVgmUlGmt7aXQhhzJSuJUrBmUcqvx2NvEaAtM6BYASalCUU3kGResBua"};
   async function devBar(pv, token) {
     let map;
     try {
