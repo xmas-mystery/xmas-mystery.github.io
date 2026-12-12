@@ -150,6 +150,25 @@
   .zf.zoomin img { animation: zoomout .7s ease-out; }
   @keyframes zoomout { from { transform: scale(2.2); filter: blur(4px); } to { transform: scale(1); filter: none; } }
   .zf { overflow: hidden; }
+  /* Lupe ueber dunklem Beweisfoto */
+  .lupe { position: relative; margin: .8em 0; border: 6px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.35); overflow: hidden; touch-action: none; cursor: none; user-select: none; -webkit-user-select: none; }
+  .lupe img { display: block; width: 100%; pointer-events: none; -webkit-user-drag: none; }
+  .lupe .lbase { filter: blur(7px) brightness(.32) saturate(.6); transform: scale(1.04); }
+  .lens { position: absolute; width: 132px; height: 132px; margin: -66px 0 0 -66px; border-radius: 50%; overflow: hidden; pointer-events: none;
+    border: 4px solid #c9a24a; box-shadow: 0 0 0 2px #3b2b10, 0 6px 18px rgba(0,0,0,.6), inset 0 0 18px rgba(0,0,0,.35); left: 50%; top: 50%; }
+  .linner { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .linner img { filter: brightness(1.08) contrast(1.05); }
+  .lm { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 3px; pointer-events: none; }
+  .lm b { background: #f5c400; color: #111; font: 700 9px/1 Arial, sans-serif; padding: 3px 3px 2px; clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%); min-width: 9px; text-align: center; }
+  .lm i { font: 700 11px/1 "Caveat", cursive; font-style: normal; color: #111; background: #fffdf2; padding: 1px 3px; transform: rotate(-6deg); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .lcount { font-family: "Special Elite", monospace; font-size: 14px; margin: .2em 0; }
+  .lslots { display: flex; gap: 5px; flex-wrap: wrap; margin: .4em 0 .8em; }
+  .ls { width: 30px; height: 40px; border: 1.5px dashed #9b8a5e; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Special Elite", monospace; }
+  .ls small { font-size: 9px; opacity: .7; }
+  .ls em { font-style: normal; font-size: 18px; font-weight: 700; color: #9b8a5e; }
+  .ls.on { border-style: solid; border-color: #1f3d31; background: #fff8d6; }
+  .ls.on em { color: #1f3d31; }
+
   /* Reiseakte mit Stempeln + UV-Lampe */
   .pp { position: relative; background: #f4efe2; border: 1px solid #cdbf9c; border-radius: 6px; padding: 12px 8px 14px; margin: 14px 0; box-shadow: 0 2px 6px rgba(0,0,0,.15); transition: background .5s; overflow: hidden; }
   .pp-head { font-family: "Courier New", monospace; font-size: 12px; letter-spacing: .16em; color: #5a5141; text-align: center; border-bottom: 1px solid #cdbf9c; padding-bottom: 8px; margin-bottom: 14px; }
@@ -847,6 +866,37 @@
     initPassport(c);
     initTapes(view);
     initRadios(view);
+
+    // Lupe: delegiert, weil das Beweisfoto erst nach einer richtigen Antwort eingefuegt wird
+    const LZ = 2.6;
+    const lupeMove = (lu, cx, cy, touch) => {
+      const r = lu.getBoundingClientRect(), lens = lu.querySelector(".lens"), inner = lu.querySelector(".linner");
+      let x = Math.max(0, Math.min(r.width, cx - r.left)), y = Math.max(0, Math.min(r.height, cy - r.top));
+      const ly = touch ? Math.max(0, y - 80) : y;
+      lens.style.left = x + "px"; lens.style.top = ly + "px";
+      inner.style.width = r.width + "px"; inner.style.transform = `translate(${66 - x * LZ}px, ${66 - ly * LZ}px) scale(${LZ})`;
+      lu.querySelectorAll(".lm:not(.got)").forEach(m => {
+        const mx = parseFloat(m.style.left) / 100 * r.width, my = parseFloat(m.style.top) / 100 * r.height;
+        if (Math.hypot(mx - x, my - ly) < 22) {
+          m.classList.add("got");
+          const root = lu.parentElement, sl = root.querySelector(`.ls[data-n="${m.dataset.n}"]`);
+          if (sl) { sl.classList.add("on"); sl.querySelector("em").textContent = m.dataset.l; }
+          const n = lu.querySelectorAll(".lm.got").length, all = lu.querySelectorAll(".lm").length;
+          const cnt = root.querySelector(".lcount span"); if (cnt) cnt.textContent = n;
+          if (n === all) { const a = root.querySelector(".lafter"); if (a) { a.hidden = false; a.classList.add("fade"); } }
+        }
+      });
+    };
+    view.addEventListener("pointermove", e => { const lu = e.target.closest(".lupe"); if (lu) lupeMove(lu, e.clientX, e.clientY, e.pointerType === "touch"); });
+    view.addEventListener("pointerdown", e => { const lu = e.target.closest(".lupe"); if (lu) lupeMove(lu, e.clientX, e.clientY, e.pointerType === "touch"); });
+    view.addEventListener("touchmove", e => { const lu = e.target.closest(".lupe"); if (lu) { e.preventDefault(); const t = e.touches[0]; lupeMove(lu, t.clientX, t.clientY, true); } }, { passive: false });
+    view.addEventListener("submit", async e => {
+      const f = e.target.closest(".mini-check"); if (!f) return;
+      e.preventDefault();
+      const ok = f.dataset.answers.split(",").includes(await sha(norm(f.querySelector("input").value)));
+      const root = f.parentElement, g = root.querySelector(".mini-ok"), bd = root.querySelector(".mini-bad");
+      if (ok) { g.hidden = false; g.classList.add("fade"); if (bd) bd.hidden = true; f.remove(); } else if (bd) { bd.hidden = false; }
+    });
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
       if (pf) { e.preventDefault(); playFull(pf, c); return; }
