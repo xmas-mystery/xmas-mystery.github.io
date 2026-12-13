@@ -162,6 +162,8 @@
   .xc.sol { background: #f3dc8f; border-color: #8a6a1c; }
   .xc.ok { background: #d9ecd3; } .xc.sol.ok { background: #e9c75a; }
   .xc.ok input { color: #1f3d31; }
+  .xl { display: grid; place-items: center; font: 700 11px/1 "Courier New", monospace; color: #5a5141; }
+  .xc .gn { position: absolute; right: 1px; bottom: 0; font: 700 9px/1 Arial, sans-serif; color: #7a1d1f; pointer-events: none; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -1015,7 +1017,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "jTAyzxJFleUUl3D9", "ct": "97Owd8gVH8hO1eKs3pUqbA51E+M+CoC7TVeccogTiiiJLn9m6MfKOLB0IOdW5g9a3lA93/CmXlZG37/nbqyYY05naDQauOV5+fq5ZMa5nRSv3qj/0Xg6V/QfF3TcS+OIvDRRYXpR40v3nsMGmf6Nr1mogTcHu/JuGd7tSmHBdppWUXUrWU6gteP5GTbhOhL6suMCnnYXAtQ+glm5Z5up29E2eGplZ0mF8my+JW1ptdI6JYWPsKma753WNXmP61G2jsMnoHQ2+cYv+R1gf+3eSpm9sVbKc/8CCZhGsx/tfG/r5NGvTOEP5kptN/j9gwZ8AS1fiO3xtUE4069byVpVkKCzumRyVsA4t29jebsLZYRv6zTPXBnYCA56Qcs+AEnFkP8Xqtua/xA+ukJebRnKGnvARMR1ADkxVotATsxCLCQ+z+fWzayJvvvoIpOm3ME9j01finWINkDV6kYlByuCoExlTQJpmkyac3HNX01RmnrPT2e/DBNbGpyaUgmHKBnnzs5OBGY9jPqaX0zzWojT/ae8KrxM9wyDeAnKCPHdU6PMSfB6mvBE40wYvdho6WnhLfQdyw6uyj+wB/ebYIatA+IJj+0xdYn3"};
+  const DEV = {"iv": "4WILBkw2UfLe3Ndi", "ct": "HWX5jbumBsP8OXKHuPgkf65dpBaurWkH6f3pRk5r12bIoB9ReVbTHN1XbTyLKB11ktyqReI2BsIeS0tpZKWzBc8PTfWYVddscx/tiw12SV+Qd04VslDWwfwf5egEPaD9XKSz20xrVcaqBp3q1JWr+ZI/OQS+AHaPv61axucbgyrW2lIFwvoO16kWDvhL5WRA8k2exYv/W1MAShjthi9+4FRqtl+pyS7WZkYrJyfnVzH0vV3WjMcDLR4UDBc0inpaXJtCfyRFhN1uuwluwsmyw4A3OnHJRV5keGIKmXQ+2mbOkkR58NKbQ5XDKuQxeD/F0UU/wYyse67ORE2EL1cualGyh6aDjDZ4+X2CT8LB3b3j886JdlmlAFuSfdpxKSVnxA3hZpyydPJZ36kk6euWD3DDZa4v5ye0RwlmtaaH6fzSg+uRpkDg+w6b+XggVmESXbsmOaE0amZdhXXH2uNIWiDxPaVSUduFVzBvIS4yYwnda/0+TNg1FEWa9rBZ/EPYYwrPvOS4VWlQam6md7noVw+8vmzX0atiLV1EETScKUnWdnixKAGnXAp9WYy3bTFfQx39gAopRvRre0cCEr1cdIfuTnOLzjII"};
   async function devBar(pv, token) {
     let map;
     try {
