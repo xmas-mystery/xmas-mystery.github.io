@@ -173,6 +173,7 @@
   .xjinfo { font-size: 13px; margin: 6px 0 0; opacity: .8; }
   .xc.bought input { color: #8a6a1c; }
   .xc.pick input { background: #fff1b8; }
+  .rcount { font-family: "Special Elite", monospace; font-size: 14px; text-align: center; margin: 6px 0 2px; min-height: 1.2em; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -699,25 +700,30 @@
   function initRadios(root) {
     root.querySelectorAll(".radio[data-morse]").forEach(r => {
       if (r._init) return; r._init = true;
-      r.innerHTML = `<div class="rlabel">${r.dataset.label || "Funkspruch"}</div><div class="lamp"></div>
+      r.innerHTML = `<div class="rlabel">${r.dataset.label || "Funkspruch"}</div><div class="lamp"></div><div class="rcount">&nbsp;</div>
         <div class="rbtns"><button class="rplay">&#9654; Abspielen</button><button class="rrestart">&#8634; Von vorn</button></div>`;
       const lamp = r.querySelector(".lamp"), btn = r.querySelector(".rplay");
-      let ctx = null, marks = [], tEnd = 0, state = "idle";
+      let ctx = null, marks = [], letters = [], tEnd = 0, state = "idle";
+      const cnt = r.querySelector(".rcount");
       const setBtn = () => btn.innerHTML = state === "playing" ? "&#10074;&#10074; Pause" : state === "paused" ? "&#9654; Weiter" : "&#9654; Abspielen";
       const loop = () => {
         if (!ctx || state === "idle") { lamp.classList.remove("on"); return; }
         const now = ctx.currentTime;
         lamp.classList.toggle("on", marks.some(([st, d]) => now >= st && now < st + d));
-        if (now > tEnd) { state = "idle"; setBtn(); lamp.classList.remove("on"); ctx.close(); ctx = null; return; }
+        const li = letters.filter(x => now >= x - .05).length;
+        cnt.textContent = li ? `Zeichen ${li} von ${letters.length}` : "\u00a0";
+        if (now > tEnd) { state = "idle"; setBtn(); lamp.classList.remove("on"); cnt.textContent = "Ende der Aufzeichnung"; ctx.close(); ctx = null; return; }
         requestAnimationFrame(loop);
       };
       const start = async () => {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         if (ctx.state === "suspended") await ctx.resume();
         const unit = 2.2 * 1.2 / (+r.dataset.wpm || 12);
-        let t = ctx.currentTime + .3; marks = [];
+        const gap = Math.max(3, +r.dataset.gap || 3);
+        let t = ctx.currentTime + .6; marks = []; letters = [];
         for (const word of r.dataset.morse.toUpperCase().split(" ")) {
           for (const ch of word) {
+            letters.push(t);
             for (const sym of (MORSE[ch] || "")) {
               const d = sym === "." ? unit : 3 * unit;
               const o = ctx.createOscillator(), g = ctx.createGain();
@@ -727,7 +733,7 @@
               o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .01);
               marks.push([t, d]); t += d + unit;
             }
-            t += 2 * unit;
+            t += (gap - 1) * unit;
           }
           t += 4 * unit;
         }
@@ -1064,7 +1070,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "eYOY2lLxeJ8gnDLU", "ct": "Fag7ARhDgmVwOxIFQXAJytIt1R5IJd2uDcbi35Jx1y8giur8xRIMzR/VeuXfeHVJ1mXyhj6BSR9/7dYoMVwcLKkW0PJiGTr/qnYQcQAH1F+68GuKRE8JWA8M7GFu25cmvKgtqQRdnTu+BkjWlLWC0AkiyXqBw/eWUuGoNTkBj7sQ5jM3t7aq2oU19kHNye2jsBqcC1iedIbT0l2pKfL/V1NbZwu1TBWvGELytnFIAfSxhxBgfmwfFwAR33OXZgg1+Qi1ZaftrfaAcWCt8c0+JaJvcvQIdNsPFfSAIvDNY+uVz765SL+kkL/ybEl/fG58mlzPT0jIOY6UmsSI1z7h5F2YLLyqAGjQYeyKfvHc1vd1racQE6VarMHQkEoAwGO4BwoIaWXFHBUp7uhXblClfcitXWfbgQeHsbf/IcWuDAU5BEfXZu5iC6fFfahjzvWMI4mPsj7GGdtRZ0d3a+gpyfoZZyqiQ5PBmD9xThWZ4ww0PtG4Y7mC2O9DWXHS3/G6Zi808pFAbL/U9EVFn6XA7WjplIbKyWU74LKng9IQpZz80VnbI/Y7SnMqDhznimHV7oB6e/S+6UgBDxMj57pBmU8r5RdXFAkZ"};
+  const DEV = {"iv": "qrLOPnEOJBhW4eYL", "ct": "UI3cUBS5gdOC6PeQf+YuL3Auwc8wAfeZakwldea5Hp5B4ygGjDkHenzxkALxUOVxUC4yg5iiMkvH3IlUudP8we5GXK6N8/0aIMHRtWguQWEbWt/n+m1PP0ShODWmJ+vP8vbprlX2WraRK20MXkxBC4B0RNE0pJvDa9FTitBz048yQiLvsK+kbGovqtXKe0N7efvV0HgYVrDMB1qUXBc3m4YhapdTzTj3doBD5b2kjxayYH01Q5XXQJvp9Kx1UeafBcZ969NuofaAZ9OM1Odgvg2a26A8VAiq0fNbZg0ruQkoXX4QwZdmNsOrSMRy4fVemio1AV5vWGPr7VMKHDQ0lLw0gAknyVh2+qaTanc8+Qcg2VPsAXeDGVwB++9OXKmxTZm4/5woV2PFfsHxqRUecd6sXq/o6n3B2oOZEz3f9xSQ4Le68LWsUxokSAJiC75BtEALuSFsVfPT5ZnRbKMNDtBQg+7dxcLO0U5yL2ExCaBF41WrDJEuKwSdssYk4mEprVzLMiIrnWr99QE0Q0k/TlJS59Yl0sJLqe5Js1wv47aoZ2aDLxomUN3mBCmrAuUxtjfUG8+b5J6SMbC/aB09fRNXWI7O2IPU"};
   async function devBar(pv, token) {
     let map;
     try {

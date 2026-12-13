@@ -173,6 +173,7 @@
   .xjinfo { font-size: 13px; margin: 6px 0 0; opacity: .8; }
   .xc.bought input { color: #8a6a1c; }
   .xc.pick input { background: #fff1b8; }
+  .rcount { font-family: "Special Elite", monospace; font-size: 14px; text-align: center; margin: 6px 0 2px; min-height: 1.2em; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -699,25 +700,30 @@
   function initRadios(root) {
     root.querySelectorAll(".radio[data-morse]").forEach(r => {
       if (r._init) return; r._init = true;
-      r.innerHTML = `<div class="rlabel">${r.dataset.label || "Funkspruch"}</div><div class="lamp"></div>
+      r.innerHTML = `<div class="rlabel">${r.dataset.label || "Funkspruch"}</div><div class="lamp"></div><div class="rcount">&nbsp;</div>
         <div class="rbtns"><button class="rplay">&#9654; Abspielen</button><button class="rrestart">&#8634; Von vorn</button></div>`;
       const lamp = r.querySelector(".lamp"), btn = r.querySelector(".rplay");
-      let ctx = null, marks = [], tEnd = 0, state = "idle";
+      let ctx = null, marks = [], letters = [], tEnd = 0, state = "idle";
+      const cnt = r.querySelector(".rcount");
       const setBtn = () => btn.innerHTML = state === "playing" ? "&#10074;&#10074; Pause" : state === "paused" ? "&#9654; Weiter" : "&#9654; Abspielen";
       const loop = () => {
         if (!ctx || state === "idle") { lamp.classList.remove("on"); return; }
         const now = ctx.currentTime;
         lamp.classList.toggle("on", marks.some(([st, d]) => now >= st && now < st + d));
-        if (now > tEnd) { state = "idle"; setBtn(); lamp.classList.remove("on"); ctx.close(); ctx = null; return; }
+        const li = letters.filter(x => now >= x - .05).length;
+        cnt.textContent = li ? `Zeichen ${li} von ${letters.length}` : "\u00a0";
+        if (now > tEnd) { state = "idle"; setBtn(); lamp.classList.remove("on"); cnt.textContent = "Ende der Aufzeichnung"; ctx.close(); ctx = null; return; }
         requestAnimationFrame(loop);
       };
       const start = async () => {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         if (ctx.state === "suspended") await ctx.resume();
         const unit = 2.2 * 1.2 / (+r.dataset.wpm || 12);
-        let t = ctx.currentTime + .3; marks = [];
+        const gap = Math.max(3, +r.dataset.gap || 3);
+        let t = ctx.currentTime + .6; marks = []; letters = [];
         for (const word of r.dataset.morse.toUpperCase().split(" ")) {
           for (const ch of word) {
+            letters.push(t);
             for (const sym of (MORSE[ch] || "")) {
               const d = sym === "." ? unit : 3 * unit;
               const o = ctx.createOscillator(), g = ctx.createGain();
@@ -727,7 +733,7 @@
               o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .01);
               marks.push([t, d]); t += d + unit;
             }
-            t += 2 * unit;
+            t += (gap - 1) * unit;
           }
           t += 4 * unit;
         }
