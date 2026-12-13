@@ -164,6 +164,15 @@
   .xc.ok input { color: #1f3d31; }
   .xl { display: grid; place-items: center; font: 700 11px/1 "Courier New", monospace; color: #5a5141; }
   .xc .gn { position: absolute; right: 1px; bottom: 0; font: 700 9px/1 Arial, sans-serif; color: #7a1d1f; pointer-events: none; }
+  .xjoker { margin: 12px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
+  .xjtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .xjlabel { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .06em; }
+  .xjcoins { font-size: 20px; letter-spacing: 3px; }
+  .xjcoins i { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe9a3, #c9a24a 60%, #8a6a1c); box-shadow: 0 1px 2px rgba(0,0,0,.4); margin-left: 3px; vertical-align: middle; }
+  .xjcoins i.used { background: #ddd3b8; box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
+  .xjinfo { font-size: 13px; margin: 6px 0 0; opacity: .8; }
+  .xc.bought input { color: #8a6a1c; }
+  .xc.pick input { background: #fff1b8; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -957,11 +966,49 @@
     view.addEventListener("keydown", e => {
       const inp = e.target.closest(".xw input"); if (!inp || e.key !== "Backspace" || inp.value) return;
       const row = [...inp.closest(".xw").querySelectorAll(`input[data-r="${inp.dataset.r}"]`)], k = row.indexOf(inp);
-      if (k > 0) { row[k - 1].focus(); row[k - 1].value = ""; e.preventDefault(); }
+      if (k > 0) { row[k - 1].focus(); if (!row[k - 1].readOnly) row[k - 1].value = ""; e.preventDefault(); }
     });
+
+    // Ermittler-Joker: Buchstaben gegen Credits aufdecken, Stand bleibt im Browser gespeichert
+    const jkKey = () => "xm-joker-" + (c.day ?? "x");
+    const jkLoad = () => { try { return JSON.parse(localStorage.getItem(jkKey())) || []; } catch (e) { return []; } };
+    const jkSave = v => { try { localStorage.setItem(jkKey(), JSON.stringify(v)); } catch (e) {} };
+    const jkWord = (xw, r) => { const m = xw.parentElement.querySelector(`.xr[data-r="${r}"]`); return m && m.dataset.w ? atob(m.dataset.w).split("").reverse().join("") : ""; };
+    const jkPaint = jk => {
+      const total = +jk.dataset.credits, used = jkLoad().length, left = Math.max(0, total - used);
+      jk.querySelector(".xjcoins").innerHTML = Array.from({ length: total }, (_, k) => `<i class="${k < left ? "" : "used"}" title="Joker"></i>`).join("");
+      const b = jk.querySelector(".xbuy"); b.disabled = left === 0; b.textContent = left ? `Buchstaben aufdecken (${left} übrig)` : "Keine Joker mehr";
+    };
+    const jkReveal = (xw, r, i) => {
+      const inp = xw.querySelector(`input[data-r="${r}"][data-i="${i}"]`); if (!inp) return;
+      inp.value = jkWord(xw, r)[i] || ""; inp.readOnly = true; inp.parentElement.classList.add("bought");
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    let jkSel = null;
+    view.addEventListener("focusin", e => {
+      const inp = e.target.closest(".xw input"); if (!inp) return;
+      view.querySelectorAll(".xc.pick").forEach(x => x.classList.remove("pick"));
+      jkSel = inp; inp.parentElement.classList.add("pick");
+    });
+    setTimeout(() => view.querySelectorAll(".xjoker").forEach(jk => {
+      const xw = jk.parentElement.querySelector(".xw");
+      jkLoad().forEach(([r, i]) => jkReveal(xw, r, i)); jkPaint(jk);
+    }), 0);
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
       if (pf) { e.preventDefault(); playFull(pf, c); return; }
+      const xb = e.target.closest(".xbuy");
+      if (xb) {
+        const jk = xb.closest(".xjoker"), xw = jk.parentElement.querySelector(".xw"), info = jk.querySelector(".xjinfo");
+        const bought = jkLoad();
+        if (bought.length >= +jk.dataset.credits) return;
+        if (!jkSel || !xw.contains(jkSel)) { info.textContent = "Tippe zuerst auf das Kästchen, das du aufdecken willst."; return; }
+        if (jkSel.readOnly) { info.textContent = "Dieses Kästchen ist schon aufgedeckt. Such dir ein anderes aus."; return; }
+        const r = +jkSel.dataset.r, i = +jkSel.dataset.i;
+        bought.push([r, i]); jkSave(bought); jkReveal(xw, r, i); jkPaint(jk);
+        info.textContent = "Aufgedeckt. Tippe auf das nächste Kästchen, falls du noch einen Joker brauchst.";
+        return;
+      }
       const cu = e.target.closest(".cl-up, .cl-dn");
       if (cu) { const d = cu.parentElement.querySelector(".cld"); d.textContent = (+d.textContent + (cu.classList.contains("cl-up") ? 1 : 9)) % 10; return; }
       const co = e.target.closest(".cl-open");
@@ -1017,7 +1064,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "4WILBkw2UfLe3Ndi", "ct": "HWX5jbumBsP8OXKHuPgkf65dpBaurWkH6f3pRk5r12bIoB9ReVbTHN1XbTyLKB11ktyqReI2BsIeS0tpZKWzBc8PTfWYVddscx/tiw12SV+Qd04VslDWwfwf5egEPaD9XKSz20xrVcaqBp3q1JWr+ZI/OQS+AHaPv61axucbgyrW2lIFwvoO16kWDvhL5WRA8k2exYv/W1MAShjthi9+4FRqtl+pyS7WZkYrJyfnVzH0vV3WjMcDLR4UDBc0inpaXJtCfyRFhN1uuwluwsmyw4A3OnHJRV5keGIKmXQ+2mbOkkR58NKbQ5XDKuQxeD/F0UU/wYyse67ORE2EL1cualGyh6aDjDZ4+X2CT8LB3b3j886JdlmlAFuSfdpxKSVnxA3hZpyydPJZ36kk6euWD3DDZa4v5ye0RwlmtaaH6fzSg+uRpkDg+w6b+XggVmESXbsmOaE0amZdhXXH2uNIWiDxPaVSUduFVzBvIS4yYwnda/0+TNg1FEWa9rBZ/EPYYwrPvOS4VWlQam6md7noVw+8vmzX0atiLV1EETScKUnWdnixKAGnXAp9WYy3bTFfQx39gAopRvRre0cCEr1cdIfuTnOLzjII"};
+  const DEV = {"iv": "eYOY2lLxeJ8gnDLU", "ct": "Fag7ARhDgmVwOxIFQXAJytIt1R5IJd2uDcbi35Jx1y8giur8xRIMzR/VeuXfeHVJ1mXyhj6BSR9/7dYoMVwcLKkW0PJiGTr/qnYQcQAH1F+68GuKRE8JWA8M7GFu25cmvKgtqQRdnTu+BkjWlLWC0AkiyXqBw/eWUuGoNTkBj7sQ5jM3t7aq2oU19kHNye2jsBqcC1iedIbT0l2pKfL/V1NbZwu1TBWvGELytnFIAfSxhxBgfmwfFwAR33OXZgg1+Qi1ZaftrfaAcWCt8c0+JaJvcvQIdNsPFfSAIvDNY+uVz765SL+kkL/ybEl/fG58mlzPT0jIOY6UmsSI1z7h5F2YLLyqAGjQYeyKfvHc1vd1racQE6VarMHQkEoAwGO4BwoIaWXFHBUp7uhXblClfcitXWfbgQeHsbf/IcWuDAU5BEfXZu5iC6fFfahjzvWMI4mPsj7GGdtRZ0d3a+gpyfoZZyqiQ5PBmD9xThWZ4ww0PtG4Y7mC2O9DWXHS3/G6Zi808pFAbL/U9EVFn6XA7WjplIbKyWU74LKng9IQpZz80VnbI/Y7SnMqDhznimHV7oB6e/S+6UgBDxMj57pBmU8r5RdXFAkZ"};
   async function devBar(pv, token) {
     let map;
     try {
