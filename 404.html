@@ -150,6 +150,21 @@
   .zf.zoomin img { animation: zoomout .7s ease-out; }
   @keyframes zoomout { from { transform: scale(2.2); filter: blur(4px); } to { transform: scale(1); filter: none; } }
   .zf { overflow: hidden; }
+  /* Kreuzwortraetsel */
+  .xwp { background: #fbf7ea; border: 1px solid #d8ccaa; padding: 12px 10px 6px; margin: 14px 0; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  .xwhead { font-family: "Courier New", monospace; font-size: 11.5px; letter-spacing: .06em; white-space: nowrap; text-align: center; border-bottom: 1px solid #d8ccaa; padding-bottom: 6px; margin-bottom: 10px; color: #5a5141; }
+  .xw { display: grid; gap: 2px; max-width: 360px; margin: 0 auto; }
+  .xc { position: relative; aspect-ratio: 1; border: 1.5px solid #3a3226; background: #fff; display: block; }
+  .xc small { position: absolute; left: 2px; top: 0; font: 9px/1 Arial, sans-serif; color: #5a5141; pointer-events: none; }
+  .xc input { width: 100%; height: 100%; box-sizing: border-box; border: none; background: transparent; text-align: center; padding: 0;
+    font: 700 clamp(13px, 4.6vw, 20px)/1 "Courier New", monospace; text-transform: uppercase; color: #1a1a1a; border-radius: 0; }
+  .xc input:focus { outline: 2px solid #c9a24a; outline-offset: -2px; background: #fff8dc; }
+  .xc.sol { background: #f3dc8f; border-color: #8a6a1c; }
+  .xc.ok { background: #d9ecd3; } .xc.sol.ok { background: #e9c75a; }
+  .xc.ok input { color: #1f3d31; }
+  .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
+  .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
+
   /* Zahlenschloss mit Fehlversuchen */
   .clplate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; margin: 14px 0; border-radius: 8px;
     background: linear-gradient(135deg, #cfd3d6, #a9aeb2 45%, #d9dcde 55%, #9ea3a7); box-shadow: inset 0 1px 0 #fff, 0 3px 8px rgba(0,0,0,.3); }
@@ -926,6 +941,22 @@
         f.remove();
       } else if (bd) { bd.hidden = false; bd.classList.remove("shake"); void bd.offsetWidth; bd.classList.add("shake"); }
     });
+
+    // Kreuzwortraetsel: Eingabe springt weiter, fertige Zeilen werden per Hash geprueft
+    view.addEventListener("input", async e => {
+      const inp = e.target.closest(".xw input"); if (!inp) return;
+      inp.value = inp.value.slice(-1).toUpperCase();
+      const xw = inp.closest(".xw"), r = inp.dataset.r, row = [...xw.querySelectorAll(`input[data-r="${r}"]`)];
+      const k = row.indexOf(inp); if (inp.value && k < row.length - 1) row[k + 1].focus();
+      const word = row.map(x => x.value).join(""), meta = xw.parentElement.querySelector(`.xr[data-r="${r}"]`);
+      const ok = word.length === row.length && meta && meta.dataset.h === await sha(norm(word));
+      row.forEach(x => x.parentElement.classList.toggle("ok", ok));
+    });
+    view.addEventListener("keydown", e => {
+      const inp = e.target.closest(".xw input"); if (!inp || e.key !== "Backspace" || inp.value) return;
+      const row = [...inp.closest(".xw").querySelectorAll(`input[data-r="${inp.dataset.r}"]`)], k = row.indexOf(inp);
+      if (k > 0) { row[k - 1].focus(); row[k - 1].value = ""; e.preventDefault(); }
+    });
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
       if (pf) { e.preventDefault(); playFull(pf, c); return; }
@@ -984,7 +1015,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "H/PCXjSs0WDkpmXL", "ct": "FSXgF9KQJEkqzGJhhl6HIkxOWsltcSYYpqXdWhX0RmQQAtHDoRHvamjBnOYclnlbUsTtodvAtiCaX386eqEyFJnXb3VK7vD8+ZEY1kT4k4KU3FnNn8PeDYkEEzBjWNh22Lq/fbToacWnerT4fA4rICtm5jQ+p7KToGR2BEcQk0+0tx65Vy4tVc78SX+HTJB2PLbdSE9dJsZcJDg6JbHNhfIOde7anJASBMHP/64wFLzeZu7ZHylXVLx/33TyyKcil6BZrZ6fNfLsn7OD5Q2xALhJ2yzPawa6pVbPJfZf/LGzAdBmWl0Wy9aXfGMj2y2xtgzLoyYdQ7KKuSlri48Ra07hSbGmbBlH+ndR8+gyA2cKGQDKUHNGcxfiAI8fEgkVMPh1LJxIPdlncxKwH7K/NmjZwy8tnoeIR15bIcgfnRlVb67PYDhuuM76rlX83j2m911Cm72xI6sbL2nOC/hz/ETNk4PpvoNgB9t76S+Cdt93jiht1jLK73KDNq1KV/I1ByOJXygq2GqiiKTCb42fgxHGZSbSnr4NGPHWEyxnEwHz5hlgeD24sSXkq8G4m/2YOECT/rgGAXUgTc+mGBMXTHzZ/hUjU7B/"};
+  const DEV = {"iv": "jTAyzxJFleUUl3D9", "ct": "97Owd8gVH8hO1eKs3pUqbA51E+M+CoC7TVeccogTiiiJLn9m6MfKOLB0IOdW5g9a3lA93/CmXlZG37/nbqyYY05naDQauOV5+fq5ZMa5nRSv3qj/0Xg6V/QfF3TcS+OIvDRRYXpR40v3nsMGmf6Nr1mogTcHu/JuGd7tSmHBdppWUXUrWU6gteP5GTbhOhL6suMCnnYXAtQ+glm5Z5up29E2eGplZ0mF8my+JW1ptdI6JYWPsKma753WNXmP61G2jsMnoHQ2+cYv+R1gf+3eSpm9sVbKc/8CCZhGsx/tfG/r5NGvTOEP5kptN/j9gwZ8AS1fiO3xtUE4069byVpVkKCzumRyVsA4t29jebsLZYRv6zTPXBnYCA56Qcs+AEnFkP8Xqtua/xA+ukJebRnKGnvARMR1ADkxVotATsxCLCQ+z+fWzayJvvvoIpOm3ME9j01finWINkDV6kYlByuCoExlTQJpmkyac3HNX01RmnrPT2e/DBNbGpyaUgmHKBnnzs5OBGY9jPqaX0zzWojT/ae8KrxM9wyDeAnKCPHdU6PMSfB6mvBE40wYvdho6WnhLfQdyw6uyj+wB/ebYIatA+IJj+0xdYn3"};
   async function devBar(pv, token) {
     let map;
     try {
