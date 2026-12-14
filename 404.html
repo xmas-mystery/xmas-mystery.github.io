@@ -191,7 +191,7 @@
   .rtool { padding: 7px 11px; font-size: 14px; }
   .rtool.on { outline: 2px solid #c9a24a; outline-offset: 1px; }
   .rmsg { min-height: 1.3em; font-style: italic; margin: 8px 0 0; }
-  .rub.pencil canvas { cursor: crosshair; }
+  .rub canvas { cursor: none; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -1026,54 +1026,96 @@
       const W = el.clientWidth || 320, Hh = Math.round(W * 0.78);
       cv.width = W * dpr; cv.height = Hh * dpr; cv.style.height = Hh + "px";
       const mk = () => { const o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height; const x = o.getContext("2d"); x.scale(dpr, dpr); return [o, x]; };
-      const [paper, px] = mk(), [art, ax] = mk(), [mask, mx] = mk(), [tmp, tx] = mk(), ctx = cv.getContext("2d");
+      const [paper, px] = mk(), [art, ax] = mk(), [ink, ix] = mk(), [mask, mx] = mk(), [tmp, tx] = mk(), [comp, cx] = mk(), ctx = cv.getContext("2d");
       ctx.scale(dpr, dpr);
       px.fillStyle = "#f7f3e6"; px.fillRect(0, 0, W, Hh);
+      for (let k = 0; k < 900; k++) { px.fillStyle = `rgba(150,130,90,${Math.random() * .08})`; px.fillRect(Math.random() * W, Math.random() * Hh, Math.random() * 3 + 1, 1); }
       px.strokeStyle = "rgba(120,150,190,.35)"; px.lineWidth = 1;
       for (let y = W * 0.16; y < Hh; y += W * 0.085) { px.beginPath(); px.moveTo(0, y); px.lineTo(W, y); px.stroke(); }
       px.strokeStyle = "rgba(200,80,80,.4)"; px.beginPath(); px.moveTo(W * 0.1, 0); px.lineTo(W * 0.1, Hh); px.stroke();
+      px.fillStyle = "rgba(170,150,110,.10)"; px.beginPath(); px.ellipse(W * 0.78, Hh * 0.22, W * 0.12, W * 0.08, .4, 0, 7); px.fill();
       ax.fillStyle = "#4d4d4f"; ax.fillRect(0, 0, W, Hh);
       for (let k = 0; k < 2600; k++) { ax.fillStyle = `rgba(${Math.random() < .5 ? "30,30,32" : "120,120,124"},${Math.random() * .35})`; ax.fillRect(Math.random() * W, Math.random() * Hh, Math.random() * 6 + 1, 1); }
-      try { await document.fonts.load(`600 ${Math.round(W * 0.08)}px Caveat`); } catch (e) {}
-      ax.save(); ax.translate(W, 0); ax.scale(-1, 1); ax.globalCompositeOperation = "destination-out";
       const lines = (el.dataset.lines || "").split("|"), n = lines.length;
       const fs = Math.round(W * (n > 4 ? 0.068 : 0.08)), lh = fs * 1.45, y0 = Hh / 2 - (n - 1) * lh / 2 + fs * 0.3;
-      ax.font = `600 ${fs}px Caveat, "Comic Sans MS", cursive`; ax.textAlign = "left"; ax.strokeStyle = "#000"; ax.lineJoin = "round";
-      lines.forEach((ln, i) => {
-        const parts = []; ln.replace(/\[(.)\]|([^\[])/g, (m, h, ch) => { parts.push([h || ch, !!h]); return m; });
-        const plain = parts.map(p => p[0]).join(""); let x = W / 2 - ax.measureText(plain).width / 2 + (i % 2 ? 5 : -4);
-        const y = y0 + i * lh;
-        parts.forEach(([ch, heavy]) => {
-          ax.lineWidth = heavy ? 1.9 : 0.4 + Math.random() * 0.6; ax.fillText(ch, x, y); ax.strokeText(ch, x, y);
-          x += ax.measureText(ch).width;
+      try { await document.fonts.load(`600 ${fs}px Caveat`); } catch (e) {}
+      const writeText = (g, out) => {
+        g.save(); g.translate(W, 0); g.scale(-1, 1); if (out) g.globalCompositeOperation = "destination-out";
+        g.font = `600 ${fs}px Caveat, "Comic Sans MS", cursive`; g.textAlign = "left"; g.strokeStyle = g.fillStyle = "#000"; g.lineJoin = "round";
+        let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+        lines.forEach((ln, i) => {
+          const parts = []; ln.replace(/\[(.)\]|([^\[])/g, (m, h, ch) => { parts.push([h || ch, !!h]); return m; });
+          const plain = parts.map(p => p[0]).join(""); let x = W / 2 - g.measureText(plain).width / 2 + (i % 2 ? 5 : -4);
+          const y = y0 + i * lh;
+          parts.forEach(([ch, heavy]) => { g.lineWidth = heavy ? 1.9 : 0.4 + rnd() * 0.6; g.fillText(ch, x, y); g.strokeText(ch, x, y); x += g.measureText(ch).width; });
         });
-      });
-      ax.restore();
-      const draw = () => {
-        ctx.clearRect(0, 0, W, Hh); ctx.drawImage(paper, 0, 0, W, Hh);
+        g.restore();
+      };
+      writeText(ax, true); writeText(ix, false);
+      let tool = null, ptr = null, last = null, rubbed = 0, told = {};
+      const msg = t => { const m = el.parentElement.querySelector(".rmsg"); if (m) m.textContent = t; };
+      const say = (k, t) => { if (!told[k]) { told[k] = 1; msg(t); } };
+      const composeBase = () => {
+        cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, comp.width, comp.height); cx.drawImage(paper, 0, 0);
         tx.save(); tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, tmp.width, tmp.height); tx.globalCompositeOperation = "source-over"; tx.drawImage(art, 0, 0);
         tx.globalCompositeOperation = "destination-in"; tx.drawImage(mask, 0, 0); tx.restore();
-        ctx.drawImage(tmp, 0, 0, W, Hh);
+        cx.drawImage(tmp, 0, 0); cx.restore();
       };
-      draw();
-      let last = null;
-      const rub = (x, y) => {
+      const draw = () => {
+        ctx.clearRect(0, 0, W, Hh); ctx.drawImage(comp, 0, 0, W, Hh);
+        if (!ptr) return;
+        const [x, y] = ptr;
+        if (tool === "lupe") {
+          const R = 46, Z = 2.2;
+          ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.clip();
+          ctx.drawImage(comp, (x - R / Z) * dpr, (y - R / Z) * dpr, (2 * R / Z) * dpr, (2 * R / Z) * dpr, x - R, y - R, 2 * R, 2 * R);
+          ctx.restore();
+          ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke();
+          ctx.strokeStyle = "#5a4320"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x + R * .72, y + R * .72); ctx.lineTo(x + R * 1.35, y + R * 1.35); ctx.stroke();
+        } else if (tool === "lampe") {
+          const g = ctx.createRadialGradient(x, y, 10, x, y, 80); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(10,10,20,.55)");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, Hh);
+          ctx.save(); ctx.beginPath(); ctx.arc(x, y, 70, 0, 7); ctx.clip();
+          ctx.filter = "blur(0.8px)"; ctx.globalAlpha = .07; ctx.drawImage(ink, -1.2, -1.2, W, Hh);
+          ctx.globalAlpha = .08; ctx.globalCompositeOperation = "lighter"; ctx.filter = "invert(1) blur(0.8px)"; ctx.drawImage(ink, 1, 1, W, Hh);
+          ctx.restore();
+        } else if (tool === "radierer") {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(-.5); ctx.fillStyle = "#f19bb0"; ctx.fillRect(-14, -9, 28, 18); ctx.fillStyle = "#4a6fa5"; ctx.fillRect(4, -9, 10, 18); ctx.restore();
+        } else if (tool === "bleistift") {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(-.8); ctx.fillStyle = "#e8b931"; ctx.fillRect(4, -3.5, 34, 7); ctx.fillStyle = "#e9c99a";
+          ctx.beginPath(); ctx.moveTo(4, -3.5); ctx.lineTo(-6, 0); ctx.lineTo(4, 3.5); ctx.fill(); ctx.fillStyle = "#333"; ctx.beginPath(); ctx.moveTo(-2, -1.3); ctx.lineTo(-6, 0); ctx.lineTo(-2, 1.3); ctx.fill(); ctx.restore();
+        }
+      };
+      composeBase(); draw();
+      const stroke = (x, y, erase) => {
         const steps = last ? Math.max(1, Math.ceil(Math.hypot(x - last[0], y - last[1]) / 6)) : 1;
         for (let s = 1; s <= steps; s++) {
-          const ix = last ? last[0] + (x - last[0]) * s / steps : x, iy = last ? last[1] + (y - last[1]) * s / steps : y;
-          const g = mx.createRadialGradient(ix, iy, 0, ix, iy, 20); g.addColorStop(0, "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)");
-          mx.fillStyle = g; mx.fillRect(ix - 20, iy - 20, 40, 40);
+          const qx = last ? last[0] + (x - last[0]) * s / steps : x, qy = last ? last[1] + (y - last[1]) * s / steps : y;
+          const r = erase ? 16 : 20, g = mx.createRadialGradient(qx, qy, 0, qx, qy, r);
+          g.addColorStop(0, erase ? "rgba(0,0,0,.6)" : "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)");
+          mx.save(); if (erase) mx.globalCompositeOperation = "destination-out"; mx.fillStyle = g; mx.fillRect(qx - r, qy - r, 2 * r, 2 * r); mx.restore();
         }
-        last = [x, y]; draw();
+        last = [x, y]; composeBase();
       };
+      const use = (x, y) => {
+        if (tool === "bleistift") { stroke(x, y, false); rubbed++; }
+        else if (tool === "radierer") { stroke(x, y, true); say("rad" + (rubbed > 20 ? 1 : 0), rubbed > 20 ? "Und weg ist es wieder. Vielleicht nicht die beste Idee." : "Du radierst über das leere Blatt. Es passiert, na ja: nichts."); }
+        else if (tool === "lupe") say("lupe", "Durch die Lupe: Papierfasern, ein alter Wasserfleck. Sonst nichts.");
+        else if (tool === "lampe") say("lampe", "Im flachen Licht siehst du feine Rillen im Papier. Als hätte jemand sehr fest aufgedrückt. Lesen kann man so aber nichts.");
+      };
+      el._setTool = k => { tool = k; told = {}; ptr = null; draw(); };
       const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-      const msgEl = () => el.parentElement.querySelector(".rmsg");
       cv.addEventListener("pointerdown", e => {
-        if (!el.classList.contains("pencil")) { const m = msgEl(); if (m) m.textContent = "Mit dem bloßen Finger passiert nichts. Vielleicht hilft etwas aus deiner Ausrüstung?"; return; }
-        last = null; cv.setPointerCapture(e.pointerId); rub(...pos(e));
+        if (!tool) { msg("Mit dem bloßen Finger passiert nichts. Vielleicht hilft etwas aus deiner Ausrüstung?"); return; }
+        last = null; cv.setPointerCapture(e.pointerId); ptr = pos(e); use(...ptr); draw();
       });
-      cv.addEventListener("pointermove", e => { if (el.classList.contains("pencil") && (e.buttons || e.pointerType === "touch")) rub(...pos(e)); });
-      cv.addEventListener("pointerup", () => last = null);
+      cv.addEventListener("pointermove", e => {
+        if (!tool) return; ptr = pos(e);
+        if (e.buttons || e.pointerType === "touch") use(...ptr);
+        draw();
+      });
+      cv.addEventListener("pointerup", e => { last = null; if (e.pointerType === "touch") { ptr = null; draw(); } });
+      cv.addEventListener("pointerleave", () => { ptr = null; last = null; draw(); });
     };
     setTimeout(() => view.querySelectorAll(".rub:not(.folded)").forEach(initRub), 30);
     view.onclick = e => {
@@ -1087,7 +1129,7 @@
         box.querySelectorAll(".rtool").forEach(b => b.classList.toggle("on", b === rt));
         if (el && el.classList.contains("folded")) { m.textContent = "Das Blatt ist noch zusammengefaltet. So kommst du nicht weit."; return; }
         m.textContent = rt.dataset.msg || "";
-        if (el) el.classList.toggle("pencil", !!rt.dataset.rub);
+        if (el && el._setTool) el._setTool(rt.dataset.tool);
         return;
       }
       const xb = e.target.closest(".xbuy");
@@ -1157,7 +1199,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "DuRv3lQtXjCh0PRW", "ct": "op0fFkAJ7l01LgAqFwkwsMKLjBaFL2JHqNZmNHufli2QQu3Pz7KKA0Yj5uL1dkEdqdPgJBx8jGssKCZUMX93LN1zD1K5LHBsjWWxFiCuBfGBV2wcnE9W4MVKwEoFlxK6Zo1DpMZqDxnCCmYNabfyIhk8562PxyaWbd2u4//WC1ns9BQYAR0yeRDW4IzYi1E7wTx+SbDqzAMeJoLPz9ceL7kb/uOn2gP/Il0U6R6luZ8RNFB2mzZ3kQh+FSrBMvt/a0ei9rBvQ2lNbnOsU1cW0UU/lqSGo1KZDPrKssNl507uP8u2jI8Bp3BXReMGA0qA77aZhw4IpryC7IdrHcQVI1iGRW9uNPzSCbdQHM+xfvYUAFl+AHMOBP/NYVlRrMzvGI0yQdYkUuyAIDNtu0SiMeXgOpknx1oH6DjtcmHrNThS4p7TL/vIWyI9lZQyWA99u3OB7VCszOZ1R/o9LgbSiBAJCkVAiDFMrOne5WxWUoB3TlwoIWcDOQc01qcETBz1/noIK0lNXRRVKwd1c5v+ymbKZnfgghFwT+LbnNaaTfbDiRg7hHDU6eL/77R/0wPDWzIHNWyKDaLrhOHXMFPKbiqTCGIGreD8"};
+  const DEV = {"iv": "jLChVBGLqmUD+t4M", "ct": "BF0UMJhLxx53UYKzjfodJPCxnzwHOJDIsvUXmFdQeszbWtnUrQPFT5iLohiMh+ywfmQJUsy/PLrdTYzO2r7x18fwj/ow6UTSiLjvJzt5SyxAIJwk3uEo/D2/S2LhkuwrWZb/mP8XmFDOI2W7SRPUk0zwO6MX4qsR6wd+9aTuyF3dZEjzbK/ASG1aopBsthW6XxOvLCj0AIZISKk3/dGDzN1nP1zq68CQ9Fa1gjZAeRAotn6F3cwMAxTqvP4WmA7gx34uXdhhBf3PllHbX5dchn9xxj//Fc+ejIDVq+IZMIvUhdFr4KVkNlE4OuV2gNfDrgG6xN835Qdq6mTeKe6BPAIZyIHKAXCHlkW31CSL15NAdyyjWeVNZc/xzRqzGIKolmilR+YPEo6IpgUUevnw35sfrNtUYhJ+wNGIldqG37apgp/U7LEkezOTuaIVFgmce2vK4IQwkkOPT3z1+YEBM+k2rmvbAyGJndAyaIR6LjCdHkJAWeme2k5gVpZk7zhmZuvy+4a0UjnKYZhL3TdZCrRUAtMSNgwi4cz5oU+J0Tez2xZ5j/+nhpkqdN5Hbsxi19iS3GVqgga6onCau+B+p1MGuJOTayhN"};
   async function devBar(pv, token) {
     let map;
     try {
