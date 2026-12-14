@@ -1020,9 +1020,18 @@
       for (let k = 0; k < 2600; k++) { ax.fillStyle = `rgba(${Math.random() < .5 ? "30,30,32" : "120,120,124"},${Math.random() * .35})`; ax.fillRect(Math.random() * W, Math.random() * Hh, Math.random() * 6 + 1, 1); }
       try { await document.fonts.load(`600 ${Math.round(W * 0.08)}px Caveat`); } catch (e) {}
       ax.save(); ax.translate(W, 0); ax.scale(-1, 1); ax.globalCompositeOperation = "destination-out";
-      ax.font = `600 ${Math.round(W * 0.08)}px Caveat, "Comic Sans MS", cursive`; ax.textAlign = "center"; ax.lineWidth = 1.2; ax.strokeStyle = "#000";
-      const lines = (el.dataset.lines || "").split("|"), lh = W * 0.12, y0 = Hh / 2 - (lines.length - 1) * lh / 2 + W * 0.025;
-      lines.forEach((ln, i) => { ax.fillText(ln, W / 2 + (i % 2 ? 6 : -4), y0 + i * lh); ax.strokeText(ln, W / 2 + (i % 2 ? 6 : -4), y0 + i * lh); });
+      const lines = (el.dataset.lines || "").split("|"), n = lines.length;
+      const fs = Math.round(W * (n > 4 ? 0.068 : 0.08)), lh = fs * 1.45, y0 = Hh / 2 - (n - 1) * lh / 2 + fs * 0.3;
+      ax.font = `600 ${fs}px Caveat, "Comic Sans MS", cursive`; ax.textAlign = "left"; ax.strokeStyle = "#000"; ax.lineJoin = "round";
+      lines.forEach((ln, i) => {
+        const parts = []; ln.replace(/\[(.)\]|([^\[])/g, (m, h, ch) => { parts.push([h || ch, !!h]); return m; });
+        const plain = parts.map(p => p[0]).join(""); let x = W / 2 - ax.measureText(plain).width / 2 + (i % 2 ? 5 : -4);
+        const y = y0 + i * lh;
+        parts.forEach(([ch, heavy]) => {
+          ax.lineWidth = heavy ? 2.5 : 0.7; ax.fillText(ch, x, y); ax.strokeText(ch, x, y);
+          x += ax.measureText(ch).width;
+        });
+      });
       ax.restore();
       const draw = () => {
         ctx.clearRect(0, 0, W, Hh); ctx.drawImage(paper, 0, 0, W, Hh);
@@ -1117,7 +1126,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "d+R+fx/6jtnXb/mR", "ct": "IEZ44LHTiWnIuDaDkXnGyPDcRgeVxr6U7ABdsu17qr9kbKF5x8NePWIAZUyCThKdski0DeavR2WAVbz1Wy0nDKXs6ytav5mAttk4cS9LaISqh27lgHxL/oO8TVdbO9kxF9UTkg/MH4Q8eVnT0ufm3BpJ1hq/zAksO08yMdrpq4ZlJEVaA89ZsND3P02qtjbCwODakFba6jqvpUY5gsBJ0gce3rOsjiOTYQxXDaSLocrvrzlG+k0yFVGR22cJlCCJvYQ+k75h3nK/TjdmmM0rpSgB0qdfJmdjsle/apsoNTBEqE2ofiO66GvjVpcObeISelOS2GEjvwknIakWnd3f7zuquh2YCl8WLdnsFE89WpfsUt+ABnPzDT+fKIL0jPWpsAtypSBGN/pUBgrBjAvDp0NQwh4ROAfLT8SH7g2wiPeROpO5rEH1TU3P3Tm5SwRSoeifB4DHSDa7tOfUguFAH7TaClmogyrC0tYuX6lQXwET5LbGbUpVBWvFfY8Zp5iepKRWJf1fjrnEbVk9MEiORTNoeNJVB3vpY4IY4xVC7fol7uD/TMB5VrtU6lmmZ3tI3sWDlzJUI26ineN6yfGdg6M/LTcA0yjF"};
+  const DEV = {"iv": "rzVUGaIITFCuWoWb", "ct": "0+31wJ7Tcdc8RAFz6xrnIfB80fLSMhhmRSr3VFLXrbm8edN2kVmslCOGwPkQ8ztW+4ovu8JYWqUK09tH28ejL1Q+BMPPmk4MLjxML8JAlmxPzRQ+mNj4aTjZ96+5QK6CouV6EVhsLn4CTg1ruu+pk+KW4BFyFllAfnneOQaauMILJ3KUZpNDMu+XowASCSLDI1eeKwz+WwSHAEfOtqcFXNRsF26uIJUCYnEqz8mFM/K+Go1bUVjeQwC+mwzCX65YKvVQtQojMOrIwDtFkIt5Cn0YkIkM/yvkV/V8T7IWHarL7D8f+OTnd7C2WBvFtWM9/EtSTZojnXPfBDKhwLl72EVeQy4wJE9MqKhaJq+PtDIYBMpNNtyULO3WNKkTBoAivqtu4FyNNltobl9GmPGfXQitdl6xmxf7ivxFgqYx9vW8vkN7vxBKohHIvtfZc5kike0v7Wl/YniOrI1nbVJxKwBHg77CcAmD9uQC/sFgl42YIR+NjESgjD1NIg//xQnMsK7aj4brgemyaNmU3pnCbfJuKlDihen/RZX4zgY6e2Q0/k9Zi/UPzDBF4kwjaY3kkSOHHRPuvjOt9Fv0QOu2uz3CZWOkzisF"};
   async function devBar(pv, token) {
     let map;
     try {

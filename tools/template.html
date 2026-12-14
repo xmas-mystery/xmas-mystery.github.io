@@ -1020,9 +1020,18 @@
       for (let k = 0; k < 2600; k++) { ax.fillStyle = `rgba(${Math.random() < .5 ? "30,30,32" : "120,120,124"},${Math.random() * .35})`; ax.fillRect(Math.random() * W, Math.random() * Hh, Math.random() * 6 + 1, 1); }
       try { await document.fonts.load(`600 ${Math.round(W * 0.08)}px Caveat`); } catch (e) {}
       ax.save(); ax.translate(W, 0); ax.scale(-1, 1); ax.globalCompositeOperation = "destination-out";
-      ax.font = `600 ${Math.round(W * 0.08)}px Caveat, "Comic Sans MS", cursive`; ax.textAlign = "center"; ax.lineWidth = 1.2; ax.strokeStyle = "#000";
-      const lines = (el.dataset.lines || "").split("|"), lh = W * 0.12, y0 = Hh / 2 - (lines.length - 1) * lh / 2 + W * 0.025;
-      lines.forEach((ln, i) => { ax.fillText(ln, W / 2 + (i % 2 ? 6 : -4), y0 + i * lh); ax.strokeText(ln, W / 2 + (i % 2 ? 6 : -4), y0 + i * lh); });
+      const lines = (el.dataset.lines || "").split("|"), n = lines.length;
+      const fs = Math.round(W * (n > 4 ? 0.068 : 0.08)), lh = fs * 1.45, y0 = Hh / 2 - (n - 1) * lh / 2 + fs * 0.3;
+      ax.font = `600 ${fs}px Caveat, "Comic Sans MS", cursive`; ax.textAlign = "left"; ax.strokeStyle = "#000"; ax.lineJoin = "round";
+      lines.forEach((ln, i) => {
+        const parts = []; ln.replace(/\[(.)\]|([^\[])/g, (m, h, ch) => { parts.push([h || ch, !!h]); return m; });
+        const plain = parts.map(p => p[0]).join(""); let x = W / 2 - ax.measureText(plain).width / 2 + (i % 2 ? 5 : -4);
+        const y = y0 + i * lh;
+        parts.forEach(([ch, heavy]) => {
+          ax.lineWidth = heavy ? 2.5 : 0.7; ax.fillText(ch, x, y); ax.strokeText(ch, x, y);
+          x += ax.measureText(ch).width;
+        });
+      });
       ax.restore();
       const draw = () => {
         ctx.clearRect(0, 0, W, Hh); ctx.drawImage(paper, 0, 0, W, Hh);
