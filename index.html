@@ -1061,7 +1061,7 @@
         const y = y0 + i * lh;
         parts.forEach(([ch, mark]) => {
           const w = ax.measureText(ch).width; ax.lineWidth = 0.4 + rnd() * 0.6; ax.fillText(ch, x, y); ax.strokeText(ch, x, y);
-          if (mark) { ax.beginPath(); ax.arc(x + w / 2, y + fs * 0.26, 1.5, 0, 7); ax.fill(); }
+          if (mark) { ax.beginPath(); ax.arc(x + w / 2, y + fs * (/[gjpqyß]/.test(ch) ? 0.56 : 0.26), 1.5, 0, 7); ax.fill(); }
           x += w;
         });
       });
@@ -1247,7 +1247,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "T9bx/Lgued8TD8Dr", "ct": "yutJrKu85waPt42B+akXcF6eviApSBYopP1ugTs9clyFsPevf0Ioji8xFDBpWLcxnrZi2brf9ZB5cLCIncfrLUbvVKXzyYf45CFOHNDf3ECu3Vsw3exsF98/sjiag+6vVQu+DCFu3xwYfBdBKwurlU6KBVwaYaJsuVXFuiiPZ7hkjnkFxlP/XlgwDN2/9u2Jj0CIcKM7XKtbNuRejNeEH+q2l7ApnbWveyFFVh+7HHQBHdz0g+qDD6VstVlxPKqMkTIMzabHNeoj3JOLUVRMDa7+0MGEnanTROaNrvBfYJVUEpZEQmhaOy4tPEmduK0CnNisz7dGcbf0fvaBdxfgvThA1JYkbEZgmT53RH8T4c9Xqfw4WAr/gI+avMirRgqvlwZK4xX466eCo6JHiCk2IJsSfl71gpir/uiLMIn367Y3FeiEB54VeCGrxXFEdBgCOQeiYBAN+IJuB2uOA+C5wlubIsX+JP0/rFISOEcQJwDHc+6NOtaiFYA+UBq4fyQ2KILNP2l54ly8RXiVEdxE5zk9PG2Ryki+kCskDt8KjAXZsTHTj89PpOEwHUcV5hzWvKNAQY2MQyldNiOapfc7YbMsgxNbktcs"};
+  const DEV = {"iv": "bG2roXKBO+XX/nMZ", "ct": "7vGaZJWd1gCZIw5c/efu+Jtuz21JFaZqLEkn2c2sP8HU056lO4b5GDHU7UQEjgOg5Nuict9ZxEZMGdZFNhkzmD+DPeIRWsNy7WsiOMS1CJQiTUQ6N1S9eUQS+4e8yPEqdMCMFXQXn6OnBgnTS4CXxUIAdGXcg9wQznGiAY8lLiuf82+QJHo2FSnnDFxt/SvTtD4FFPtuGyZGn047j+RalVUmZ8I031BwGLtzqL703w48ON8m/0hJdwtLj7B7xll7uI/WZiJ74zS+Olr/goGZWopIE4ql0XQaPqfq3nNH/qPcKE73dnIcfAEw82jWt299koc4rRSi6muC2U4AVlhsfMWtyf31qnKvygk1+M2uM7bLaHYPEy7b5+LrrPvndzX0OV7h0js3UCjwfZjbTKljhOeeJv3s00q9A17Aa2opl3goB9/7H9Z0YWqGXp8aSGuSialWxhn5wBDk2jGPIkNMcwrsMNBVOY9AQ+Go7/K4ZQ2j6WcgKDl1kY+hV6fSGWk2N5tGNBI6HLJTk+tOdSkxKR9PzIiKcS+yoL/T4UD0t9HMLTcZYu3tPlBwxo0t5EpL+rERqD1DK5I3/cQzoxiCXQKhundEJCjk"};
   async function devBar(pv, token) {
     let map;
     try {

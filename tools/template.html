@@ -1061,7 +1061,7 @@
         const y = y0 + i * lh;
         parts.forEach(([ch, mark]) => {
           const w = ax.measureText(ch).width; ax.lineWidth = 0.4 + rnd() * 0.6; ax.fillText(ch, x, y); ax.strokeText(ch, x, y);
-          if (mark) { ax.beginPath(); ax.arc(x + w / 2, y + fs * 0.26, 1.5, 0, 7); ax.fill(); }
+          if (mark) { ax.beginPath(); ax.arc(x + w / 2, y + fs * (/[gjpqyß]/.test(ch) ? 0.56 : 0.26), 1.5, 0, 7); ax.fill(); }
           x += w;
         });
       });
