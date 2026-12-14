@@ -178,7 +178,7 @@
   .rub canvas { display: block; width: 100%; touch-action: none; cursor: crosshair; }
   .rub.folded { background: none; box-shadow: none; transform: none; text-align: center; padding: 10px 0; }
   .rub.folded canvas { display: none; }
-  .rub:not(.folded) .rfold { display: none; }
+  .rub:not(.folded) .rfold, .rub:not(.folded) .fold { display: none; }
   .rfold { width: 120px; height: 92px; padding: 0; border: none; border-radius: 2px; cursor: pointer; transform: rotate(-7deg);
     background: linear-gradient(90deg, rgba(0,0,0,.08) 49%, rgba(255,255,255,.5) 50%, rgba(0,0,0,.05) 52%), linear-gradient(0deg, rgba(0,0,0,.07) 48%, rgba(255,255,255,.4) 50%, rgba(0,0,0,.04) 52%), #f2eddc;
     box-shadow: 2px 4px 10px rgba(0,0,0,.35); animation: rwiggle 3s ease-in-out infinite; }
@@ -192,6 +192,17 @@
   .rtool.on { outline: 2px solid #c9a24a; outline-offset: 1px; }
   .rmsg { min-height: 1.3em; font-style: italic; margin: 8px 0 0; }
   .rub canvas { cursor: none; }
+  .fold { position: relative; width: 250px; height: 210px; margin: 6px auto; }
+  .fpaper { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-3deg); width: 64px; height: 52px; border-radius: 2px;
+    background: repeating-linear-gradient(90deg, transparent 0 31px, rgba(0,0,0,.09) 31px 32px, rgba(255,255,255,.45) 32px 33px), repeating-linear-gradient(0deg, transparent 0 25px, rgba(0,0,0,.08) 25px 26px, rgba(255,255,255,.4) 26px 27px), #f2eddc;
+    box-shadow: 2px 4px 10px rgba(0,0,0,.35); transition: width .45s ease, height .45s ease; }
+  .fold[data-step="1"] .fpaper { width: 104px; } .fold[data-step="2"] .fpaper { width: 104px; height: 88px; }
+  .fold[data-step="3"] .fpaper { width: 150px; height: 88px; } .fold[data-step="4"] .fpaper { width: 150px; height: 124px; }
+  .fold.rip .fpaper { animation: shake .35s; }
+  .fbtn { position: absolute; width: 44px; height: 44px; padding: 0; font-size: 16px; border-radius: 50%; }
+  .fu { left: 103px; top: 0; } .fd { left: 103px; bottom: 0; } .fl { left: 0; top: 83px; } .fr { right: 0; top: 83px; }
+  .fmsg { position: absolute; left: -30px; right: -30px; bottom: -34px; text-align: center; font-style: italic; font-size: 14px; margin: 0; }
+  .rub.folded { padding-bottom: 34px; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -1121,6 +1132,19 @@
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
       if (pf) { e.preventDefault(); playFull(pf, c); return; }
+      const fb = e.target.closest(".fbtn");
+      if (fb) {
+        const fo = fb.closest(".fold"), seq = fo.dataset.seq.split(","), st = +fo.dataset.step, msgF = fo.querySelector(".fmsg");
+        if (fb.dataset.d === seq[st]) {
+          fo.dataset.step = st + 1; msgF.textContent = ["", "Vorsichtig … es geht auf.", "Noch eine Lage.", "Fast geschafft.", ""][st + 1] || "";
+          if (st + 1 === seq.length) setTimeout(() => { const el = fo.closest(".rub"); el.classList.remove("folded"); initRub(el); }, 550);
+        } else {
+          fo.classList.remove("rip"); void fo.offsetWidth; fo.classList.add("rip");
+          msgF.textContent = st ? "Ratsch! Fast eingerissen. Du faltest es lieber ganz vorsichtig wieder zusammen." : "Es klemmt. Von dieser Seite lässt es sich nicht öffnen.";
+          fo.dataset.step = 0;
+        }
+        return;
+      }
       const rf = e.target.closest(".rfold");
       if (rf) { const el = rf.closest(".rub"); el.classList.remove("folded"); initRub(el); return; }
       const rt = e.target.closest(".rtool");
