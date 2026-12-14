@@ -1034,91 +1034,115 @@
     const initRub = async el => {
       if (el._init) return; el._init = true;
       const cv = el.querySelector("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1);
-      const W = el.clientWidth || 320, Hh = Math.round(W * 0.78);
+      const W = el.clientWidth || 320, Hh = Math.round(W * 0.82);
       cv.width = W * dpr; cv.height = Hh * dpr; cv.style.height = Hh + "px";
       const mk = () => { const o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height; const x = o.getContext("2d"); x.scale(dpr, dpr); return [o, x]; };
-      const [paper, px] = mk(), [art, ax] = mk(), [ink, ix] = mk(), [mask, mx] = mk(), [tmp, tx] = mk(), [comp, cx] = mk(), ctx = cv.getContext("2d");
+      const [paper, px] = mk(), [art, ax] = mk(), [relief, rx] = mk(), [mask, mx] = mk(), [lab, lx] = mk(), [erase, ex] = mk(), [tmp, tx] = mk(), [comp, cx] = mk(), ctx = cv.getContext("2d");
       ctx.scale(dpr, dpr);
+      // Papier
       px.fillStyle = "#f7f3e6"; px.fillRect(0, 0, W, Hh);
       for (let k = 0; k < 900; k++) { px.fillStyle = `rgba(150,130,90,${Math.random() * .08})`; px.fillRect(Math.random() * W, Math.random() * Hh, Math.random() * 3 + 1, 1); }
       px.strokeStyle = "rgba(120,150,190,.35)"; px.lineWidth = 1;
       for (let y = W * 0.16; y < Hh; y += W * 0.085) { px.beginPath(); px.moveTo(0, y); px.lineTo(W, y); px.stroke(); }
       px.strokeStyle = "rgba(200,80,80,.4)"; px.beginPath(); px.moveTo(W * 0.1, 0); px.lineTo(W * 0.1, Hh); px.stroke();
-      px.fillStyle = "rgba(170,150,110,.10)"; px.beginPath(); px.ellipse(W * 0.78, Hh * 0.22, W * 0.12, W * 0.08, .4, 0, 7); px.fill();
+      px.fillStyle = "rgba(170,150,110,.10)"; px.beginPath(); px.ellipse(W * 0.8, Hh * 0.2, W * 0.11, W * 0.07, .4, 0, 7); px.fill();
+      // Grafit mit ausgesparter Schrift (spiegelverkehrt), Punkte unter den wichtigen Buchstaben
       ax.fillStyle = "#4d4d4f"; ax.fillRect(0, 0, W, Hh);
       for (let k = 0; k < 2600; k++) { ax.fillStyle = `rgba(${Math.random() < .5 ? "30,30,32" : "120,120,124"},${Math.random() * .35})`; ax.fillRect(Math.random() * W, Math.random() * Hh, Math.random() * 6 + 1, 1); }
       const lines = (el.dataset.lines || "").split("|"), n = lines.length;
-      const fs = Math.round(W * (n > 4 ? 0.068 : 0.08)), lh = fs * 1.45, y0 = Hh / 2 - (n - 1) * lh / 2 + fs * 0.3;
+      const fs = Math.round(W * (n > 4 ? 0.066 : 0.08)), lh = fs * 1.42, y0 = Hh * 0.56 - (n - 1) * lh / 2;
       try { await document.fonts.load(`600 ${fs}px Caveat`); } catch (e) {}
-      const writeText = (g, out) => {
-        g.save(); g.translate(W, 0); g.scale(-1, 1); if (out) g.globalCompositeOperation = "destination-out";
-        g.font = `600 ${fs}px Caveat, "Comic Sans MS", cursive`; g.textAlign = "left"; g.strokeStyle = g.fillStyle = "#000"; g.lineJoin = "round";
-        let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-        lines.forEach((ln, i) => {
-          const parts = []; ln.replace(/\[(.)\]|([^\[])/g, (m, h, ch) => { parts.push([h || ch, !!h]); return m; });
-          const plain = parts.map(p => p[0]).join(""); let x = W / 2 - g.measureText(plain).width / 2 + (i % 2 ? 5 : -4);
-          const y = y0 + i * lh;
-          parts.forEach(([ch, heavy]) => { g.lineWidth = heavy ? 1.9 : 0.4 + rnd() * 0.6; g.fillText(ch, x, y); g.strokeText(ch, x, y); x += g.measureText(ch).width; });
+      ax.save(); ax.translate(W, 0); ax.scale(-1, 1); ax.globalCompositeOperation = "destination-out";
+      ax.font = `600 ${fs}px Caveat, "Comic Sans MS", cursive`; ax.textAlign = "left"; ax.strokeStyle = ax.fillStyle = "#000"; ax.lineJoin = "round";
+      let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      lines.forEach((ln, i) => {
+        const parts = []; ln.replace(/\[(.)\]|([^\[])/g, (m, h, ch) => { parts.push([h || ch, !!h]); return m; });
+        const plain = parts.map(p => p[0]).join(""); let x = W / 2 - ax.measureText(plain).width / 2 + (i % 2 ? 5 : -4);
+        const y = y0 + i * lh;
+        parts.forEach(([ch, mark]) => {
+          const w = ax.measureText(ch).width; ax.lineWidth = 0.4 + rnd() * 0.6; ax.fillText(ch, x, y); ax.strokeText(ch, x, y);
+          if (mark) { ax.beginPath(); ax.arc(x + w / 2, y + fs * 0.26, 1.5, 0, 7); ax.fill(); }
+          x += w;
         });
-        g.restore();
-      };
-      writeText(ax, true); writeText(ix, false);
-      let tool = null, ptr = null, last = null, rubbed = 0, told = {};
+      });
+      ax.restore();
+      // Praegung oben am Rand, nur im Streiflicht sichtbar
+      const note = el.dataset.relief || "";
+      rx.font = `700 ${Math.round(W * 0.045)}px "Courier New", monospace`; rx.textAlign = "center"; rx.fillStyle = "#000"; rx.fillText(note, W * 0.55, W * 0.1);
+      // Bleistiftvermerk des Labors ueber den unteren Zeilen
+      lx.strokeStyle = lx.fillStyle = "rgba(55,55,60,.92)"; lx.lineCap = "round";
+      const lyTop = y0 + (n - 2.6) * lh, lyBot = Math.min(Hh - 6, y0 + (n - 1) * lh + fs * 0.6);
+      for (let k = 0; k < 26; k++) { const yy = lyTop + (lyBot - lyTop) * k / 25; lx.lineWidth = 1.4 + Math.random(); lx.beginPath(); lx.moveTo(W * 0.14 + Math.random() * 8, yy); lx.lineTo(W * 0.92 - Math.random() * 8, yy + (Math.random() - .5) * 6); lx.stroke(); }
+      lx.save(); lx.translate(W * 0.53, (lyTop + lyBot) / 2); lx.rotate(-.06); lx.fillStyle = "#f7f3e6"; lx.fillRect(-W * 0.36, -fs * 0.75, W * 0.72, fs * 1.5);
+      lx.fillStyle = "rgba(55,55,60,.95)"; lx.font = `600 ${Math.round(fs * 0.85)}px Caveat, cursive`; lx.textAlign = "center";
+      lx.fillText(el.dataset.labnote || "Kein Befund. Labor", 0, fs * 0.28); lx.restore();
+      let tool = null, ptr = null, last = null, rubbed = 0, erased = 0, told = {};
+      const OFF = { lupe: [-26, -74], lampe: [0, -64], radierer: [0, -48], bleistift: [-10, -42] };
       const msg = t => { const m = el.parentElement.querySelector(".rmsg"); if (m) m.textContent = t; };
       const say = (k, t) => { if (!told[k]) { told[k] = 1; msg(t); } };
       const composeBase = () => {
         cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, comp.width, comp.height); cx.drawImage(paper, 0, 0);
         tx.save(); tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, tmp.width, tmp.height); tx.globalCompositeOperation = "source-over"; tx.drawImage(art, 0, 0);
         tx.globalCompositeOperation = "destination-in"; tx.drawImage(mask, 0, 0); tx.restore();
+        cx.drawImage(tmp, 0, 0);
+        tx.save(); tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, tmp.width, tmp.height); tx.globalCompositeOperation = "source-over"; tx.drawImage(lab, 0, 0);
+        tx.globalCompositeOperation = "destination-out"; tx.drawImage(erase, 0, 0); tx.restore();
         cx.drawImage(tmp, 0, 0); cx.restore();
       };
       const draw = () => {
         ctx.clearRect(0, 0, W, Hh); ctx.drawImage(comp, 0, 0, W, Hh);
-        if (!ptr) return;
-        const [x, y] = ptr;
+        if (!ptr || !tool) return;
+        const [fx, fy] = ptr, x = fx + OFF[tool][0], y = fy + OFF[tool][1];
         if (tool === "lupe") {
-          const R = 46, Z = 2.2;
-          ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.clip();
+          const R = 44, Z = 2.6;
+          ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.clip(); ctx.fillStyle = "#f7f3e6"; ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
           ctx.drawImage(comp, (x - R / Z) * dpr, (y - R / Z) * dpr, (2 * R / Z) * dpr, (2 * R / Z) * dpr, x - R, y - R, 2 * R, 2 * R);
           ctx.restore();
+          ctx.strokeStyle = "#5a4320"; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + R * .74, y + R * .74); ctx.lineTo(fx + 4, fy + 4); ctx.stroke();
           ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke();
-          ctx.strokeStyle = "#5a4320"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x + R * .72, y + R * .72); ctx.lineTo(x + R * 1.35, y + R * 1.35); ctx.stroke();
         } else if (tool === "lampe") {
-          const g = ctx.createRadialGradient(x, y, 10, x, y, 80); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(10,10,20,.55)");
+          const g = ctx.createRadialGradient(x, y, 10, x, y, 80); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(10,10,20,.6)");
           ctx.fillStyle = g; ctx.fillRect(0, 0, W, Hh);
-          ctx.save(); ctx.beginPath(); ctx.arc(x, y, 70, 0, 7); ctx.clip();
-          ctx.filter = "blur(0.8px)"; ctx.globalAlpha = .07; ctx.drawImage(ink, -1.2, -1.2, W, Hh);
-          ctx.globalAlpha = .08; ctx.globalCompositeOperation = "lighter"; ctx.filter = "invert(1) blur(0.8px)"; ctx.drawImage(ink, 1, 1, W, Hh);
+          ctx.save(); ctx.beginPath(); ctx.arc(x, y, 72, 0, 7); ctx.clip();
+          ctx.globalAlpha = .45; ctx.drawImage(relief, 1.2, 1.2, W, Hh);
+          ctx.globalAlpha = .55; ctx.filter = "invert(1)"; ctx.drawImage(relief, -0.8, -0.8, W, Hh);
           ctx.restore();
         } else if (tool === "radierer") {
-          ctx.save(); ctx.translate(x, y); ctx.rotate(-.5); ctx.fillStyle = "#f19bb0"; ctx.fillRect(-14, -9, 28, 18); ctx.fillStyle = "#4a6fa5"; ctx.fillRect(4, -9, 10, 18); ctx.restore();
+          ctx.save(); ctx.translate(x, y); ctx.rotate(-.5); ctx.fillStyle = "#f19bb0"; ctx.fillRect(-15, -9, 30, 18); ctx.fillStyle = "#4a6fa5"; ctx.fillRect(5, -9, 10, 18); ctx.restore();
         } else if (tool === "bleistift") {
-          ctx.save(); ctx.translate(x, y); ctx.rotate(-.8); ctx.fillStyle = "#e8b931"; ctx.fillRect(4, -3.5, 34, 7); ctx.fillStyle = "#e9c99a";
+          ctx.save(); ctx.translate(x, y); ctx.rotate(-.8); ctx.fillStyle = "#e8b931"; ctx.fillRect(4, -3.5, 40, 7); ctx.fillStyle = "#e9c99a";
           ctx.beginPath(); ctx.moveTo(4, -3.5); ctx.lineTo(-6, 0); ctx.lineTo(4, 3.5); ctx.fill(); ctx.fillStyle = "#333"; ctx.beginPath(); ctx.moveTo(-2, -1.3); ctx.lineTo(-6, 0); ctx.lineTo(-2, 1.3); ctx.fill(); ctx.restore();
         }
       };
       composeBase(); draw();
-      const stroke = (x, y, erase) => {
-        const steps = last ? Math.max(1, Math.ceil(Math.hypot(x - last[0], y - last[1]) / 6)) : 1;
+      const dab = (g, qx, qy, r, a, out) => { const gr = g.createRadialGradient(qx, qy, 0, qx, qy, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.save(); if (out) g.globalCompositeOperation = "destination-out"; g.fillStyle = gr; g.fillRect(qx - r, qy - r, 2 * r, 2 * r); g.restore(); };
+      const stroke = (x, y, kind) => {
+        const steps = last ? Math.max(1, Math.ceil(Math.hypot(x - last[0], y - last[1]) / 5)) : 1;
         for (let s = 1; s <= steps; s++) {
           const qx = last ? last[0] + (x - last[0]) * s / steps : x, qy = last ? last[1] + (y - last[1]) * s / steps : y;
-          const r = erase ? 16 : 20, g = mx.createRadialGradient(qx, qy, 0, qx, qy, r);
-          g.addColorStop(0, erase ? "rgba(0,0,0,.6)" : "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)");
-          mx.save(); if (erase) mx.globalCompositeOperation = "destination-out"; mx.fillStyle = g; mx.fillRect(qx - r, qy - r, 2 * r, 2 * r); mx.restore();
+          if (kind === "pen") dab(mx, qx, qy, 20, .26, false);
+          else { dab(ex, qx, qy, 15, .22, false); dab(mx, qx, qy, 13, .10, true); }
         }
         last = [x, y]; composeBase();
       };
-      const use = (x, y) => {
-        if (tool === "bleistift") { stroke(x, y, false); rubbed++; }
-        else if (tool === "radierer") { stroke(x, y, true); say("rad" + (rubbed > 20 ? 1 : 0), rubbed > 20 ? "Und weg ist es wieder. Vielleicht nicht die beste Idee." : "Du radierst über das leere Blatt. Es passiert, na ja: nichts."); }
-        else if (tool === "lupe") say("lupe", "Durch die Lupe: Papierfasern, ein alter Wasserfleck. Sonst nichts.");
-        else if (tool === "lampe") say("lampe", "Im flachen Licht siehst du feine Rillen im Papier. Als hätte jemand sehr fest aufgedrückt. Lesen kann man so aber nichts.");
+      const inLab = y => y > y0 + (n - 2.6) * lh - 10 && y < y0 + (n - 1) * lh + fs;
+      const use = (fx, fy) => {
+        const x = fx + OFF[tool][0], y = fy + OFF[tool][1];
+        if (tool === "bleistift") { stroke(x, y, "pen"); rubbed++; if (inLab(y)) say("penlab", "Über dem Vermerk vom Labor wird alles nur noch grauer. Der stört."); }
+        else if (tool === "radierer") {
+          stroke(x, y, "erase"); if (inLab(y)) erased++;
+          if (inLab(y)) say("radlab", "Der Bleistiftvermerk vom Labor wird blasser. Darunter ist ja noch Platz für Spuren.");
+          else say("rad", rubbed > 20 ? "Vorsicht, damit radierst du auch deine eigene Schraffur weg." : "Du radierst über leeres Papier. Hier passiert nichts.");
+        }
+        else if (tool === "lupe") { if (rubbed > 60) say("lupe2", "Unter der Lupe siehst du es: Unter manchen Buchstaben ist ein winziger Einstich, wie von einer Nadelspitze."); else say("lupe", "Durch die Lupe: Papierfasern, ein alter Wasserfleck. Noch nichts Besonderes."); }
+        else if (tool === "lampe") say("lampe", "Im flachen Licht tritt oben am Rand etwas hervor. Ganz ohne Farbe, nur als Prägung im Papier.");
       };
       el._setTool = k => { tool = k; told = {}; ptr = null; draw(); };
       const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
       cv.addEventListener("pointerdown", e => {
         if (!tool) { msg("Mit dem bloßen Finger passiert nichts. Vielleicht hilft etwas aus deiner Ausrüstung?"); return; }
-        last = null; cv.setPointerCapture(e.pointerId); ptr = pos(e); use(...ptr); draw();
+        last = null; cv.setPointerCapture(e.pointerId); ptr = pos(e); draw();
       });
       cv.addEventListener("pointermove", e => {
         if (!tool) return; ptr = pos(e);
@@ -1223,7 +1247,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "61GWSPr6qrgzmDEz", "ct": "UNoSLeG71Go9tPM10cGjvi6YjB+kGGV4AFQNQeRj5D22Fd8QJqCEEV/OxoYrvLaG2QL1fJXUm/6pumNbxf3bis/ALtpoqKTZInNucZfiOMmg8bEhoTc27WKJtSwzwVRjScktphDC/zbkTxO8ZoIrlY69EqycOeM/JyFFj2KDIEqShH/nW9eg8dR9Zutj/6A4yfSnz02Da8SHqlEWgX+MEKlcm48fI6D+y9SAOgIVTn7QZxGwvtQsVc6J3k0fRZTD28MZB0yq3RUU/kci2Ay74oQWuS8ruq2AfChMeKvHAE9eYw8Gs9hrsQWp8dxKfsO1WF1kHUOnO4qOqlJNuDdkbZo62vkzzcjCCK5NXM1nvyMV09/8Qg4+29qowCLsHjvdwGVnXkQKp4sYJezogEQ4enR+lhCSVnDYDcO9UK2gWu0S17c6KIKXFQIX5AZNNzyDyt1ZQ/0zyXD4Op/USrTMUsRM1YHbAPWAJtDVHweu8zFhY0mQUsNkzwUaO9Ncmw7agEVvChvcmO9Fgp0Dv2iQ/PyzVaJZw8tjd/qdibdbSc5Q1J8GSJL/KOIkj7A3qYliR5vgqCphKQQPyKUawJmXHiN0ul2b7Ed5"};
+  const DEV = {"iv": "T9bx/Lgued8TD8Dr", "ct": "yutJrKu85waPt42B+akXcF6eviApSBYopP1ugTs9clyFsPevf0Ioji8xFDBpWLcxnrZi2brf9ZB5cLCIncfrLUbvVKXzyYf45CFOHNDf3ECu3Vsw3exsF98/sjiag+6vVQu+DCFu3xwYfBdBKwurlU6KBVwaYaJsuVXFuiiPZ7hkjnkFxlP/XlgwDN2/9u2Jj0CIcKM7XKtbNuRejNeEH+q2l7ApnbWveyFFVh+7HHQBHdz0g+qDD6VstVlxPKqMkTIMzabHNeoj3JOLUVRMDa7+0MGEnanTROaNrvBfYJVUEpZEQmhaOy4tPEmduK0CnNisz7dGcbf0fvaBdxfgvThA1JYkbEZgmT53RH8T4c9Xqfw4WAr/gI+avMirRgqvlwZK4xX466eCo6JHiCk2IJsSfl71gpir/uiLMIn367Y3FeiEB54VeCGrxXFEdBgCOQeiYBAN+IJuB2uOA+C5wlubIsX+JP0/rFISOEcQJwDHc+6NOtaiFYA+UBq4fyQ2KILNP2l54ly8RXiVEdxE5zk9PG2Ryki+kCskDt8KjAXZsTHTj89PpOEwHUcV5hzWvKNAQY2MQyldNiOapfc7YbMsgxNbktcs"};
   async function devBar(pv, token) {
     let map;
     try {
