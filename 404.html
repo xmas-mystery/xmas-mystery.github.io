@@ -176,6 +176,22 @@
   .rcount { font-family: "Special Elite", monospace; font-size: 14px; text-align: center; margin: 6px 0 2px; min-height: 1.2em; }
   .rub { margin: 12px 0; box-shadow: 0 3px 10px rgba(0,0,0,.25); transform: rotate(-.8deg); background: #f7f3e6; }
   .rub canvas { display: block; width: 100%; touch-action: none; cursor: crosshair; }
+  .rub.folded { background: none; box-shadow: none; transform: none; text-align: center; padding: 10px 0; }
+  .rub.folded canvas { display: none; }
+  .rub:not(.folded) .rfold { display: none; }
+  .rfold { width: 120px; height: 92px; padding: 0; border: none; border-radius: 2px; cursor: pointer; transform: rotate(-7deg);
+    background: linear-gradient(90deg, rgba(0,0,0,.08) 49%, rgba(255,255,255,.5) 50%, rgba(0,0,0,.05) 52%), linear-gradient(0deg, rgba(0,0,0,.07) 48%, rgba(255,255,255,.4) 50%, rgba(0,0,0,.04) 52%), #f2eddc;
+    box-shadow: 2px 4px 10px rgba(0,0,0,.35); animation: rwiggle 3s ease-in-out infinite; }
+  @keyframes rwiggle { 0%, 88%, 100% { transform: rotate(-7deg); } 92% { transform: rotate(-3deg); } 96% { transform: rotate(-9deg); } }
+  .rub:not(.folded) canvas { animation: runfold .6s ease-out; transform-origin: top center; }
+  @keyframes runfold { from { transform: scaleY(.15); opacity: .4; } to { transform: scaleY(1); opacity: 1; } }
+  .rtools { margin: 10px 0; }
+  .rtlabel { font-family: "Special Elite", monospace; font-size: 13px; letter-spacing: .08em; opacity: .75; }
+  .rtbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .rtool { padding: 7px 11px; font-size: 14px; }
+  .rtool.on { outline: 2px solid #c9a24a; outline-offset: 1px; }
+  .rmsg { min-height: 1.3em; font-style: italic; margin: 8px 0 0; }
+  .rub.pencil canvas { cursor: crosshair; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -1028,7 +1044,7 @@
         const plain = parts.map(p => p[0]).join(""); let x = W / 2 - ax.measureText(plain).width / 2 + (i % 2 ? 5 : -4);
         const y = y0 + i * lh;
         parts.forEach(([ch, heavy]) => {
-          ax.lineWidth = heavy ? 2.5 : 0.7; ax.fillText(ch, x, y); ax.strokeText(ch, x, y);
+          ax.lineWidth = heavy ? 1.9 : 0.4 + Math.random() * 0.6; ax.fillText(ch, x, y); ax.strokeText(ch, x, y);
           x += ax.measureText(ch).width;
         });
       });
@@ -1051,14 +1067,29 @@
         last = [x, y]; draw();
       };
       const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-      cv.addEventListener("pointerdown", e => { last = null; cv.setPointerCapture(e.pointerId); rub(...pos(e)); });
-      cv.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") rub(...pos(e)); });
+      const msgEl = () => el.parentElement.querySelector(".rmsg");
+      cv.addEventListener("pointerdown", e => {
+        if (!el.classList.contains("pencil")) { const m = msgEl(); if (m) m.textContent = "Mit dem bloßen Finger passiert nichts. Vielleicht hilft etwas aus deiner Ausrüstung?"; return; }
+        last = null; cv.setPointerCapture(e.pointerId); rub(...pos(e));
+      });
+      cv.addEventListener("pointermove", e => { if (el.classList.contains("pencil") && (e.buttons || e.pointerType === "touch")) rub(...pos(e)); });
       cv.addEventListener("pointerup", () => last = null);
     };
-    setTimeout(() => view.querySelectorAll(".rub").forEach(initRub), 30);
+    setTimeout(() => view.querySelectorAll(".rub:not(.folded)").forEach(initRub), 30);
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
       if (pf) { e.preventDefault(); playFull(pf, c); return; }
+      const rf = e.target.closest(".rfold");
+      if (rf) { const el = rf.closest(".rub"); el.classList.remove("folded"); initRub(el); return; }
+      const rt = e.target.closest(".rtool");
+      if (rt) {
+        const box = rt.closest(".rtools"), el = box.previousElementSibling, m = box.querySelector(".rmsg");
+        box.querySelectorAll(".rtool").forEach(b => b.classList.toggle("on", b === rt));
+        if (el && el.classList.contains("folded")) { m.textContent = "Das Blatt ist noch zusammengefaltet. So kommst du nicht weit."; return; }
+        m.textContent = rt.dataset.msg || "";
+        if (el) el.classList.toggle("pencil", !!rt.dataset.rub);
+        return;
+      }
       const xb = e.target.closest(".xbuy");
       if (xb) {
         const jk = xb.closest(".xjoker"), xw = jk.parentElement.querySelector(".xw"), info = jk.querySelector(".xjinfo");
@@ -1126,7 +1157,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "rzVUGaIITFCuWoWb", "ct": "0+31wJ7Tcdc8RAFz6xrnIfB80fLSMhhmRSr3VFLXrbm8edN2kVmslCOGwPkQ8ztW+4ovu8JYWqUK09tH28ejL1Q+BMPPmk4MLjxML8JAlmxPzRQ+mNj4aTjZ96+5QK6CouV6EVhsLn4CTg1ruu+pk+KW4BFyFllAfnneOQaauMILJ3KUZpNDMu+XowASCSLDI1eeKwz+WwSHAEfOtqcFXNRsF26uIJUCYnEqz8mFM/K+Go1bUVjeQwC+mwzCX65YKvVQtQojMOrIwDtFkIt5Cn0YkIkM/yvkV/V8T7IWHarL7D8f+OTnd7C2WBvFtWM9/EtSTZojnXPfBDKhwLl72EVeQy4wJE9MqKhaJq+PtDIYBMpNNtyULO3WNKkTBoAivqtu4FyNNltobl9GmPGfXQitdl6xmxf7ivxFgqYx9vW8vkN7vxBKohHIvtfZc5kike0v7Wl/YniOrI1nbVJxKwBHg77CcAmD9uQC/sFgl42YIR+NjESgjD1NIg//xQnMsK7aj4brgemyaNmU3pnCbfJuKlDihen/RZX4zgY6e2Q0/k9Zi/UPzDBF4kwjaY3kkSOHHRPuvjOt9Fv0QOu2uz3CZWOkzisF"};
+  const DEV = {"iv": "DuRv3lQtXjCh0PRW", "ct": "op0fFkAJ7l01LgAqFwkwsMKLjBaFL2JHqNZmNHufli2QQu3Pz7KKA0Yj5uL1dkEdqdPgJBx8jGssKCZUMX93LN1zD1K5LHBsjWWxFiCuBfGBV2wcnE9W4MVKwEoFlxK6Zo1DpMZqDxnCCmYNabfyIhk8562PxyaWbd2u4//WC1ns9BQYAR0yeRDW4IzYi1E7wTx+SbDqzAMeJoLPz9ceL7kb/uOn2gP/Il0U6R6luZ8RNFB2mzZ3kQh+FSrBMvt/a0ei9rBvQ2lNbnOsU1cW0UU/lqSGo1KZDPrKssNl507uP8u2jI8Bp3BXReMGA0qA77aZhw4IpryC7IdrHcQVI1iGRW9uNPzSCbdQHM+xfvYUAFl+AHMOBP/NYVlRrMzvGI0yQdYkUuyAIDNtu0SiMeXgOpknx1oH6DjtcmHrNThS4p7TL/vIWyI9lZQyWA99u3OB7VCszOZ1R/o9LgbSiBAJCkVAiDFMrOne5WxWUoB3TlwoIWcDOQc01qcETBz1/noIK0lNXRRVKwd1c5v+ymbKZnfgghFwT+LbnNaaTfbDiRg7hHDU6eL/77R/0wPDWzIHNWyKDaLrhOHXMFPKbiqTCGIGreD8"};
   async function devBar(pv, token) {
     let map;
     try {
