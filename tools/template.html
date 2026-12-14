@@ -174,6 +174,8 @@
   .xc.bought input { color: #8a6a1c; }
   .xc.pick input { background: #fff1b8; }
   .rcount { font-family: "Special Elite", monospace; font-size: 14px; text-align: center; margin: 6px 0 2px; min-height: 1.2em; }
+  .rub { margin: 12px 0; box-shadow: 0 3px 10px rgba(0,0,0,.25); transform: rotate(-.8deg); background: #f7f3e6; }
+  .rub canvas { display: block; width: 100%; touch-action: none; cursor: crosshair; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -1000,6 +1002,51 @@
       const xw = jk.parentElement.querySelector(".xw");
       jkLoad().forEach(([r, i]) => jkReveal(xw, r, i)); jkPaint(jk);
     }), 0);
+
+    // Bleistift-Trick: leeres Blatt, Abdruck der Schrift (gespiegelt) erscheint beim Reiben
+    const initRub = async el => {
+      if (el._init) return; el._init = true;
+      const cv = el.querySelector("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = el.clientWidth || 320, Hh = Math.round(W * 0.78);
+      cv.width = W * dpr; cv.height = Hh * dpr; cv.style.height = Hh + "px";
+      const mk = () => { const o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height; const x = o.getContext("2d"); x.scale(dpr, dpr); return [o, x]; };
+      const [paper, px] = mk(), [art, ax] = mk(), [mask, mx] = mk(), [tmp, tx] = mk(), ctx = cv.getContext("2d");
+      ctx.scale(dpr, dpr);
+      px.fillStyle = "#f7f3e6"; px.fillRect(0, 0, W, Hh);
+      px.strokeStyle = "rgba(120,150,190,.35)"; px.lineWidth = 1;
+      for (let y = W * 0.16; y < Hh; y += W * 0.085) { px.beginPath(); px.moveTo(0, y); px.lineTo(W, y); px.stroke(); }
+      px.strokeStyle = "rgba(200,80,80,.4)"; px.beginPath(); px.moveTo(W * 0.1, 0); px.lineTo(W * 0.1, Hh); px.stroke();
+      ax.fillStyle = "#4d4d4f"; ax.fillRect(0, 0, W, Hh);
+      for (let k = 0; k < 2600; k++) { ax.fillStyle = `rgba(${Math.random() < .5 ? "30,30,32" : "120,120,124"},${Math.random() * .35})`; ax.fillRect(Math.random() * W, Math.random() * Hh, Math.random() * 6 + 1, 1); }
+      try { await document.fonts.load(`600 ${Math.round(W * 0.08)}px Caveat`); } catch (e) {}
+      ax.save(); ax.translate(W, 0); ax.scale(-1, 1); ax.globalCompositeOperation = "destination-out";
+      ax.font = `600 ${Math.round(W * 0.08)}px Caveat, "Comic Sans MS", cursive`; ax.textAlign = "center"; ax.lineWidth = 1.2; ax.strokeStyle = "#000";
+      const lines = (el.dataset.lines || "").split("|"), lh = W * 0.12, y0 = Hh / 2 - (lines.length - 1) * lh / 2 + W * 0.025;
+      lines.forEach((ln, i) => { ax.fillText(ln, W / 2 + (i % 2 ? 6 : -4), y0 + i * lh); ax.strokeText(ln, W / 2 + (i % 2 ? 6 : -4), y0 + i * lh); });
+      ax.restore();
+      const draw = () => {
+        ctx.clearRect(0, 0, W, Hh); ctx.drawImage(paper, 0, 0, W, Hh);
+        tx.save(); tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, tmp.width, tmp.height); tx.globalCompositeOperation = "source-over"; tx.drawImage(art, 0, 0);
+        tx.globalCompositeOperation = "destination-in"; tx.drawImage(mask, 0, 0); tx.restore();
+        ctx.drawImage(tmp, 0, 0, W, Hh);
+      };
+      draw();
+      let last = null;
+      const rub = (x, y) => {
+        const steps = last ? Math.max(1, Math.ceil(Math.hypot(x - last[0], y - last[1]) / 6)) : 1;
+        for (let s = 1; s <= steps; s++) {
+          const ix = last ? last[0] + (x - last[0]) * s / steps : x, iy = last ? last[1] + (y - last[1]) * s / steps : y;
+          const g = mx.createRadialGradient(ix, iy, 0, ix, iy, 20); g.addColorStop(0, "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)");
+          mx.fillStyle = g; mx.fillRect(ix - 20, iy - 20, 40, 40);
+        }
+        last = [x, y]; draw();
+      };
+      const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      cv.addEventListener("pointerdown", e => { last = null; cv.setPointerCapture(e.pointerId); rub(...pos(e)); });
+      cv.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") rub(...pos(e)); });
+      cv.addEventListener("pointerup", () => last = null);
+    };
+    setTimeout(() => view.querySelectorAll(".rub").forEach(initRub), 30);
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
       if (pf) { e.preventDefault(); playFull(pf, c); return; }
