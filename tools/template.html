@@ -218,6 +218,19 @@
   .astk small { font-size: 8.5px; color: #8a6a1c; letter-spacing: .02em; }
   .astk.sel { transform: translateY(-6px) rotate(-4deg); box-shadow: 0 6px 12px rgba(0,0,0,.35); outline: 2px solid #1f3d31; }
   .amsg { min-height: 1.3em; text-align: center; font-style: italic; margin: 8px 0 0; }
+  .sky { position: relative; aspect-ratio: 1 / 1; margin: 14px 0 6px; border-radius: 8px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #1b2a4a 0%, #0b1224 70%, #070b16 100%); box-shadow: 0 3px 10px rgba(0,0,0,.4); }
+  .skyhead { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font: 11px/1 "Courier New", monospace; letter-spacing: .14em; color: #c9b98a; opacity: .8; }
+  .skysvg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .skysvg line { stroke: #e9d38a; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linecap: round; filter: drop-shadow(0 0 3px #e9d38a); }
+  .sky.fadeout .skysvg line { opacity: 0; transition: opacity .6s; }
+  .sbg { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #cfd8ff; opacity: .55; transform: translate(-50%, -50%); }
+  .sstar { position: absolute; transform: translate(-50%, -50%); width: 40px; height: 40px; padding: 0; border: none; background: none; }
+  .sstar i { position: absolute; left: 50%; top: 50%; width: var(--r); height: var(--r); transform: translate(-50%, -50%); border-radius: 50%; background: #fffbe8; box-shadow: 0 0 6px 2px rgba(255,240,190,.75); }
+  .sstar span { position: absolute; left: 62%; top: -2px; font: italic 13px/1 Georgia, serif; color: #b8c4e8; }
+  .sky .sstar, .sky .sstar:hover, .sky .sstar:focus, .sky .sstar:active { background: none !important; box-shadow: none !important; outline: none; border: none; } .sstar:focus-visible i { outline: 2px solid #e9d38a; outline-offset: 4px; }
+  .sstar.on i { background: #ffe58a; box-shadow: 0 0 10px 4px rgba(255,215,120,.9); }
+  .sky.done { box-shadow: 0 0 22px rgba(233,211,138,.55); }
+  .skymsg { min-height: 1.3em; text-align: center; font-style: italic; margin: 6px 0 10px; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -1171,6 +1184,27 @@
     view.onclick = e => {
       const pf = e.target.closest(".play-full");
       if (pf) { e.preventDefault(); playFull(pf, c); return; }
+      const ss = e.target.closest(".sstar");
+      if (ss) {
+        const sky = ss.closest(".sky"), svg = sky.querySelector(".skysvg"), m = sky.nextElementSibling, n = +sky.dataset.n;
+        if (sky.classList.contains("done")) return;
+        const next = +sky.dataset.next, k = +ss.dataset.k, xy = s => [parseFloat(s.style.left), parseFloat(s.style.top)];
+        if (k === next) {
+          if (k > 0) { const p = sky.querySelector(`.sstar[data-k="${k - 1}"]`), [x1, y1] = xy(p), [x2, y2] = xy(ss); svg.insertAdjacentHTML("beforeend", `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`); }
+          ss.classList.add("on"); sky.dataset.next = k + 1; if (m) m.textContent = k === 0 ? "Ein guter Anfang." : "";
+          if (k + 1 === n) {
+            const [x1, y1] = xy(ss), [x2, y2] = xy(sky.querySelector('.sstar[data-k="0"]'));
+            svg.insertAdjacentHTML("beforeend", `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+            sky.classList.add("done"); if (m) m.textContent = "Das Sternbild ist vollständig. Was siehst du?";
+            const u = sky.dataset.unlock && document.getElementById(sky.dataset.unlock); if (u) { u.style.display = "block"; u.classList.add("fade"); }
+          }
+        } else {
+          sky.classList.add("fadeout");
+          setTimeout(() => { svg.innerHTML = ""; sky.classList.remove("fadeout"); sky.querySelectorAll(".sstar.on").forEach(s => s.classList.remove("on")); }, 600);
+          sky.dataset.next = 0; if (m) m.textContent = next ? "Falscher Stern. Die Linien verblassen. Noch einmal von vorn." : "Mit diesem Stern fängt man nicht an.";
+        }
+        return;
+      }
       const sk = e.target.closest(".astk");
       if (sk) { sk.parentElement.querySelectorAll(".astk").forEach(b => b.classList.toggle("sel", b === sk && !b.classList.contains("sel"))); return; }
       const asl = e.target.closest(".aslot:not(.done)");
