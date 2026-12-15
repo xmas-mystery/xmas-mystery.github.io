@@ -229,6 +229,8 @@
   .sstar span { position: absolute; left: 62%; top: -2px; font: italic 13px/1 Georgia, serif; color: #b8c4e8; }
   .sky .sstar, .sky .sstar:hover, .sky .sstar:focus, .sky .sstar:active { background: none !important; box-shadow: none !important; outline: none; border: none; } .sstar:focus-visible i { outline: 2px solid #e9d38a; outline-offset: 4px; }
   .sstar.on i { background: #ffe58a; box-shadow: 0 0 10px 4px rgba(255,215,120,.9); }
+  .sky.done .sstar[data-red] i { background: #ff5a4a; box-shadow: 0 0 12px 5px rgba(255,80,60,.85); animation: redblink 1.1s ease-in-out infinite; }
+  @keyframes redblink { 50% { opacity: .35; } }
   .sky.done { box-shadow: 0 0 22px rgba(233,211,138,.55); }
   .skymsg { min-height: 1.3em; text-align: center; font-style: italic; margin: 6px 0 10px; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
@@ -1318,7 +1320,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "NCsw5TJv4PipGJ3r", "ct": "SLibXMHm44vpe3qZKgMQvKUTOg1fYO4nr5nlsHsLBooZ7i8WC3bIYawcYomwYYVr05FGgUNBTdah4rgfGNCOoZEPW3jm69QhkUDOAh1a8xGYzbw2UtTzA9hB/+3cl68iEw/Oymx8w2JB3h5dL0cMlXVS/Eh6Hgo6OBjsdcxmrC1ZnIFnY8lAj/K6yBsTQxo8lmvDqy8ZsNauVq/65I9UnmFcOHe0Ov5nVwxC1wnT300ANddT1G0uP3GbJVqKiMzmgFsKF3gSfEgAnm2c5IW1DHlHnD8pKBfljBLxnyFOQndRG3cOxnANJsVfKKHIvnmMPQol3r/vsd2jYCfPxzICN+oHN1FZkZEAwzkxMq38w3a5fMUKde1hRulnGpRjrQh8a/p5eWnBAzNnV/pYtB7AwvqYs3gjbEvCrcmUdtEb93YHcsSltZE5jUPYM9sf3b6pJDViI+nvx9O/ltx6JhpxxXFG031TuGmS6awk6tgFGzWmxKD5eHiJTpo8MLk4uFte+8SfXEtmXH3X2ppoZCF/3Nj4WdTncSBc+upkkXBxHp0AHZrmGRs7BO+YNjpu8GUoPNJ0O84SFctB919awGFVKMTpmT/a1QOt"};
+  const DEV = {"iv": "0ouPFrEcN5J/CC4P", "ct": "olZFVN9ClgLbuSTzkifx8ND39o4aCq5Sxwy5DYpXt3z4hzM6BxIe2iSHb+i9csMmMRJKJOpY4Kalypc6U5BlZDgWEf5LRB1pIalX14/QQ1tApFXlDkp2beHI/9lzask1OlxX9ifhXh3X4AhFW+BxIlpoaFQDNYKpqpOLzpFBEGSdGjHbC2w6xbLVah0G2tF+tSUdDDviDHSYytMfK1hrrLfykrkTI5XjScE+fKeBiGkjcYj28LKFmdkgUv10ht/093t6fd9bt2EiBt0cwwX9eeuLAiPmlwReALnlr9tHYVBGJ3v/yXQiGB77YSZIiUw4AcZIOpM01l2zzNQY8X6flQ87kzntt2Mbt81R/kmzsY9OujACSKFUzM71vua5syC2HiVnNEt504Q6uVxc8taqyDUXpvjqT8baMdwsQNP85LEIWm7uR8SEQar8nIKgnqV4UxbgOkhNyC0upadw1ApOuU/BaqXKE66VZat7uhUZux8fcaP+pzb9/X9UMLx5cfwLKg4rqYzTTitsvfgevKaeDEVnW9aCLh1cMkqdwP2VedegjnbByIz8QDWMw0cUFhD/2c7UYxC+o0RBxERVV/14SKnATXNVGFyd"};
   async function devBar(pv, token) {
     let map;
     try {
