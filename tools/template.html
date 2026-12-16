@@ -253,6 +253,10 @@
   .spw { display: flex; gap: 6px; justify-content: center; margin: 12px 0 4px; }
   .spw span { width: 30px; height: 36px; border-bottom: 3px solid #fff; color: #fff; font: 700 22px/36px "Courier New", monospace; text-align: center; }
   .schal.done .spw span { color: #f3c74a; border-color: #f3c74a; }
+  .spw { margin-top: 30px !important; }
+  .spw span { position: relative; }
+  .spw span[data-n]:before { content: attr(data-n); position: absolute; left: 50%; top: -26px; transform: translateX(-50%); min-width: 22px; height: 20px; padding: 0 3px; border-radius: 3px; border: 2px solid #c9a24a; background: linear-gradient(170deg, #fff 0 60%, #f3d7d8 60%); color: #b4232a; font: 700 12px/20px Arial, sans-serif; }
+  .spw span.next { border-bottom-color: #f3c74a; animation: nextblink 1s infinite; } @keyframes nextblink { 50% { border-bottom-color: #fff; } }
   .sbar { display: flex; justify-content: center; } .sreset { background: transparent; border: 1px solid rgba(255,255,255,.6); color: #fff; border-radius: 14px; padding: 3px 12px; font-size: 12px; }
   .smsg { color: #fff; text-align: center; font-size: 14px; min-height: 1.2em; margin: 6px 0 0; }
   .astk.pop { animation: stkpop .4s ease-out; } @keyframes stkpop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
@@ -1271,11 +1275,11 @@
       const sl = e.target.closest(".schal:not(.done) .sl, .schal:not(.done) .sreset");
       if (sl) {
         const sc = sl.closest(".schal"), boxes = [...sc.querySelectorAll(".spw span")], msg = sc.querySelector(".smsg");
-        const clear = () => { boxes.forEach(b => b.textContent = ""); sc.querySelectorAll(".sl.used").forEach(b => b.classList.remove("used")); sc._pw = ""; };
+        const clear = () => { boxes.forEach((b, i) => { b.textContent = ""; b.classList.toggle("next", i === 0); }); sc.querySelectorAll(".sl.used").forEach(b => b.classList.remove("used")); sc._pw = ""; };
         if (sl.classList.contains("sreset")) { clear(); msg.textContent = ""; return; }
         sc._pw = (sc._pw || "");
         if (sc._pw.length >= boxes.length) return;
-        sl.classList.add("used"); boxes[sc._pw.length].textContent = sl.textContent; sc._pw += sl.textContent;
+        sl.classList.add("used"); boxes[sc._pw.length].textContent = sl.textContent; sc._pw += sl.textContent; boxes.forEach((b, i) => b.classList.toggle("next", i === sc._pw.length));
         if (sc._pw.length === boxes.length) {
           sha(norm(sc._pw)).then(h => {
             if (h === sc.dataset.h) {
