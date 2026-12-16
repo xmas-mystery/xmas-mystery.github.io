@@ -164,6 +164,10 @@
   .xc.ok input { color: #1f3d31; }
   .xl { display: grid; place-items: center; font: 700 11px/1 "Courier New", monospace; color: #5a5141; }
   .xc .gn { position: absolute; right: 1px; bottom: 0; font: 700 9px/1 Arial, sans-serif; color: #7a1d1f; pointer-events: none; }
+  .ajoker { margin: 14px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
+  .aslot.pick { outline: 3px solid #c9a24a; outline-offset: 2px; }
+  .aslot.fixed { border: 2px solid #c9a24a; background: #fff8e2; }
+  .aslot.fixed .anum { color: #8a6a1c; }
   .xjoker { margin: 12px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
   .xjtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .xjlabel { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .06em; }
@@ -1093,6 +1097,51 @@
       jkLoad().forEach(([r, i]) => jkReveal(xw, r, i)); jkPaint(jk);
     }), 0);
 
+    // Album-Joker: Harry klebt gegen einen Credit den richtigen Sticker selbst ein
+    const ajKey = () => "xm-ajoker-" + (c.day ?? "x");
+    const ajLoad = () => { try { return JSON.parse(localStorage.getItem(ajKey())) || []; } catch (e) { return []; } };
+    const ajSave = v => { try { localStorage.setItem(ajKey(), JSON.stringify(v)); } catch (e) {} };
+    const ajPaint = () => view.querySelectorAll(".ajoker").forEach(jk => {
+      const total = +jk.dataset.credits, left = Math.max(0, total - ajLoad().length);
+      jk.querySelector(".xjcoins").innerHTML = Array.from({ length: total }, (_, k) => `<i class="${k < left ? "" : "used"}" title="Joker"></i>`).join("");
+      const b = jk.querySelector(".ajbuy"); b.disabled = left === 0; b.textContent = left ? `Sticker verraten lassen (${left} übrig)` : "Keine Joker mehr";
+    });
+    const albUnstick = (al, s) => { if (!s.dataset.n || s.classList.contains("fixed")) return; const st = al.querySelector(`.astk[data-n="${s.dataset.n}"]`); if (st) { st.hidden = !!st.dataset.packed; st.classList.remove("sel"); } delete s.dataset.n; s.classList.remove("filled"); s.querySelector(".anum")?.remove(); };
+    const albPlace = (al, s, st, fixed) => {
+      s.dataset.n = st.dataset.n; s.classList.add("filled"); s.insertAdjacentHTML("afterbegin", `<span class="anum">${st.dataset.n}</span>`);
+      st.hidden = true; st.classList.remove("sel"); if (fixed) { s.classList.add("fixed"); st.remove(); }
+    };
+    const albCheck = al => {
+      const slots = [...al.querySelectorAll(".aslot")], m = al.querySelector(".amsg");
+      if (!slots.every(s => s.dataset.n)) return;
+      Promise.all(slots.map(s => sha(norm(s.dataset.n)).then(h => h === s.dataset.h))).then(res => {
+        const wrong = res.filter(x => !x).length;
+        if (!wrong) {
+          slots.forEach(s => { s.classList.add("done"); s.classList.remove("pick"); if (s.dataset.l) s.insertAdjacentHTML("afterbegin", `<span class="alet">${atob(s.dataset.l)}</span>`); });
+          al.querySelectorAll(".astk, .ajbuy").forEach(b => b.disabled = true);
+          m.textContent = al.dataset.okmsg || "Harry nickt widerwillig. Auf der Rückseite jedes Stickers schimmert ein Buchstabe durch.";
+          (al.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
+        } else {
+          m.textContent = `Harry schüttelt den Kopf: ${wrong} von 6 Stickern kleben falsch. Er reißt alle wieder heraus.`;
+          setTimeout(() => slots.forEach(s => { if (s.classList.contains("fixed")) return; albUnstick(al, s); s.classList.remove("bad"); void s.offsetWidth; s.classList.add("bad"); }), 1400);
+        }
+      });
+    };
+    const ajFix = async (al, s) => {
+      const sts = [...al.querySelectorAll(".astk")];
+      const hs = await Promise.all(sts.map(st => sha(norm(st.dataset.n))));
+      const st = sts[hs.indexOf(s.dataset.h)]; if (!st) return false;
+      albUnstick(al, s);
+      al.querySelectorAll(".aslot").forEach(o => { if (o !== s && o.dataset.n === st.dataset.n) albUnstick(al, o); });
+      albPlace(al, s, st, true); s.classList.remove("pick"); return true;
+    };
+    setTimeout(async () => {
+      if (!view.querySelector(".ajoker")) return;
+      const albs = [...view.querySelectorAll(".album")];
+      for (const [ai, si] of ajLoad()) { const al = albs[ai], s = al && al.querySelectorAll(".aslot")[si]; if (s && !s.classList.contains("fixed")) await ajFix(al, s); }
+      ajPaint();
+    }, 0);
+
     // Bleistift-Trick: leeres Blatt, Abdruck der Schrift (gespiegelt) erscheint beim Reiben
     const initRub = async el => {
       if (el._init) return; el._init = true;
@@ -1244,32 +1293,30 @@
       const pk = e.target.closest(".apack");
       if (pk) {
         pk.classList.add("rip");
-        setTimeout(() => { const box = pk.parentElement; box.querySelectorAll(`.astk[data-p="${pk.dataset.p}"]`).forEach(s => { s.hidden = false; s.classList.add("pop"); }); pk.remove(); }, 330);
+        setTimeout(() => { const box = pk.parentElement; box.querySelectorAll(`.astk[data-p="${pk.dataset.p}"]`).forEach(s => { delete s.dataset.packed; if (!s.closest(".aslot")) { s.hidden = false; s.classList.add("pop"); } }); pk.remove(); }, 330);
         return;
       }
       const sk = e.target.closest(".astk");
       if (sk) { sk.parentElement.querySelectorAll(".astk").forEach(b => b.classList.toggle("sel", b === sk && !b.classList.contains("sel"))); return; }
+      const ab = e.target.closest(".ajbuy");
+      if (ab) {
+        const jk = ab.closest(".ajoker"), al = jk.closest(".album"), info = jk.querySelector(".xjinfo"), bought = ajLoad();
+        if (bought.length >= +jk.dataset.credits) return;
+        const s = al.querySelector(".aslot.pick:not(.done):not(.fixed)");
+        if (!s) { info.textContent = "Tippe zuerst auf den Platz, bei dem du nicht weiterkommst."; return; }
+        const albs = [...view.querySelectorAll(".album")], ai = albs.indexOf(al), si = [...al.querySelectorAll(".aslot")].indexOf(s);
+        ajFix(al, s).then(ok => { if (!ok) return; bought.push([ai, si]); ajSave(bought); ajPaint(); info.textContent = "Harry knurrt und klebt den richtigen Sticker selbst ein."; albCheck(al); });
+        return;
+      }
       const bsl = e.target.closest(".album[data-blind] .aslot:not(.done)");
       if (bsl) {
-        const al = bsl.closest(".album"), m = al.querySelector(".amsg");
-        if (bsl.dataset.n) { const s = al.querySelector(`.astk[data-n="${bsl.dataset.n}"]`); if (s) { s.hidden = false; s.classList.remove("sel"); } delete bsl.dataset.n; bsl.classList.remove("filled"); bsl.querySelector(".anum")?.remove(); m.textContent = "Sticker wieder abgezogen."; return; }
-        const sel = al.querySelector(".astk.sel"); if (!sel) { m.textContent = "Tipp zuerst einen Sticker an."; return; }
-        bsl.dataset.n = sel.dataset.n; bsl.classList.add("filled"); bsl.insertAdjacentHTML("afterbegin", `<span class="anum">${sel.dataset.n}</span>`); sel.hidden = true; sel.classList.remove("sel"); m.textContent = "";
-        const slots = [...al.querySelectorAll(".aslot")];
-        if (slots.every(s => s.dataset.n)) {
-          Promise.all(slots.map(s => sha(norm(s.dataset.n)).then(h => h === s.dataset.h))).then(res => {
-            const wrong = res.filter(x => !x).length;
-            if (!wrong) {
-              slots.forEach(s => { s.classList.add("done"); if (s.dataset.l) s.insertAdjacentHTML("afterbegin", `<span class="alet">${atob(s.dataset.l)}</span>`); });
-              al.querySelectorAll(".astk").forEach(b => b.disabled = true);
-              m.textContent = al.dataset.okmsg || "Harry nickt widerwillig. Auf der Rückseite jedes Stickers schimmert ein Buchstabe durch.";
-              (al.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
-            } else {
-              m.textContent = `Harry schüttelt den Kopf: ${wrong} von 6 Stickern kleben falsch. Er reißt alle wieder heraus.`;
-              setTimeout(() => slots.forEach(s => { const st = al.querySelector(`.astk[data-n="${s.dataset.n}"]`); if (st) st.hidden = false; delete s.dataset.n; s.classList.remove("filled"); s.querySelector(".anum")?.remove(); s.classList.remove("bad"); void s.offsetWidth; s.classList.add("bad"); }), 1400);
-            }
-          });
-        }
+        const al = bsl.closest(".album"), m = al.querySelector(".amsg"), hasJ = !!al.querySelector(".ajoker");
+        if (bsl.classList.contains("fixed")) { m.textContent = "Diesen Sticker hat Harry selbst eingeklebt."; return; }
+        al.querySelectorAll(".aslot.pick").forEach(x => x.classList.remove("pick"));
+        if (bsl.dataset.n) { albUnstick(al, bsl); if (hasJ) bsl.classList.add("pick"); m.textContent = "Sticker wieder abgezogen."; return; }
+        const sel = al.querySelector(".astk.sel");
+        if (!sel) { if (hasJ) bsl.classList.add("pick"); m.textContent = hasJ ? "Tipp zuerst einen Sticker an. Oder lös für diesen Platz einen Joker." : "Tipp zuerst einen Sticker an."; return; }
+        albPlace(al, bsl, sel, false); m.textContent = ""; albCheck(al);
         return;
       }
       const sl = e.target.closest(".schal:not(.done) .sl, .schal:not(.done) .sreset");
