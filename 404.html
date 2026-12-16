@@ -233,6 +233,11 @@
   @keyframes redblink { 50% { opacity: .35; } }
   .sky.done { box-shadow: 0 0 22px rgba(233,211,138,.55); }
   .skymsg { min-height: 1.3em; text-align: center; font-style: italic; margin: 6px 0 10px; }
+  .apack { width: 74px; height: 96px; padding: 0; border: none; border-radius: 6px; background: repeating-linear-gradient(135deg, #b4232a 0 10px, #c9343a 10px 20px); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 3px 8px rgba(0,0,0,.35); position: relative; }
+  .apack::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; border-top: 2px dashed rgba(255,255,255,.7); }
+  .apack b { font: 700 11px/1 Arial, sans-serif; letter-spacing: .08em; } .apack small { font-size: 10px; opacity: .85; }
+  .apack.rip { animation: packrip .35s ease-in forwards; } @keyframes packrip { to { transform: scale(1.2) rotate(8deg); opacity: 0; } }
+  .astk.pop { animation: stkpop .4s ease-out; } @keyframes stkpop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -1207,6 +1212,12 @@
         }
         return;
       }
+      const pk = e.target.closest(".apack");
+      if (pk) {
+        pk.classList.add("rip");
+        setTimeout(() => { const box = pk.parentElement; box.querySelectorAll(`.astk[data-p="${pk.dataset.p}"]`).forEach(s => { s.hidden = false; s.classList.add("pop"); }); pk.remove(); }, 330);
+        return;
+      }
       const sk = e.target.closest(".astk");
       if (sk) { sk.parentElement.querySelectorAll(".astk").forEach(b => b.classList.toggle("sel", b === sk && !b.classList.contains("sel"))); return; }
       const asl = e.target.closest(".aslot:not(.done)");
@@ -1320,7 +1331,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "0ouPFrEcN5J/CC4P", "ct": "olZFVN9ClgLbuSTzkifx8ND39o4aCq5Sxwy5DYpXt3z4hzM6BxIe2iSHb+i9csMmMRJKJOpY4Kalypc6U5BlZDgWEf5LRB1pIalX14/QQ1tApFXlDkp2beHI/9lzask1OlxX9ifhXh3X4AhFW+BxIlpoaFQDNYKpqpOLzpFBEGSdGjHbC2w6xbLVah0G2tF+tSUdDDviDHSYytMfK1hrrLfykrkTI5XjScE+fKeBiGkjcYj28LKFmdkgUv10ht/093t6fd9bt2EiBt0cwwX9eeuLAiPmlwReALnlr9tHYVBGJ3v/yXQiGB77YSZIiUw4AcZIOpM01l2zzNQY8X6flQ87kzntt2Mbt81R/kmzsY9OujACSKFUzM71vua5syC2HiVnNEt504Q6uVxc8taqyDUXpvjqT8baMdwsQNP85LEIWm7uR8SEQar8nIKgnqV4UxbgOkhNyC0upadw1ApOuU/BaqXKE66VZat7uhUZux8fcaP+pzb9/X9UMLx5cfwLKg4rqYzTTitsvfgevKaeDEVnW9aCLh1cMkqdwP2VedegjnbByIz8QDWMw0cUFhD/2c7UYxC+o0RBxERVV/14SKnATXNVGFyd"};
+  const DEV = {"iv": "cLv0rvvTjdMn4ylI", "ct": "yAEaLz7lCdN1itxiCHqtKjbsRc64mLtHVzvxixk9K+d/a4kaUXbIc0IY0RkSIScHGelLVKglwB3+5NIsi8Bw3EeZcnTeUFNVTfkpZ5S/7k5hZbOX8yFU/oz7MapUqiRYUFWZXRKrE/4RX//ZlU+DqTHgYI1YYiJ2t4YCLpcueALb6In5Nfe2cy4bZoZ9owglBODsi9VPZlrcx62D/bVuf9cx0ABK5awysnWqVPY4mjVnR0HomJj2FYoNYzvMsF+macxG6UvoOLjo1x9rqDnHsDLAwo1Ut0KHQRC9xMHR/GvW31W68wEDAlFmqp++F492n2+SfkTE9ugNo6mYQFYt8N2Rqzxv3rIeCKQiolmsK81DGjiYIvMHz+cu1xGXXQTx2yNs10HMoD8GYYFy5VKov97G7LxlSNmk43uGb1xyvB8Us565UZiIzTEvImzHyBqRB7JgsmE7PkH70KPNSdLxglGYgS0d97SSl6GKl4YrNRTgNUAuYDZTMUUc6IXcEgHpMyrclHbyhNyOwUhFiuSo7T8bq1GcXyKXSkWAChzFKVZqPERFy3jcOrVZOpMAePBRNxoK7Pdnvk8aJrKpj+fvUfITHZmfmSxx"};
   async function devBar(pv, token) {
     let map;
     try {
