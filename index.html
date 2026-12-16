@@ -238,6 +238,9 @@
   .apack::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; border-top: 2px dashed rgba(255,255,255,.7); }
   .apack b { font: 700 11px/1 Arial, sans-serif; letter-spacing: .08em; } .apack small { font-size: 10px; opacity: .85; }
   .apack.rip { animation: packrip .35s ease-in forwards; } @keyframes packrip { to { transform: scale(1.2) rotate(8deg); opacity: 0; } }
+  .astk[hidden], .apack[hidden] { display: none !important; }
+  .aslot { padding-top: 36px; }
+  .ahead { white-space: normal !important; line-height: 1.5; }
   .astk.pop { animation: stkpop .4s ease-out; } @keyframes stkpop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
   .skygrid { position: absolute; inset: 0; background-image: linear-gradient(rgba(180,195,235,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(180,195,235,.12) 1px, transparent 1px); background-size: 12.5% 12.5%; }
   .sgl { position: absolute; transform: translate(-50%, 0); font: 10px/1 "Courier New", monospace; color: #8f9cc4; }
@@ -1239,10 +1242,10 @@
           Promise.all(slots.map(s => sha(norm(s.dataset.n)).then(h => h === s.dataset.h))).then(res => {
             const wrong = res.filter(x => !x).length;
             if (!wrong) {
-              slots.forEach(s => { s.classList.add("done"); s.insertAdjacentHTML("afterbegin", `<span class="alet">${atob(s.dataset.l)}</span>`); });
+              slots.forEach(s => { s.classList.add("done"); if (s.dataset.l) s.insertAdjacentHTML("afterbegin", `<span class="alet">${atob(s.dataset.l)}</span>`); });
               al.querySelectorAll(".astk").forEach(b => b.disabled = true);
-              m.textContent = "Harry nickt widerwillig. Auf der Rückseite jedes Stickers schimmert ein Buchstabe durch.";
-              const u = al.dataset.unlock && document.getElementById(al.dataset.unlock); if (u) { u.style.display = "block"; u.classList.add("fade"); }
+              m.textContent = al.dataset.okmsg || "Harry nickt widerwillig. Auf der Rückseite jedes Stickers schimmert ein Buchstabe durch.";
+              (al.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
             } else {
               m.textContent = `Harry schüttelt den Kopf: ${wrong} von 6 Stickern kleben falsch. Er reißt alle wieder heraus.`;
               setTimeout(() => slots.forEach(s => { const st = al.querySelector(`.astk[data-n="${s.dataset.n}"]`); if (st) st.hidden = false; delete s.dataset.n; s.classList.remove("filled"); s.querySelector(".anum")?.remove(); s.classList.remove("bad"); void s.offsetWidth; s.classList.add("bad"); }), 1400);
@@ -1362,7 +1365,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "NYiTAPgMBdNO0MuG", "ct": "OnN8arEbzaPHppx59jD34OKEol1Vwka/Yc0WRtD+24nZKrT2vFpR4H6dcASoSBqVQyymNmiCLd8BPmQugvfobBOHUU3VWh/rcQIRqFT+WJOXh/fX0vT6RjUVusM7CNdSjUpOoy/t1IeUnkoDTQ3X6T5vDGAePGRhq1oXqybf1nv2tXdrfqVkTeU1eW6ArRitlneHjSh0Jv248GZL+lqPXR/SPm/G5Z8f0Fs6/CaBO4yRE2SKSP99hLmLEZHlHkZLJqRonGKpp/ii1scywDBbETmHPNTmroI0cSdqX7WX6psCFhyqZkVsK+wBNDbX87XnIOLh5HCaBYLcfviZkKrOAEGUOZp3/r9idOPKb+2Th6ybwXpERZcp36ffkDJij4vgUUF9TKDzVn2koAlDKJvEP+D7uGc2mLzjNp/bQvpzwgXKlViSvtGke/lPW8LD2rGC40J81xCwrAFM2b14DKNufGXuggV5ACMiXeqR0RIpsxbA225MCLPcxCV4YtDKYU+S39aoL1bY0jKuQ4naCWqIMAnq3RWedhZ4K9/V3T+5KagraTQobsS1ol0XjvxVwCr09AvPWO8oGbUPeqmMeEKRZTaIwudhBgxb"};
+  const DEV = {"iv": "oY8aEFH4FmLqZ/87", "ct": "QutJ03RBvZ261RmTAXoEIUzgHTzv+rlvaUqRybsfQLn+caOaUK9RB2JlSS9/dY3PmbMeEI1JODfSYs+0OV83iMpwRBCUXEYraHmIp5ZwOPndbG87ZjURSJZCSAc/0Av9drre3zniWzKzktaO+I7JEp8EIrhmX1b48UJKb/ZcNUufnKoYIgnWf5qikzFKAIOSjcxEv8T4cv8ZKX/36a/I0aGmEmG3JXHd0GtLtpG9zuKIQmj0topNjkvr1AJD/ZuJwOUtUfWWaT7UU4SgWhav7+Z+CrRDrSPLcsV742UUpoAhB90xJVsbSyGLmm+tk8YUvye8OuU8cuh8nbB6hn9L0SbFJ0HwKOgt+Dsb0hjv294DyFuAtRmgeWq+iUu72dpwcqYs545QOSUuVDDlhjry1p58qgqNFCswmOAQLfakeMJ50H9b3bVkBwcsPV9JbxaEaJqk4tFSdLLJdUD2Alpr03P1ZO6J5V8tLYKWl3fFdNk2i3VltSLu9kqnvJWeXY6ZK2s9XaML3HwsxQR66/KuWO5JhzHQzM8OFvn+aCKDsoRNTd3i46dim/QBI911G0xNlxs4SktObrgduZ+G1eDgnf5JwpdqHh/g"};
   async function devBar(pv, token) {
     let map;
     try {
