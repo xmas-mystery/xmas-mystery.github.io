@@ -239,6 +239,12 @@
   .apack b { font: 700 11px/1 Arial, sans-serif; letter-spacing: .08em; } .apack small { font-size: 10px; opacity: .85; }
   .apack.rip { animation: packrip .35s ease-in forwards; } @keyframes packrip { to { transform: scale(1.2) rotate(8deg); opacity: 0; } }
   .astk.pop { animation: stkpop .4s ease-out; } @keyframes stkpop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
+  .skygrid { position: absolute; inset: 0; background-image: linear-gradient(rgba(180,195,235,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(180,195,235,.12) 1px, transparent 1px); background-size: 12.5% 12.5%; }
+  .sgl { position: absolute; transform: translate(-50%, 0); font: 10px/1 "Courier New", monospace; color: #8f9cc4; }
+  .skycat { margin: 12px 0; padding: 10px 14px; background: #fbf8ef; border: 1px solid #d8cfb8; box-shadow: 0 2px 6px rgba(0,0,0,.12); transform: rotate(-.6deg); }
+  .skycathead { font-family: "Caveat", cursive; font-size: 22px; margin-bottom: 4px; }
+  .skycat ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 18px; font-family: "Courier New", monospace; font-size: 14px; }
+  .skycat li { display: flex; justify-content: space-between; border-bottom: 1px dotted #c9bfa4; padding: 2px 0; }
   .xclues { font-size: 14.5px; line-height: 1.45; padding-left: 1.3em; margin: 12px 0 6px; }
   .xclues em { font-style: normal; opacity: .6; font-size: 12.5px; }
 
@@ -1356,7 +1362,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "zbapZ3mT4RlPcYVt", "ct": "tmwg7Fc9IkJM94L+aJOFHjd+NgMk6NTHJVNb8VvPNWsD18jG99C+LqorEUESJYZZr0PUCqh+xha60NBsbszQskVvbWn50l+Jm6HLRHNTqoAGRuqfPQX2ZTpSTPqUg48sTk6A0OMFXoR1KYUR26Cko8EOFFrhlJBHZsDQCl/59e19ooiRueZUCQUY0dm2zXlSm2xUquYEfNaFNZliw5m9vYcvCRZqw6JHS8FTJYEMV6XFyHIwgcExMDkr/nBvJEebap/5Q4WJxXfizTHTxksBcqcmotYKHv3lYlDPuiOSKIEVYaCpK7RHKuQ8SQlS2goBx09sh+Me+PKp/hTunupyHrzA+TdLdBrUCrCW3APvhHmKWhqgWNEePu3njQdocLpnyeHBtbAYqrqJGFILiGPPcbRjbzx2tUYLfdDnX02oWSNq/86gz3mKh7feeC92bSaYWYGtrM2CctzwFgNj5Qy9pDViaEutXlqQmbdlG/s/47DVCr/2bQakVEWEiLKzIWfLSgHjs1BQAUOK98q9tHclGUo9xhDZuuOd1Pdjqn/rFAYI7/NmexLcXprLnho25P7vGlizsPCJYDrMFQaoFuRa7ECbFK513t4/"};
+  const DEV = {"iv": "NYiTAPgMBdNO0MuG", "ct": "OnN8arEbzaPHppx59jD34OKEol1Vwka/Yc0WRtD+24nZKrT2vFpR4H6dcASoSBqVQyymNmiCLd8BPmQugvfobBOHUU3VWh/rcQIRqFT+WJOXh/fX0vT6RjUVusM7CNdSjUpOoy/t1IeUnkoDTQ3X6T5vDGAePGRhq1oXqybf1nv2tXdrfqVkTeU1eW6ArRitlneHjSh0Jv248GZL+lqPXR/SPm/G5Z8f0Fs6/CaBO4yRE2SKSP99hLmLEZHlHkZLJqRonGKpp/ii1scywDBbETmHPNTmroI0cSdqX7WX6psCFhyqZkVsK+wBNDbX87XnIOLh5HCaBYLcfviZkKrOAEGUOZp3/r9idOPKb+2Th6ybwXpERZcp36ffkDJij4vgUUF9TKDzVn2koAlDKJvEP+D7uGc2mLzjNp/bQvpzwgXKlViSvtGke/lPW8LD2rGC40J81xCwrAFM2b14DKNufGXuggV5ACMiXeqR0RIpsxbA225MCLPcxCV4YtDKYU+S39aoL1bY0jKuQ4naCWqIMAnq3RWedhZ4K9/V3T+5KagraTQobsS1ol0XjvxVwCr09AvPWO8oGbUPeqmMeEKRZTaIwudhBgxb"};
   async function devBar(pv, token) {
     let map;
     try {
