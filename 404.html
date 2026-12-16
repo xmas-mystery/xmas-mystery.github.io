@@ -241,6 +241,20 @@
   .astk[hidden], .apack[hidden] { display: none !important; }
   .aslot { padding-top: 36px; }
   .ahead { white-space: normal !important; line-height: 1.5; }
+  .schal { margin: 16px -6px; padding: 14px 10px 12px; border-radius: 6px; background: repeating-linear-gradient(90deg, #b4232a 0 26px, #c8333a 26px 28px); box-shadow: 0 3px 10px rgba(0,0,0,.25); position: relative; }
+  .schal:before, .schal:after { content: ""; position: absolute; top: 0; bottom: 0; width: 8px; background: repeating-linear-gradient(180deg, #fff 0 4px, transparent 4px 8px); }
+  .schal:before { left: -8px; } .schal:after { right: -8px; }
+  .srow { display: flex; flex-wrap: wrap; gap: 4px 3px; justify-content: center; }
+  .sl { width: 26px; height: 32px; padding: 0; border-radius: 3px; border: 0; font: 700 17px/32px Arial, sans-serif; text-align: center; cursor: pointer; }
+  .sl.g0 { background: #fff; color: #b4232a; } .sl.g1 { background: #f3d7d8; color: #7a1219; }
+  .sl.used { outline: 2px solid #f3c74a; transform: translateY(-2px); }
+  .sw { display: flex; gap: 3px; }
+  .sx { color: #f3c74a; font-size: 13px; line-height: 32px; padding: 0 3px; }
+  .spw { display: flex; gap: 6px; justify-content: center; margin: 12px 0 4px; }
+  .spw span { width: 30px; height: 36px; border-bottom: 3px solid #fff; color: #fff; font: 700 22px/36px "Courier New", monospace; text-align: center; }
+  .schal.done .spw span { color: #f3c74a; border-color: #f3c74a; }
+  .sbar { display: flex; justify-content: center; } .sreset { background: transparent; border: 1px solid rgba(255,255,255,.6); color: #fff; border-radius: 14px; padding: 3px 12px; font-size: 12px; }
+  .smsg { color: #fff; text-align: center; font-size: 14px; min-height: 1.2em; margin: 6px 0 0; }
   .astk.pop { animation: stkpop .4s ease-out; } @keyframes stkpop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
   .skygrid { position: absolute; inset: 0; background-image: linear-gradient(rgba(180,195,235,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(180,195,235,.12) 1px, transparent 1px); background-size: 12.5% 12.5%; }
   .sgl { position: absolute; transform: translate(-50%, 0); font: 10px/1 "Courier New", monospace; color: #8f9cc4; }
@@ -1254,6 +1268,24 @@
         }
         return;
       }
+      const sl = e.target.closest(".schal:not(.done) .sl, .schal:not(.done) .sreset");
+      if (sl) {
+        const sc = sl.closest(".schal"), boxes = [...sc.querySelectorAll(".spw span")], msg = sc.querySelector(".smsg");
+        const clear = () => { boxes.forEach(b => b.textContent = ""); sc.querySelectorAll(".sl.used").forEach(b => b.classList.remove("used")); sc._pw = ""; };
+        if (sl.classList.contains("sreset")) { clear(); msg.textContent = ""; return; }
+        sc._pw = (sc._pw || "");
+        if (sc._pw.length >= boxes.length) return;
+        sl.classList.add("used"); boxes[sc._pw.length].textContent = sl.textContent; sc._pw += sl.textContent;
+        if (sc._pw.length === boxes.length) {
+          sha(norm(sc._pw)).then(h => {
+            if (h === sc.dataset.h) {
+              sc.classList.add("done"); msg.textContent = sc.dataset.okmsg || "";
+              (sc.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
+            } else { msg.textContent = "Das ergibt nichts. Harry grinst."; setTimeout(clear, 1300); }
+          });
+        }
+        return;
+      }
       const asl = e.target.closest(".aslot:not(.done)");
       if (asl) {
         const al = asl.closest(".album"), sel = al.querySelector(".astk.sel"), m = al.querySelector(".amsg");
@@ -1365,7 +1397,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "br7ZSdsWcjyW5zlc", "ct": "VWhkxqb8kRGgrLqhSKmi83gPH9a38XmBjiJfRzNwKBoO69UYriThleaiIEuQGIiGYnIqvzXUsZYjgHgQkzEO2jx13TZfylxZ+XfYmjGvE5inV63VNr0f1g3grKxvt40jLa0x4KPAvRTMNoyRMXoYDf93c3JhhJNPlidg5F0Nwm9cmqlMUbf6PvQJWbfEsK4uXdTDDEr3qP0XTU5EkFix83I4eT7pCcwP4/tQJvNpLoB7c5FCpp8DMfrdUJc9wzoSLx7Ujnf6DwiWpAt/2ukA48ZqyYCi1AXQa19usRqTyA+2oOWPtBReKLXPK+ikYQCOyvDHkd+1BRB7ZvDHsEHFlQ34/1N8w+SRl80Y7WVfdM/w0mP5d6OyaL+AjCTcQBJnErkrNuPaOnzGs44DcpqsSlOuTXLIt0j0dZlNSyx/U9JtkhpuOAzKPMTk5zfm4WmhH9KWL9sqL/bJQ0ErNq0PUZ6iqzUXrFcaiOC/X+oE0ICUi8SeD1wOA8PoRBtMy2paln5vIlBsUr7RCDrfT6z3hDkxIjamygliPg6f7cIuid00NMcmagTerPca06Djm7kZBmXPDfv4fcSQTxZhQ0XSyfGfov83saWX"};
+  const DEV = {"iv": "6hXyjC6BfUHqRa/z", "ct": "tx3i20VqY+nEY8Axw01hus2e4deqXYo8ihE8tl9Be91hCGvGxgDsq5iUfyF8Pywj1xzRtbHr4FNd7mZj7lbgoO9KMlyK7NWmq9axzGLyvBOxIAqs74F83a440nF37bhBiSY03CeW4aUzD3ms5urxm5m6oYGJOFC5tX2WKCCuWKXuaaEu1jrFHiHSHoGDpjJ0yr1Q1tCOtydfUnSoWbT6rU7Vj/zkGQGJlZ3+GYU1bUg8anVN7n9oZWH7nUt1MfU+UC9xrw+jfcFU8XxXOo1D5c5+jNprdjAkw3o5ya54FDOhnLIKxMnHHVU+uOWjCIsnzE+U+1rQol2slebD9WL4Brl3VhmXqg5/jTFbdGYuqTtm4w01KGkLJRx6j9P7ca++qvHWZxx/6+ADhQjEp5C25lBf3mdVFL1fMubb/Pzy0PcfqUfqyZNcgj9oRPn4pF8OBDBvhWcXgPLizY3I6d/GjE4M34xRspl9eo+bUXrM1mb18nl1FMA1M2z9r6j5JVwHMHjF5b8QyP1X/2IcWUGqUejjM4nRNCxqfnh/LovlZp0UKc4QviU86JufRdscaVw83caQ+RQFQVlK3Vd/lPZgPSRo/FVsNEny"};
   async function devBar(pv, token) {
     let map;
     try {
