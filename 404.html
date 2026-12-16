@@ -209,6 +209,7 @@
   .aslot { position: relative; min-height: 96px; border: 2px dashed #b9ad8c; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; background: #fbf9f2; }
   .acl { font-size: 13px; line-height: 1.25; color: #5a5141; }
   .aslot.bad { animation: shake .35s; border-color: #9b2226; }
+  .aslot.filled { border: 2px solid #b9ad8c; background: #fff; }
   .aslot.done { border: 2px solid #8a6a1c; background: linear-gradient(160deg, #fff 0%, #f6e7b4 100%); cursor: default; }
   .aslot .anum { position: absolute; left: 8px; top: 6px; font: 700 26px/1 Arial, sans-serif; color: #9b2226; }
   .aslot .alet { position: absolute; right: 8px; top: 6px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #1f3d31; color: #f3e6bf; font: 700 17px/1 "Courier New", monospace; }
@@ -1202,6 +1203,7 @@
           if (k + 1 === n) {
             const [x1, y1] = xy(ss), [x2, y2] = xy(sky.querySelector('.sstar[data-k="0"]'));
             svg.insertAdjacentHTML("beforeend", `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+            (sky.dataset.extra || "").split(";").filter(Boolean).forEach(seg => { const [a, b2, c2, d2] = seg.split(",").map(Number); svg.insertAdjacentHTML("beforeend", `<line x1="${a}" y1="${b2}" x2="${c2}" y2="${d2}"/>`); });
             sky.classList.add("done"); if (m) m.textContent = "Das Sternbild ist vollständig. Was siehst du?";
             const u = sky.dataset.unlock && document.getElementById(sky.dataset.unlock); if (u) { u.style.display = "block"; u.classList.add("fade"); }
           }
@@ -1220,6 +1222,29 @@
       }
       const sk = e.target.closest(".astk");
       if (sk) { sk.parentElement.querySelectorAll(".astk").forEach(b => b.classList.toggle("sel", b === sk && !b.classList.contains("sel"))); return; }
+      const bsl = e.target.closest(".album[data-blind] .aslot:not(.done)");
+      if (bsl) {
+        const al = bsl.closest(".album"), m = al.querySelector(".amsg");
+        if (bsl.dataset.n) { const s = al.querySelector(`.astk[data-n="${bsl.dataset.n}"]`); if (s) { s.hidden = false; s.classList.remove("sel"); } delete bsl.dataset.n; bsl.classList.remove("filled"); bsl.querySelector(".anum")?.remove(); m.textContent = "Sticker wieder abgezogen."; return; }
+        const sel = al.querySelector(".astk.sel"); if (!sel) { m.textContent = "Tipp zuerst einen Sticker an."; return; }
+        bsl.dataset.n = sel.dataset.n; bsl.classList.add("filled"); bsl.insertAdjacentHTML("afterbegin", `<span class="anum">${sel.dataset.n}</span>`); sel.hidden = true; sel.classList.remove("sel"); m.textContent = "";
+        const slots = [...al.querySelectorAll(".aslot")];
+        if (slots.every(s => s.dataset.n)) {
+          Promise.all(slots.map(s => sha(norm(s.dataset.n)).then(h => h === s.dataset.h))).then(res => {
+            const wrong = res.filter(x => !x).length;
+            if (!wrong) {
+              slots.forEach(s => { s.classList.add("done"); s.insertAdjacentHTML("afterbegin", `<span class="alet">${atob(s.dataset.l)}</span>`); });
+              al.querySelectorAll(".astk").forEach(b => b.disabled = true);
+              m.textContent = "Harry nickt widerwillig. Auf der Rückseite jedes Stickers schimmert ein Buchstabe durch.";
+              const u = al.dataset.unlock && document.getElementById(al.dataset.unlock); if (u) { u.style.display = "block"; u.classList.add("fade"); }
+            } else {
+              m.textContent = `Harry schüttelt den Kopf: ${wrong} von 6 Stickern kleben falsch. Er reißt alle wieder heraus.`;
+              setTimeout(() => slots.forEach(s => { const st = al.querySelector(`.astk[data-n="${s.dataset.n}"]`); if (st) st.hidden = false; delete s.dataset.n; s.classList.remove("filled"); s.querySelector(".anum")?.remove(); s.classList.remove("bad"); void s.offsetWidth; s.classList.add("bad"); }), 1400);
+            }
+          });
+        }
+        return;
+      }
       const asl = e.target.closest(".aslot:not(.done)");
       if (asl) {
         const al = asl.closest(".album"), sel = al.querySelector(".astk.sel"), m = al.querySelector(".amsg");
@@ -1331,7 +1356,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "cLv0rvvTjdMn4ylI", "ct": "yAEaLz7lCdN1itxiCHqtKjbsRc64mLtHVzvxixk9K+d/a4kaUXbIc0IY0RkSIScHGelLVKglwB3+5NIsi8Bw3EeZcnTeUFNVTfkpZ5S/7k5hZbOX8yFU/oz7MapUqiRYUFWZXRKrE/4RX//ZlU+DqTHgYI1YYiJ2t4YCLpcueALb6In5Nfe2cy4bZoZ9owglBODsi9VPZlrcx62D/bVuf9cx0ABK5awysnWqVPY4mjVnR0HomJj2FYoNYzvMsF+macxG6UvoOLjo1x9rqDnHsDLAwo1Ut0KHQRC9xMHR/GvW31W68wEDAlFmqp++F492n2+SfkTE9ugNo6mYQFYt8N2Rqzxv3rIeCKQiolmsK81DGjiYIvMHz+cu1xGXXQTx2yNs10HMoD8GYYFy5VKov97G7LxlSNmk43uGb1xyvB8Us565UZiIzTEvImzHyBqRB7JgsmE7PkH70KPNSdLxglGYgS0d97SSl6GKl4YrNRTgNUAuYDZTMUUc6IXcEgHpMyrclHbyhNyOwUhFiuSo7T8bq1GcXyKXSkWAChzFKVZqPERFy3jcOrVZOpMAePBRNxoK7Pdnvk8aJrKpj+fvUfITHZmfmSxx"};
+  const DEV = {"iv": "zbapZ3mT4RlPcYVt", "ct": "tmwg7Fc9IkJM94L+aJOFHjd+NgMk6NTHJVNb8VvPNWsD18jG99C+LqorEUESJYZZr0PUCqh+xha60NBsbszQskVvbWn50l+Jm6HLRHNTqoAGRuqfPQX2ZTpSTPqUg48sTk6A0OMFXoR1KYUR26Cko8EOFFrhlJBHZsDQCl/59e19ooiRueZUCQUY0dm2zXlSm2xUquYEfNaFNZliw5m9vYcvCRZqw6JHS8FTJYEMV6XFyHIwgcExMDkr/nBvJEebap/5Q4WJxXfizTHTxksBcqcmotYKHv3lYlDPuiOSKIEVYaCpK7RHKuQ8SQlS2goBx09sh+Me+PKp/hTunupyHrzA+TdLdBrUCrCW3APvhHmKWhqgWNEePu3njQdocLpnyeHBtbAYqrqJGFILiGPPcbRjbzx2tUYLfdDnX02oWSNq/86gz3mKh7feeC92bSaYWYGtrM2CctzwFgNj5Qy9pDViaEutXlqQmbdlG/s/47DVCr/2bQakVEWEiLKzIWfLSgHjs1BQAUOK98q9tHclGUo9xhDZuuOd1Pdjqn/rFAYI7/NmexLcXprLnho25P7vGlizsPCJYDrMFQaoFuRa7ECbFK513t4/"};
   async function devBar(pv, token) {
     let map;
     try {
