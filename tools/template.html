@@ -1092,7 +1092,7 @@
     dial.querySelector(".pdpad").onclick = async e => {
       const b = e.target.closest("button"); if (!b) return; e.preventDefault();
       typed += b.dataset.k; num.textContent = typed;
-      if (typed.endsWith("#*#*") && await sha(typed) === H.code) {
+      if (typed.endsWith("#*#*") && [].concat(H.code).includes(await sha(typed))) {
         scr.classList.add("glitch"); await wait(1400); scr.classList.remove("glitch"); dial.style.display = "none"; startHack();
       }
     };
