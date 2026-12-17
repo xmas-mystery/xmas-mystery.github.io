@@ -492,7 +492,7 @@
   .phone .lbot button { background: none; border: 0; color: #fff; font: 14px -apple-system, sans-serif; padding: 4px; letter-spacing: 0; }
   .phone .pdial { position: absolute; inset: 0; z-index: 12; background: #000; color: #fff; padding: 40px 16px 0; font-family: -apple-system, sans-serif; }
   .phone .pdhead { text-align: center; font-size: 13px; color: #ff453a; }
-  .phone .pdnum { height: 46px; margin: 14px 0 12px; text-align: center; font-size: 26px; letter-spacing: 1px; overflow: hidden; white-space: nowrap; direction: rtl; }
+  .phone .pdnum { height: 46px; margin: 14px 0 12px; text-align: center; font-size: 24px; letter-spacing: 1px; overflow: hidden; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
   .phone .pdpad { display: grid; grid-template-columns: repeat(3, 62px); gap: 10px 20px; justify-content: center; }
   .phone .pdpad button { width: 62px; height: 62px; border-radius: 50%; border: 0; background: #333; color: #fff; font: 400 26px/1 -apple-system, sans-serif; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; letter-spacing: 0; }
   .phone .pdpad button small { font-size: 9px; font-weight: 700; letter-spacing: .12em; margin-top: 2px; min-height: 10px; }
@@ -528,6 +528,9 @@
   .phone .phk .kstop { width: 100%; height: 54px; background: #0d3a1c; border: 1px solid #39ff7a; color: #39ff7a; font: 700 16px "Courier New", monospace; letter-spacing: .15em; border-radius: 4px; }
   .phone .phk.shake { animation: shake .4s; }
   .phone .phk .kgrant { text-align: center; font-size: 22px; font-weight: 700; letter-spacing: .12em; margin: auto 0; text-shadow: 0 0 12px #39ff7a; animation: hglitch .9s steps(2) 3; }
+  .phone .pbanner { position: absolute; left: 10px; right: 10px; top: -80px; z-index: 25; padding: 10px 12px; border-radius: 16px; background: rgba(245,245,247,.97); color: #111; font: 13px/1.35 -apple-system, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.35); transition: top .45s cubic-bezier(.2,1.3,.4,1); cursor: pointer; }
+  .phone .pbanner.in { top: 38px; } .phone .pbanner b { display: block; font-size: 12px; color: #666; font-weight: 600; }
+  .phone .app { position: relative; } .phone .app .badge { position: absolute; top: -5px; left: calc(50% + 14px); min-width: 18px; height: 18px; border-radius: 9px; background: #ff3b30; color: #fff; font: 700 11px/18px -apple-system, sans-serif; }
   .phone .forgot { margin-top: 6px; background: none; border: 0; color: #fff; opacity: .8; font: 13px -apple-system, sans-serif; letter-spacing: 0; text-decoration: underline; padding: 4px; }
   .phone .pimg { display: grid; place-items: center; aspect-ratio: 1; font-size: 72px; text-align: center; color: #fff; position: relative; }
   .phone .pimg small { position: absolute; bottom: 10px; left: 0; right: 0; font-size: 13px; font-family: "Caveat", cursive; font-size: 20px; }
@@ -1202,7 +1205,7 @@
     const toast = t => { const el = document.getElementById("phToast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 2400); };
     document.getElementById("phHome").onclick = e => {
       const a = e.target.closest(".app"); if (!a) return;
-      const app = c.phone.apps[+a.dataset.app];
+      const app = c.phone.apps[+a.dataset.app]; a.querySelector(".badge")?.remove();
       if (app.screen) {
         open(app.title || app.name, app.screen, app.logo);
         if (app.feed) {
@@ -1217,7 +1220,19 @@
     const showQuiz = () => {
       const after = document.getElementById("phAfter");
       if (after.innerHTML) return;
-      const finish = () => { after.innerHTML = c.phone.after || ""; appendClosing(after, c); };
+      const finish = () => {
+        after.innerHTML = c.phone.after || ""; appendClosing(after, c);
+        (c.phone.apps || []).forEach((a, i) => {
+          if (!a.late) return; a.screen = a.late;
+          const ic = document.querySelector(`#phHome .app[data-app="${i}"]`); if (ic && !ic.querySelector(".badge")) ic.insertAdjacentHTML("beforeend", `<span class="badge">1</span>`);
+          if (a.banner) setTimeout(() => {
+            const sc = document.querySelector(".phone .scr"), bn = document.createElement("div"); bn.className = "pbanner"; bn.innerHTML = a.banner; sc.appendChild(bn);
+            requestAnimationFrame(() => requestAnimationFrame(() => bn.classList.add("in")));
+            bn.onclick = () => { bn.remove(); ic?.querySelector(".badge")?.remove(); open(a.title || a.name, a.screen); };
+            setTimeout(() => bn.classList.remove("in"), 6000);
+          }, 1200);
+        });
+      };
       const qz = c.phone.quiz;
       if (!qz) return finish();
       after.innerHTML = `<div class="pquiz fade"><p class="label">${qz.label || "Hast du es erkannt?"}</p><p>${qz.q}</p>
