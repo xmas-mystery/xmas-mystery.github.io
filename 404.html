@@ -475,6 +475,59 @@
   @keyframes hglitch { 0% { transform: translate(2px,-1px); color: #ff4b4b; } 50% { transform: translate(-2px,1px); color: #e6fff0; } 100% { transform: none; } }
   .hackbox.shake { animation: shake .4s; }
   .phone .hackbtn { margin-top: 6px; background: #000; border: 1px solid #39ff7a; color: #39ff7a; font: 700 13px "Courier New", monospace; letter-spacing: .08em; padding: 7px 12px; border-radius: 4px; }
+  /* Bearphone aus / Notruf / Hacker-Modus */
+  .phone.haspwr { position: relative; }
+  .phone .ppwr { position: absolute; right: -5px; top: 150px; width: 6px; height: 64px; padding: 0; border: 0; border-radius: 0 3px 3px 0; background: #2a2a2a; box-shadow: inset -1px 0 0 #444; cursor: pointer; }
+  .phone .ppwr:before { content: ""; position: absolute; top: -10px; bottom: -10px; left: -14px; right: -16px; }
+  .phone .ppwr.down { right: -3px; background: #444; }
+  .phone .pvol { position: absolute; left: -5px; width: 6px; height: 42px; border-radius: 3px 0 0 3px; background: #2a2a2a; }
+  .phone .pvol.a { top: 130px; } .phone .pvol.b { top: 182px; }
+  .phone .poff { position: absolute; inset: 0; z-index: 30; background: #000; display: grid; place-items: center; text-align: center; transition: opacity .6s; }
+  .phone .poff .boot { color: #f0b23a; font: 600 15px -apple-system, sans-serif; letter-spacing: .12em; }
+  .phone .poff .boot div { font-size: 66px; margin-bottom: 8px; animation: bootin 1s ease-out; } @keyframes bootin { from { transform: scale(.4); opacity: 0; } }
+  .phone .poff .bbar { width: 120px; height: 4px; margin: 18px auto 0; border-radius: 2px; background: #222; overflow: hidden; }
+  .phone .poff .bbar i { display: block; height: 100%; width: 0; background: #f0b23a; transition: width 2.2s ease-in-out; }
+  .phone .poff .bhint { position: absolute; bottom: 30px; left: 0; right: 0; color: #444; font: 12px -apple-system, sans-serif; opacity: 0; transition: opacity .4s; }
+  .phone .lbot { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; justify-content: flex-start; padding: 0 30px; }
+  .phone .lbot button { background: none; border: 0; color: #fff; font: 14px -apple-system, sans-serif; padding: 4px; letter-spacing: 0; }
+  .phone .pdial { position: absolute; inset: 0; z-index: 12; background: #000; color: #fff; padding: 40px 16px 0; font-family: -apple-system, sans-serif; }
+  .phone .pdhead { text-align: center; font-size: 13px; color: #ff453a; }
+  .phone .pdnum { height: 46px; margin: 14px 0 12px; text-align: center; font-size: 26px; letter-spacing: 1px; overflow: hidden; white-space: nowrap; direction: rtl; }
+  .phone .pdpad { display: grid; grid-template-columns: repeat(3, 62px); gap: 10px 20px; justify-content: center; }
+  .phone .pdpad button { width: 62px; height: 62px; border-radius: 50%; border: 0; background: #333; color: #fff; font: 400 26px/1 -apple-system, sans-serif; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; letter-spacing: 0; }
+  .phone .pdpad button small { font-size: 9px; font-weight: 700; letter-spacing: .12em; margin-top: 2px; min-height: 10px; }
+  .phone .pdbot { display: grid; grid-template-columns: repeat(3, 62px); gap: 20px; justify-content: center; align-items: center; margin-top: 12px; }
+  .phone .pdcall { width: 62px; height: 62px; border-radius: 50%; border: 0; background: #30d158; font-size: 26px; padding: 0; }
+  .phone .pdx { background: none; border: 0; color: #fff; font: 13px -apple-system, sans-serif; padding: 0; letter-spacing: 0; }
+  .phone .scr.glitch { animation: scrglitch .7s steps(2) 2; } @keyframes scrglitch { 0% { filter: hue-rotate(90deg) contrast(3); transform: translate(3px,-2px); } 50% { filter: invert(1); transform: translate(-3px,2px); } 100% { filter: none; transform: none; } }
+  .phone .phk { position: absolute; inset: 0; z-index: 14; background: #020a05; color: #39ff7a; font: 11px/1.4 "Courier New", monospace; padding: 36px 12px 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .phone .phk:after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); }
+  .phone .phk .krain { position: absolute; inset: 0; opacity: .12; font-size: 10px; line-height: 1.05; white-space: pre; word-break: break-all; overflow: hidden; pointer-events: none; }
+  .phone .phk .ktop { position: relative; display: flex; justify-content: space-between; font-weight: 700; letter-spacing: .12em; text-shadow: 0 0 6px #39ff7a; }
+  .phone .phk .ktop span:last-child { animation: hblink 1s steps(1) infinite; }
+  .phone .phk .klog { position: relative; height: 104px; margin-top: 6px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .phone .phk .klog div { white-space: pre-wrap; word-break: break-word; } .phone .phk .klog .r { color: #ff4b4b; } .phone .phk .klog .y { color: #ffe26b; } .phone .phk .klog .w { color: #e6fff0; }
+  .phone .phk .kbar { position: relative; height: 12px; margin: 8px 0 2px; border: 1px solid #39ff7a; padding: 1px; } .phone .phk .kbar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #39ff7a 0 6px, #1d9e4a 6px 8px); box-shadow: 0 0 8px #39ff7a; transition: width .2s linear; }
+  .phone .phk .kpct { position: relative; display: flex; justify-content: space-between; align-items: baseline; } .phone .phk .kpct b { font-size: 18px; text-shadow: 0 0 8px #39ff7a; }
+  .phone .phk .kgame { position: relative; flex: 1; margin-top: 8px; display: flex; flex-direction: column; }
+  .phone .phk .kgt { color: #ff4b4b; font-weight: 700; margin-bottom: 4px; text-shadow: 0 0 6px #ff4b4b; } .phone .phk .kgd { color: #e6fff0; margin-bottom: 6px; }
+  .phone .phk .kcnt { color: #ffe26b; margin-top: 6px; text-align: center; }
+  .phone .phk .kpin { position: relative; text-align: center; font-size: 16px; letter-spacing: .3em; padding: 6px 0 2px; border-top: 1px solid #0f5a2a; }
+  .phone .phk .kports { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .phone .phk .kports button { height: 54px; background: #031008; border: 1px solid #1d9e4a; color: #1d9e4a; font: 700 12px "Courier New", monospace; border-radius: 4px; padding: 0; transition: background .15s; }
+  .phone .phk .kports button.open { background: #ff4b4b; color: #000; border-color: #ff4b4b; box-shadow: 0 0 12px #ff4b4b; } .phone .phk .kports button.shut { background: #39ff7a; color: #000; }
+  .phone .phk .kstream { position: relative; height: 196px; overflow: hidden; border: 1px solid #0f5a2a; background: #000; }
+  .phone .phk .kstream button { position: absolute; top: -40px; width: 38px; height: 38px; padding: 0; border: 1px solid #1d9e4a; background: #031008; font-size: 22px; border-radius: 50%; animation: kfall linear forwards; } @keyframes kfall { to { transform: translateY(250px); } }
+  .phone .phk .kstream button.ok { background: #39ff7a; } .phone .phk .kstream button.no { background: #ff4b4b; }
+  .phone .phk .knodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .phone .phk .knodes button { height: 58px; background: #031008; border: 1px solid #1d9e4a; color: #1d9e4a; font: 700 13px "Courier New", monospace; border-radius: 4px; padding: 0; }
+  .phone .phk .knodes button.lit { background: #39ff7a; color: #000; box-shadow: 0 0 16px #39ff7a; } .phone .phk .knodes button.bad { background: #ff4b4b; color: #000; }
+  .phone .phk .ktrack { position: relative; height: 54px; border: 1px solid #39ff7a; background: #000; margin: 10px 0; }
+  .phone .phk .kzone { position: absolute; top: 0; bottom: 0; background: rgba(57,255,122,.35); border-left: 2px solid #39ff7a; border-right: 2px solid #39ff7a; }
+  .phone .phk .kneedle { position: absolute; top: -4px; bottom: -4px; width: 3px; background: #ffe26b; box-shadow: 0 0 8px #ffe26b; }
+  .phone .phk .kstop { width: 100%; height: 54px; background: #0d3a1c; border: 1px solid #39ff7a; color: #39ff7a; font: 700 16px "Courier New", monospace; letter-spacing: .15em; border-radius: 4px; }
+  .phone .phk.shake { animation: shake .4s; }
+  .phone .phk .kgrant { text-align: center; font-size: 22px; font-weight: 700; letter-spacing: .12em; margin: auto 0; text-shadow: 0 0 12px #39ff7a; animation: hglitch .9s steps(2) 3; }
   .phone .forgot { margin-top: 6px; background: none; border: 0; color: #fff; opacity: .8; font: 13px -apple-system, sans-serif; letter-spacing: 0; text-decoration: underline; padding: 4px; }
   .phone .pimg { display: grid; place-items: center; aspect-ratio: 1; font-size: 72px; text-align: center; color: #fff; position: relative; }
   .phone .pimg small { position: absolute; bottom: 10px; left: 0; right: 0; font-size: 13px; font-family: "Caveat", cursive; font-size: 20px; }
@@ -968,16 +1021,144 @@
       await wait(900); done(cfg.digits);
     })();
   }
+  // Bearphone: ausgeschaltet starten, über die Seitentaste hochfahren, Wartungscode im Notruf öffnet den Hacker-Modus
+  function initPhoneHack(c, onDone) {
+    const H = c.phone.hack, scr = document.querySelector(".phone .scr"), off = document.getElementById("phOff"), pwr = document.getElementById("phPwr");
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    let isOn = false, holdT = null, taps = 0;
+    const boot = async () => {
+      isOn = true; pwr.classList.remove("down");
+      off.innerHTML = `<div class="boot"><div>&#128059;</div>BEARPHONE<div class="bbar"><i></i></div></div>`;
+      await wait(60); off.querySelector(".bbar i").style.width = "100%";
+      await wait(2500); off.style.opacity = "0"; await wait(650); off.style.display = "none";
+    };
+    off.innerHTML = `<div class="bhint">Gedrückt halten</div>`;
+    pwr.addEventListener("pointerdown", e => { e.preventDefault(); if (isOn) return; pwr.classList.add("down"); holdT = setTimeout(boot, 1200); });
+    const cancel = () => { pwr.classList.remove("down"); if (isOn || !holdT) return; clearTimeout(holdT); holdT = null; taps++; if (taps >= 2) off.querySelector(".bhint").style.opacity = "1"; };
+    pwr.addEventListener("pointerup", cancel); pwr.addEventListener("pointerleave", cancel); pwr.addEventListener("contextmenu", e => e.preventDefault());
+    // Notruf-Wählfeld
+    const dial = document.getElementById("phDial"), num = document.getElementById("phDialNum"); let typed = "";
+    const toast = t => { const el = document.getElementById("phToast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 2400); };
+    document.getElementById("phSos").onclick = e => { e.preventDefault(); typed = ""; num.textContent = ""; dial.style.display = "block"; };
+    document.getElementById("phDialBack").onclick = e => { e.preventDefault(); dial.style.display = "none"; };
+    document.getElementById("phDialDel").onclick = e => { e.preventDefault(); typed = typed.slice(0, -1); num.textContent = typed; };
+    document.getElementById("phDialCall").onclick = e => { e.preventDefault(); toast(typed ? "Kein Netz. Dieser Anruf ist nicht möglich." : "Gib zuerst eine Nummer ein."); };
+    dial.querySelector(".pdpad").onclick = async e => {
+      const b = e.target.closest("button"); if (!b) return; e.preventDefault();
+      typed += b.dataset.k; num.textContent = typed;
+      if (typed.endsWith("#*#*") && await sha(typed) === H.code) {
+        scr.classList.add("glitch"); await wait(1400); scr.classList.remove("glitch"); dial.style.display = "none"; startHack();
+      }
+    };
+    // Hacker-Modus mit Spielchen
+    const startHack = async () => {
+      const k = document.getElementById("phHackScr"); k.style.display = "flex";
+      k.innerHTML = `<div class="krain"></div><div class="ktop"><span>BEARPHONE://ROOT</span><span>&#9608;</span></div><div class="klog"></div><div class="kbar"><i></i></div><div class="kpct"><span class="kst">VERBINDE</span><b>0 %</b></div><div class="kgame"></div><div class="kpin">PIN _ _ _ _</div>`;
+      const log = k.querySelector(".klog"), bar = k.querySelector(".kbar i"), pct = k.querySelector(".kpct b"), st = k.querySelector(".kst"), game = k.querySelector(".kgame"), pinEl = k.querySelector(".kpin"), rain = k.querySelector(".krain");
+      const ri = setInterval(() => { rain.textContent = Array.from({ length: 700 }, () => "0123456789ABCDEF"[Math.random() * 16 | 0]).join(""); }, 140);
+      let cur = 0; const frags = [];
+      const setP = p => { cur = p; bar.style.width = p + "%"; pct.textContent = Math.floor(p) + " %"; };
+      const run = async (to, ms) => { const from = cur, n = Math.max(1, Math.round(ms / 60)); for (let i = 1; i <= n; i++) { setP(from + (to - from) * i / n); await wait(60); } };
+      const line = async (txt, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; log.appendChild(d); for (let i = 0; i < txt.length; i += 3) { d.textContent = txt.slice(0, i + 3); await wait(10); } while (log.children.length > 9) log.firstChild.remove(); };
+      const shake = () => { k.classList.remove("shake"); void k.offsetWidth; k.classList.add("shake"); };
+      const fluff = ["inject honey.dll", "bypass bearwall", "spoof MAC 1E:AF:FE", "crack SHA-Tatze", "dump /harry/pokale", "route via Allianz-Proxy", "load stern_des_suedens.sh", "ping tannwinkel.local"];
+      const chatter = async (n, to) => { const p = run(to, 1800); for (let i = 0; i < n; i++) await line("> " + fluff[Math.random() * fluff.length | 0] + " … " + (Math.random() * 99 | 0) + "%"); await p; };
+      const head = (title, desc) => { game.innerHTML = `<div class="kgt">!! ${title}</div><div class="kgd">${desc}</div>`; };
+      const ports = () => new Promise(res => {
+        head("FIREWALL OFFEN", "Harrys Ports springen auf. Schließ jeden offenen Port, bevor er sich verbindet. 8 Treffer.");
+        const names = [":21", ":22", ":80", ":443", ":1900", ":3306", ":8080", ":25", ":53"];
+        game.insertAdjacentHTML("beforeend", `<div class="kports">${names.map((n, i) => `<button type="button" data-i="${i}">${n}</button>`).join("")}</div><div class="kcnt"></div>`);
+        const bs = [...game.querySelectorAll(".kports button")], cnt = game.querySelector(".kcnt"); let hit = 0, miss = 0, live = true;
+        const show = () => cnt.textContent = `Geschlossen ${hit}/8 · Lecks ${miss}/3`; show();
+        bs.forEach(b => b.onclick = e => { e.preventDefault(); if (!b.classList.contains("open")) return; clearTimeout(b._t); b.classList.remove("open"); b.classList.add("shut"); setTimeout(() => b.classList.remove("shut"), 250); hit++; show(); if (hit >= 8) { live = false; res(); } });
+        const pop = () => {
+          if (!live) return;
+          const free = bs.filter(b => !b.classList.contains("open")); const b = free[Math.random() * free.length | 0];
+          b.classList.add("open"); const life = Math.max(800, 1350 - hit * 60);
+          b._t = setTimeout(() => { if (!b.classList.contains("open") || !live) return; b.classList.remove("open"); miss++; shake(); line("> Port " + b.textContent + " hat sich verbunden!", "r");
+            if (miss >= 3) { hit = 0; miss = 0; line("> Eindringling bemerkt … Firewall startet neu", "r"); } show(); }, life);
+          setTimeout(pop, Math.max(450, 800 - hit * 40));
+        };
+        setTimeout(pop, 500);
+      });
+      const honey = () => new Promise(res => {
+        head("DATENSTROM VERSCHLÜSSELT", "Fang die Honig-Pakete ab. Finger weg von den Bienen! 6 Treffer.");
+        game.insertAdjacentHTML("beforeend", `<div class="kstream"></div><div class="kcnt"></div>`);
+        const sm = game.querySelector(".kstream"), cnt = game.querySelector(".kcnt"); let got = 0, live = true;
+        const show = () => cnt.textContent = `Honig ${"■".repeat(got)}${"□".repeat(6 - got)}`; show();
+        const spawn = () => {
+          if (!live) return;
+          const good = Math.random() < .42, b = document.createElement("button"); b.type = "button"; b.innerHTML = good ? "&#127855;" : "&#128029;";
+          b.style.left = (3 + Math.random() * 78) + "%"; b.style.animationDuration = (1.9 + Math.random() * 1.1) + "s";
+          b.onclick = e => { e.preventDefault(); if (b.dataset.hit) return; b.dataset.hit = 1;
+            if (good) { b.classList.add("ok"); got++; } else { b.classList.add("no"); got = Math.max(0, got - 2); shake(); line("> Bienenstich! Pakete verloren", "r"); }
+            show(); if (got >= 6) { live = false; setTimeout(res, 350); } };
+          b.addEventListener("animationend", () => b.remove()); sm.appendChild(b); setTimeout(spawn, 380 + Math.random() * 260);
+        };
+        spawn();
+      });
+      const simon = () => new Promise(res => {
+        head("KERNEL GESPERRT", "Tatzen-Verschlüsselung. Merk dir das Leuchtmuster und tipp es nach.");
+        const labels = ["0xA3", "0x1F", "0xC7", "0x5E", "0x9B", "0x42"], rounds = [3, 4, 5];
+        game.insertAdjacentHTML("beforeend", `<div class="knodes">${labels.map((l, i) => `<button type="button" data-i="${i}">${l}</button>`).join("")}</div><div class="kcnt"></div>`);
+        const nodes = [...game.querySelectorAll(".knodes button")], cnt = game.querySelector(".kcnt");
+        let round = 0, sq = [], pos = 0, busy = true;
+        const play = async () => {
+          busy = true; pos = 0; sq = []; while (sq.length < rounds[round]) { const r = Math.random() * 6 | 0; if (r !== sq[sq.length - 1]) sq.push(r); }
+          cnt.textContent = `Runde ${round + 1}/3 · Muster läuft …`; await wait(700);
+          for (const i of sq) { nodes[i].classList.add("lit"); await wait(470); nodes[i].classList.remove("lit"); await wait(170); }
+          cnt.textContent = `Runde ${round + 1}/3 · Du bist dran`; busy = false;
+        };
+        nodes.forEach(n => n.onclick = async e => {
+          e.preventDefault(); if (busy) return; const i = +n.dataset.i; n.classList.add("lit"); setTimeout(() => n.classList.remove("lit"), 170);
+          if (i !== sq[pos]) { busy = true; n.classList.add("bad"); shake(); line("> Muster falsch … neues Muster", "r"); await wait(700); n.classList.remove("bad"); play(); return; }
+          if (++pos === sq.length) { busy = true; round++; line(`> Knoten ${round}/3 geknackt`, "y"); await wait(450); if (round === rounds.length) res(); else play(); }
+        });
+        play();
+      });
+      const timing = () => new Promise(res => {
+        head("ROOT-SCHLOSS", "Stopp die Nadel genau im grünen Feld. 3 Treffer, das Feld wird jedes Mal kleiner.");
+        game.insertAdjacentHTML("beforeend", `<div class="ktrack"><div class="kzone"></div><div class="kneedle"></div></div><button type="button" class="kstop">STOPP</button><div class="kcnt"></div>`);
+        const zone = game.querySelector(".kzone"), nd = game.querySelector(".kneedle"), cnt = game.querySelector(".kcnt"), widths = [26, 17, 10];
+        let hit = 0, x = 0, dir = 1, live = true, zl = 0, last = performance.now();
+        const place = () => { const w = widths[hit]; zl = 5 + Math.random() * (90 - w); zone.style.left = zl + "%"; zone.style.width = w + "%"; cnt.textContent = `Treffer ${hit}/3`; };
+        place();
+        const tick = now => { if (!live) return; const sp = (55 + hit * 22) * (now - last) / 1000; last = now; x += dir * sp; if (x >= 99) { x = 99; dir = -1; } if (x <= 0) { x = 0; dir = 1; } nd.style.left = x + "%"; requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+        game.querySelector(".kstop").onclick = e => { e.preventDefault(); if (!live) return;
+          if (x >= zl && x <= zl + widths[hit]) { hit++; line(`> Bolzen ${hit}/3 gelöst`, "y"); if (hit >= 3) { live = false; cnt.textContent = "Treffer 3/3"; setTimeout(res, 300); } else place(); }
+          else { shake(); line("> daneben … Bolzen rastet wieder ein", "r"); hit = Math.max(0, hit - 1); place(); } };
+      });
+      const games = { ports, honey, simon, timing };
+      await line("Wartungsmodus aktiv. Willkommen, Agentin.", "w");
+      for (const s of H.stages) {
+        st.textContent = s.name; game.innerHTML = ""; await chatter(3, s.stop);
+        st.textContent = "BLOCKIERT"; await games[s.game]();
+        game.innerHTML = ""; frags.push(s.digit); pinEl.textContent = "PIN " + [0, 1, 2, 3].map(i => frags[i] ?? "_").join(" ");
+        await line(`> PIN-Fragment ${frags.length} entschlüsselt: ${s.digit}`, "y"); st.textContent = s.name; await run(s.to, 800);
+      }
+      clearInterval(ri); st.textContent = "FERTIG";
+      for (const l of H.final || []) await line(l, "w");
+      game.innerHTML = `<div class="kgrant">ZUGRIFF<br>GEWÄHRT</div>`;
+      await wait(2200); k.style.display = "none"; onDone(H.stages.map(s => s.digit));
+    };
+  }
   function phoneHtml(c) {
     if (!c.phone) return "";
-    return `<div id="phBefore">${c.phone.before || ""}</div><div id="phHackBox"></div><div class="phone"><div class="scr"><div class="notch"></div>
+    return `<div id="phBefore">${c.phone.before || ""}</div><div class="phone${c.phone.hack ? " haspwr" : ""}">${c.phone.hack ? `<span class="pvol a"></span><span class="pvol b"></span><button type="button" class="ppwr" id="phPwr" aria-label="Seitentaste"></button>` : ""}<div class="scr"><div class="notch"></div>
       <div class="sbar"><span id="phTime">22:03</span><span>&#128267; 12 %</span></div>
       <div class="lock" id="phLock"><div style="font-size:22px">&#128274;</div><div class="clock" id="phClock">22:03</div>
         <div class="date">${c.phone.date || ""}</div>
         <div class="ptitle">PIN eingeben</div><div class="dots" id="phDots"><span></span><span></span><span></span><span></span></div>
         <div class="pad" id="phPad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-n="${n}">${n}</button>`).join("")}<span></span><button data-n="0">0</button><button class="x" data-n="del">Löschen</button></div>
-        ${c.phone.hack ? `<button class="hackbtn" id="phHackBtn">&gt;_ HACK STARTEN</button>` : (c.phone.forgot ? `<button class="forgot" id="phForgot">PIN vergessen?</button>` : "")}</div>
+        ${c.phone.hack ? "" : (c.phone.forgot ? `<button class="forgot" id="phForgot">PIN vergessen?</button>` : "")}</div>
       <div class="home" id="phHome" style="display:none">${(c.phone.apps || []).map((a, i) => `<div class="app" data-app="${i}"><i style="background:${a.bg}">${a.icon}</i>${a.name}</div>`).join("")}</div>
+      ${c.phone.hack ? `<div class="lbot"><button type="button" id="phSos">Notruf</button></div>
+      <div class="pdial" id="phDial" style="display:none"><div class="pdhead">Notruf</div><div class="pdnum" id="phDialNum"></div>
+        <div class="pdpad">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([n, l]) => `<button type="button" data-k="${n}">${n}<small>${l}</small></button>`).join("")}</div>
+        <div class="pdbot"><button type="button" class="pdx" id="phDialBack">Abbrechen</button><button type="button" class="pdcall" id="phDialCall">&#128222;</button><button type="button" class="pdx" id="phDialDel">&#9003;</button></div></div>
+      <div class="phk" id="phHackScr" style="display:none"></div>
+      <div class="poff" id="phOff"></div>` : ""}
       <div class="toast" id="phToast"></div>
       <div class="feed" id="phScreen"></div>
     </div></div><div id="phAfter"></div>`;
@@ -995,14 +1176,14 @@
     };
     const unlockPhone = () => {
       scr.style.display = "none";
-      setTimeout(() => { document.getElementById("phLock").style.display = "none"; document.getElementById("phHome").style.display = "grid";
+      setTimeout(() => { document.getElementById("phLock").style.display = "none"; document.getElementById("phHome").style.display = "grid"; document.querySelector(".phone .lbot")?.remove();
         if (c.phone.unlocked) { const bf = document.getElementById("phBefore"); bf.innerHTML = c.phone.unlocked; bf.classList.add("fade"); } }, 250);
     };
-    const hb = document.getElementById("phHackBtn");
-    if (hb && c.phone.hack) hb.onclick = e => { e.preventDefault(); hb.disabled = true; runHack(c.phone.hack, document.getElementById("phHackBox"), async digits => {
-      for (const d of digits) { await new Promise(r => setTimeout(r, 420)); pin += d; draw(); }
-      await new Promise(r => setTimeout(r, 500)); unlockPhone();
-    }); };
+    if (c.phone.hack) initPhoneHack(c, async digits => {
+      pin = ""; draw();
+      for (const d of digits) { await new Promise(r => setTimeout(r, 380)); pin += d; draw(); }
+      await new Promise(r => setTimeout(r, 450)); unlockPhone();
+    });
     pad.onclick = async e => {
       const b = e.target.closest("button"); if (!b) return;
       e.preventDefault();
@@ -1573,7 +1754,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "m/KKjCg1b2Ts6FPp", "ct": "AogE9CLW84TInw5dCR8e38chR0Lw02XztKr58h/0V9k+Y3YmwxCuL+Gztf1PtO1abj3qJnROV/4pP5kaNG7K1M7L8NkpyvKeCaf9Npy02Fuu1eI/wMEYL/zCTMTJGFNQ6QXyIur0Eo+9UmCl2POuQlppvj7zuT7E+6VXDJa5S4pV1PTp1Xot2sDo8obZj6tFh+zcvl9lUxB9tozoZ+Kj8XepYNMb7cIi3QiUT6s4ge4ODhBwyNTEMLEOsIlxGgQvJeXFwqZalAiGYPxUzTQduzdbQAHtuEnb6tPxeOYqNaEjBI6PeS5dVJlxvcpEdNQHURuHAcIo2SZphOK10F8v/iOMNI4tYDZWWKQdIRI9WB3HxB3hsxstFkyzf6Ih4EZJG8g9JzGklwrsfy4dl+BCSgJC3/AdThgdAtWoXVdKoz7FDUrA6wRv0w2jMpIhONSWFFcKfo+jlWJLTRoX/tVUm8Qe9p8Yq7PRvMjeZMqHioz8DUVH9E/+xDcZii/J+PZcmKuviS6wSEXh6fcg2vzySksPcdgnoWCwVhP87/8wqGI9mJIvKpd+FFnw1zmR+9olXmA8jIgGmjPbgFJWUTZv2gSkgOKEJl6Q"};
+  const DEV = {"iv": "yTP8rAqBD+nySrRz", "ct": "UNTcT0LUqDRsC5vJ06EbwFeLko/4USY7htHqz4sICnLgJmds/4iKVe1kYr8xIObBJw7kK53+p8p74K58K0CiKFbShmDkgX8o0P429ZN9XGIOyy/bXrWPVnwDUinsz2qJETs1h9s1pL05hPNWWs4H2piTw0RgQj44klbDUNSVhlnSEOpZflMTXnzTJ4n4nk1oP7B1usqgU/dqWiWoJNlVwWqL4fe6bry3+mkc+bWb07AUkleEJbPk9Mh5ppPmrBm4ABCnPkwlXT1qkUlp4l4xqvRIKEKX8F9sU/zRMp6JeAcF0D0AyCH84918INGbLcJlBIT7FLKquMdgtrAl+43zZcfRMeeUtRa5Wo4RF+VkamlsJeyyXPGaR4rupuM1pprkVqIksLAxpXkviRKMxiE1OS9MTzeKOwknARfsJNrpFZOjD1j4sLYhFyBgrEmL/npbBINuZcSLwHs6TVkjexjfP5UxbeMFuWnV7MI+NiPsWfK9Z+3lvGA2V0YLvxnH0tNfBzpFAfYqX3u3614wgZa9KPtT0B51Q8xO323oTi+l8YtbZHHLclz9HHpb/AaBOYno8oZgToQmYts2wWHkPwTBcGB+z3gGiu5B"};
   async function devBar(pv, token) {
     let map;
     try {
