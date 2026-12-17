@@ -445,6 +445,36 @@
   .phone .post .tags { color: #1c5aa6; }
   .phone .post .com { padding: 0 12px 3px; font-size: 13px; }
   .phone .post .time { padding: 4px 12px 16px; font-size: 10px; color: #888; letter-spacing: .04em; text-transform: uppercase; }
+  /* Hacker-Terminal (Akte 17) */
+  .hackbox { position: relative; margin: 1.2em -6px; padding: 12px 12px 14px; border-radius: 8px; background: #031008; color: #39ff7a; font: 13px/1.45 "Courier New", monospace; box-shadow: 0 0 0 1px #0f5a2a, 0 0 24px rgba(57,255,122,.18), inset 0 0 40px rgba(0,0,0,.8); overflow: hidden; }
+  .hackbox:after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 3px); }
+  .hackbox .hrain { position: absolute; inset: 0; opacity: .13; font-size: 11px; line-height: 1.1; white-space: pre; overflow: hidden; pointer-events: none; word-break: break-all; }
+  .hackbox .htitle { position: relative; display: flex; justify-content: space-between; font-weight: 700; letter-spacing: .12em; text-shadow: 0 0 6px #39ff7a; margin-bottom: 8px; }
+  .hackbox .htitle span:last-child { animation: hblink 1s steps(1) infinite; } @keyframes hblink { 50% { opacity: 0; } }
+  .hackbox .hlog { position: relative; height: 190px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .hackbox .hlog div { white-space: pre-wrap; word-break: break-word; }
+  .hackbox .hlog .r { color: #ff4b4b; text-shadow: 0 0 6px #ff4b4b; } .hackbox .hlog .y { color: #ffe26b; } .hackbox .hlog .w { color: #e6fff0; }
+  .hackbox .hbar { position: relative; height: 18px; margin: 10px 0 4px; border: 1px solid #39ff7a; padding: 2px; }
+  .hackbox .hbar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #39ff7a 0 8px, #1d9e4a 8px 10px); box-shadow: 0 0 10px #39ff7a; transition: width .25s linear; }
+  .hackbox .hpct { position: relative; display: flex; justify-content: space-between; font-size: 12px; }
+  .hackbox .hpct b { font-size: 22px; text-shadow: 0 0 8px #39ff7a; }
+  .hackbox .hchal { position: relative; margin-top: 10px; padding: 10px; border: 1px dashed #ff4b4b; background: rgba(255,75,75,.06); }
+  .hackbox .hchal .hq { color: #e6fff0; margin-bottom: 8px; }
+  .hackbox .hchal input { width: 100%; box-sizing: border-box; background: #000; border: 1px solid #39ff7a; color: #39ff7a; font: 18px "Courier New", monospace; padding: 6px 8px; caret-color: #39ff7a; }
+  .hackbox .hchal .hgo, .hackbox .hstart { margin-top: 8px; width: 100%; background: #0d3a1c; border: 1px solid #39ff7a; color: #39ff7a; font: 700 14px "Courier New", monospace; letter-spacing: .1em; padding: 9px; border-radius: 0; }
+  .hackbox .hstream { position: relative; height: 150px; overflow: hidden; border: 1px solid #0f5a2a; background: #000; }
+  .hackbox .hstream button { position: absolute; top: -40px; width: 38px; height: 38px; padding: 0; border: 1px solid #1d9e4a; background: #031008; color: #39ff7a; font: 700 20px "Courier New", monospace; border-radius: 4px; animation: hfall linear forwards; }
+  @keyframes hfall { to { transform: translateY(200px); } }
+  .hackbox .hstream button.ok { background: #39ff7a; color: #000; } .hackbox .hstream button.no { background: #ff4b4b; color: #000; }
+  .hackbox .hcount { margin-top: 6px; color: #ffe26b; }
+  .hackbox .hnodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .hackbox .hnodes button { height: 52px; background: #031008; border: 1px solid #1d9e4a; color: #1d9e4a; font: 700 15px "Courier New", monospace; border-radius: 4px; padding: 0; }
+  .hackbox .hnodes button.lit { background: #39ff7a; color: #000; box-shadow: 0 0 16px #39ff7a; } .hackbox .hnodes button.bad { background: #ff4b4b; color: #000; }
+  .hackbox.granted .hbar i { background: #39ff7a; }
+  .hackbox .hgrant { position: relative; text-align: center; font-size: 26px; font-weight: 700; letter-spacing: .14em; margin: 12px 0 4px; text-shadow: 0 0 12px #39ff7a; animation: hglitch .9s steps(2) 3; }
+  @keyframes hglitch { 0% { transform: translate(2px,-1px); color: #ff4b4b; } 50% { transform: translate(-2px,1px); color: #e6fff0; } 100% { transform: none; } }
+  .hackbox.shake { animation: shake .4s; }
+  .phone .hackbtn { margin-top: 6px; background: #000; border: 1px solid #39ff7a; color: #39ff7a; font: 700 13px "Courier New", monospace; letter-spacing: .08em; padding: 7px 12px; border-radius: 4px; }
   .phone .forgot { margin-top: 6px; background: none; border: 0; color: #fff; opacity: .8; font: 13px -apple-system, sans-serif; letter-spacing: 0; text-decoration: underline; padding: 4px; }
   .phone .pimg { display: grid; place-items: center; aspect-ratio: 1; font-size: 72px; text-align: center; color: #fff; position: relative; }
   .phone .pimg small { position: absolute; bottom: 10px; left: 0; right: 0; font-size: 13px; font-family: "Caveat", cursive; font-size: 20px; }
@@ -850,15 +880,103 @@
   }
 
   // Bearphone: Sperrbildschirm mit PIN (+ Sicherheitsfragen), Startbildschirm mit Apps, App-Bildschirme
+  // Hacker-Terminal: Fortschrittsbalken läuft, stoppt an Sperren, die gelöst werden müssen
+  function runHack(cfg, box, done) {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    box.innerHTML = `<div class="hackbox fade"><div class="hrain"></div><div class="htitle"><span>BEARPHONE://ROOT</span><span>&#9608;</span></div>
+      <div class="hlog"></div><div class="hbar"><i></i></div><div class="hpct"><span class="hstat">VERBINDE …</span><b>0 %</b></div><div class="hchal" hidden></div></div>`;
+    const hx = box.querySelector(".hackbox"), log = hx.querySelector(".hlog"), bar = hx.querySelector(".hbar i"), pct = hx.querySelector(".hpct b"), stat = hx.querySelector(".hstat"), chal = hx.querySelector(".hchal"), rain = hx.querySelector(".hrain");
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    const hexs = () => Array.from({ length: 900 }, () => "0123456789ABCDEF"[Math.random() * 16 | 0]).join("");
+    const ri = setInterval(() => { rain.textContent = hexs(); }, 140);
+    let cur = 0;
+    const setP = p => { cur = p; bar.style.width = p + "%"; pct.textContent = Math.floor(p) + " %"; };
+    const run = async (to, ms) => { const from = cur, n = Math.max(1, Math.round(ms / 60)); for (let k = 1; k <= n; k++) { setP(from + (to - from) * k / n); await wait(60); } };
+    const line = async (txt, cls) => {
+      const d = document.createElement("div"); if (cls) d.className = cls; log.appendChild(d);
+      for (let k = 0; k < txt.length; k += 3) { d.textContent = txt.slice(0, k + 3); await wait(12); }
+      while (log.children.length > 14) log.firstChild.remove();
+    };
+    const fluff = ["scan 0x7F3A … ok", "inject honey.dll", "bypass bearwall v2.4", "decrypt sector 19/00", "spoof MAC 1E:AF:FE:BE:A2", "load exploit stern_des_suedens.sh", "ping tannwinkel.local", "dump /usr/harry/pokale", "crack SHA-Tatze", "route via Allianz-Arena-Proxy"];
+    const chatter = async (n, to, ms) => { const p = run(to, ms); for (let k = 0; k < n; k++) await line("> " + fluff[Math.random() * fluff.length | 0] + " … " + (Math.random() * 99 | 0) + "%"); await p; };
+    const ask = st => new Promise(res => {
+      chal.hidden = false;
+      chal.innerHTML = `<div class="hq">${st.q}</div><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="&gt; _"><button type="button" class="hgo">&#9654; SENDEN</button>`;
+      const inp = chal.querySelector("input"), go = async () => {
+        if (st.answers.includes(await sha(norm(inp.value)))) { chal.hidden = true; res(); }
+        else { hx.classList.remove("shake"); void hx.offsetWidth; hx.classList.add("shake"); line("> " + (inp.value || "?") + " … ABGELEHNT", "r"); inp.value = ""; }
+      };
+      chal.querySelector(".hgo").onclick = e => { e.preventDefault(); go(); };
+      inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+    });
+    const catchIt = st => new Promise(res => {
+      chal.hidden = false;
+      chal.innerHTML = `<div class="hq">${st.q}</div><div class="hstream"></div><div class="hcount"></div>`;
+      const sm = chal.querySelector(".hstream"), cnt = chal.querySelector(".hcount"); let got = 0, alive = true;
+      const show = () => cnt.textContent = `Abgefangen: ${"■".repeat(got)}${"□".repeat(st.need - got)}`; show();
+      const spawn = () => {
+        if (!alive) return;
+        const b = document.createElement("button"); b.type = "button";
+        const d = Math.random() < .28 ? st.target : String("0123456789".replace(st.target, "")[Math.random() * 9 | 0]);
+        b.textContent = d; b.style.left = (4 + Math.random() * 80) + "%"; b.style.animationDuration = (2.2 + Math.random() * 1.2) + "s";
+        b.onclick = e => { e.preventDefault(); if (b.dataset.hit) return; b.dataset.hit = 1;
+          if (d === st.target) { b.classList.add("ok"); got++; line("> Paket " + d + " abgefangen", "y"); }
+          else { b.classList.add("no"); got = Math.max(0, got - 1); line("> falsches Paket " + d + " … Spur verloren", "r"); }
+          show(); if (got >= st.need) { alive = false; setTimeout(() => { chal.hidden = true; res(); }, 400); } };
+        b.addEventListener("animationend", () => b.remove()); sm.appendChild(b); setTimeout(spawn, 420 + Math.random() * 260);
+      };
+      spawn();
+    });
+    const seq = st => new Promise(res => {
+      chal.hidden = false;
+      const labels = ["0xA3", "0x1F", "0xC7", "0x5E", "0x9B", "0x42"];
+      chal.innerHTML = `<div class="hq">${st.q}</div><div class="hnodes">${labels.map((l, i) => `<button type="button" data-i="${i}">${l}</button>`).join("")}</div><div class="hcount"></div>`;
+      const nodes = [...chal.querySelectorAll(".hnodes button")], cnt = chal.querySelector(".hcount");
+      let round = 0, seqv = [], pos = 0, busy = true;
+      const play = async () => {
+        busy = true; pos = 0; const len = st.rounds[round];
+        seqv = []; while (seqv.length < len) { const r = Math.random() * 6 | 0; if (r !== seqv[seqv.length - 1]) seqv.push(r); }
+        cnt.textContent = `Runde ${round + 1} von ${st.rounds.length} · Sequenz läuft …`;
+        await wait(700);
+        for (const i of seqv) { nodes[i].classList.add("lit"); await wait(480); nodes[i].classList.remove("lit"); await wait(170); }
+        cnt.textContent = `Runde ${round + 1} von ${st.rounds.length} · Du bist dran.`; busy = false;
+      };
+      nodes.forEach(n => n.onclick = async e => {
+        e.preventDefault(); if (busy) return; const i = +n.dataset.i;
+        n.classList.add("lit"); setTimeout(() => n.classList.remove("lit"), 180);
+        if (i !== seqv[pos]) { busy = true; n.classList.add("bad"); line("> Sequenz falsch … Knoten setzt sich zurück", "r"); await wait(700); n.classList.remove("bad"); play(); return; }
+        pos++;
+        if (pos === seqv.length) { round++; line(`> Knoten ${round}/${st.rounds.length} geknackt`, "y");
+          if (round === st.rounds.length) { busy = true; await wait(400); chal.hidden = true; res(); } else { busy = true; await wait(500); play(); } }
+      });
+      play();
+    });
+    (async () => {
+      await line("Bearphone gefunden: HARRYS-BEARPHONE (Akku 12 %)", "w");
+      for (const st of cfg.stages) {
+        stat.textContent = st.name;
+        await chatter(st.chatter || 4, st.stop, 2200);
+        await line("!! " + st.block, "r"); stat.textContent = "BLOCKIERT";
+        await (st.type === "catch" ? catchIt(st) : st.type === "seq" ? seq(st) : ask(st));
+        for (const l of (st.ok || [])) await line(l, "y");
+        stat.textContent = st.name; await run(st.to, 900);
+      }
+      clearInterval(ri);
+      stat.textContent = "FERTIG"; hx.classList.add("granted");
+      for (const l of (cfg.final || [])) await line(l, "w");
+      chal.hidden = false; chal.style.border = "0"; chal.style.background = "none"; chal.innerHTML = `<div class="hgrant">ZUGRIFF GEWÄHRT</div>`;
+      await wait(900); done(cfg.digits);
+    })();
+  }
   function phoneHtml(c) {
     if (!c.phone) return "";
-    return `<div id="phBefore">${c.phone.before || ""}</div><div class="phone"><div class="scr"><div class="notch"></div>
+    return `<div id="phBefore">${c.phone.before || ""}</div><div id="phHackBox"></div><div class="phone"><div class="scr"><div class="notch"></div>
       <div class="sbar"><span id="phTime">22:03</span><span>&#128267; 12 %</span></div>
       <div class="lock" id="phLock"><div style="font-size:22px">&#128274;</div><div class="clock" id="phClock">22:03</div>
         <div class="date">${c.phone.date || ""}</div>
         <div class="ptitle">PIN eingeben</div><div class="dots" id="phDots"><span></span><span></span><span></span><span></span></div>
         <div class="pad" id="phPad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-n="${n}">${n}</button>`).join("")}<span></span><button data-n="0">0</button><button class="x" data-n="del">Löschen</button></div>
-        ${c.phone.forgot ? `<button class="forgot" id="phForgot">PIN vergessen?</button>` : ""}</div>
+        ${c.phone.hack ? `<button class="hackbtn" id="phHackBtn">&gt;_ HACK STARTEN</button>` : (c.phone.forgot ? `<button class="forgot" id="phForgot">PIN vergessen?</button>` : "")}</div>
       <div class="home" id="phHome" style="display:none">${(c.phone.apps || []).map((a, i) => `<div class="app" data-app="${i}"><i style="background:${a.bg}">${a.icon}</i>${a.name}</div>`).join("")}</div>
       <div class="toast" id="phToast"></div>
       <div class="feed" id="phScreen"></div>
@@ -875,17 +993,24 @@
       scr.innerHTML = `<div class="fhead"><button class="back">&#8249;</button><span class="${logo ? "logo" : ""}">${title}</span><span style="width:22px"></span></div>${html}`;
       scr.style.display = "block"; scr.scrollTop = 0; scr.parentElement.scrollTop = 0;
     };
+    const unlockPhone = () => {
+      scr.style.display = "none";
+      setTimeout(() => { document.getElementById("phLock").style.display = "none"; document.getElementById("phHome").style.display = "grid";
+        if (c.phone.unlocked) { const bf = document.getElementById("phBefore"); bf.innerHTML = c.phone.unlocked; bf.classList.add("fade"); } }, 250);
+    };
+    const hb = document.getElementById("phHackBtn");
+    if (hb && c.phone.hack) hb.onclick = e => { e.preventDefault(); hb.disabled = true; runHack(c.phone.hack, document.getElementById("phHackBox"), async digits => {
+      for (const d of digits) { await new Promise(r => setTimeout(r, 420)); pin += d; draw(); }
+      await new Promise(r => setTimeout(r, 500)); unlockPhone();
+    }); };
     pad.onclick = async e => {
       const b = e.target.closest("button"); if (!b) return;
       e.preventDefault();
       if (b.dataset.n === "del") pin = pin.slice(0, -1); else if (pin.length < 4) pin += b.dataset.n;
       draw();
       if (pin.length === 4) {
-        if (await sha(pin) === c.phone.pin) {
-          scr.style.display = "none";
-          setTimeout(() => { document.getElementById("phLock").style.display = "none"; document.getElementById("phHome").style.display = "grid";
-            if (c.phone.unlocked) { const bf = document.getElementById("phBefore"); bf.innerHTML = c.phone.unlocked; bf.classList.add("fade"); } }, 250);
-        } else {
+        if (await sha(pin) === c.phone.pin) unlockPhone();
+        else {
           const l = document.getElementById("phDots"); l.classList.add("shake");
           setTimeout(() => { l.classList.remove("shake"); pin = ""; draw(); }, 450);
         }
@@ -1448,7 +1573,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "bQwcPAFJjOd6PY7V", "ct": "Qy7nlDR30U4tFaGCD4/Hmbbd2scebmSbPL6hUKVrFDIFVk4DzJuJ66VmgMgHA9xBbgo+c3H+gKwoWoNX2DRv+/+pXchcafZxG2kJk2XUbCj/y6V4jr+LHYbd8arfLxRT1YZZ7ZtdliNhQ4VJjiu8Ow3YxGXKuFnIEvbF3PEPa/VhV+z2NhsjfFhDga24J5ALbEfqhPORQno+1Gu1bZQTHrwLj6fyvHFDXxJ5Tvu++HlVd1J37SMyKhgJ/AZqeOMnb8rUObbKW9v5LiY+GFT6ujo8rmXNRnOnB8mlob2hMSM557bo7WslU6/dXkgwK+gCXlJJawwAOy41TidFXNbXvANceE1TxYZM26hAHAYpSWzjqmesUOSvC5O9UqEoe+sX6xa5QGDYYBXAPPxlM2PEG6o3s9aE6X4zOkQkmoZcNeV1W5BMTWZy6YjpvqTw/bFubkrIAHPxiOfwAAfyAa+LHr/IaJb6tvR4NxmIkyoWKTTZthjO3nrSE/cUeaAxVw4bhXAhjWwyBCNl4lCo/5nPJeRzrDtAn4PF8yFOfcfHXM0DJN3w8FPmL1Kmv4tjhbiwIRjLMdfK0BYc2kvHMhjcDOyJFD6N4Wyf"};
+  const DEV = {"iv": "m/KKjCg1b2Ts6FPp", "ct": "AogE9CLW84TInw5dCR8e38chR0Lw02XztKr58h/0V9k+Y3YmwxCuL+Gztf1PtO1abj3qJnROV/4pP5kaNG7K1M7L8NkpyvKeCaf9Npy02Fuu1eI/wMEYL/zCTMTJGFNQ6QXyIur0Eo+9UmCl2POuQlppvj7zuT7E+6VXDJa5S4pV1PTp1Xot2sDo8obZj6tFh+zcvl9lUxB9tozoZ+Kj8XepYNMb7cIi3QiUT6s4ge4ODhBwyNTEMLEOsIlxGgQvJeXFwqZalAiGYPxUzTQduzdbQAHtuEnb6tPxeOYqNaEjBI6PeS5dVJlxvcpEdNQHURuHAcIo2SZphOK10F8v/iOMNI4tYDZWWKQdIRI9WB3HxB3hsxstFkyzf6Ih4EZJG8g9JzGklwrsfy4dl+BCSgJC3/AdThgdAtWoXVdKoz7FDUrA6wRv0w2jMpIhONSWFFcKfo+jlWJLTRoX/tVUm8Qe9p8Yq7PRvMjeZMqHioz8DUVH9E/+xDcZii/J+PZcmKuviS6wSEXh6fcg2vzySksPcdgnoWCwVhP87/8wqGI9mJIvKpd+FFnw1zmR+9olXmA8jIgGmjPbgFJWUTZv2gSkgOKEJl6Q"};
   async function devBar(pv, token) {
     let map;
     try {
