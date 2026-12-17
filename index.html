@@ -168,6 +168,21 @@
   .aslot.pick { outline: 3px solid #c9a24a; outline-offset: 2px; }
   .aslot.fixed { border: 2px solid #c9a24a; background: #fff8e2; }
   .aslot.fixed .anum { color: #8a6a1c; }
+  /* Labor-Mikroskop (Akte 18) */
+  .micro { margin: 14px -6px; padding: 12px; border-radius: 8px; background: #1b2026; color: #dfe6ee; font: 13px/1.4 -apple-system, "Segoe UI", sans-serif; box-shadow: inset 0 0 0 1px #2c343d; }
+  .micro .mhead { display: flex; justify-content: space-between; font: 700 11px "Courier New", monospace; letter-spacing: .14em; color: #8fa3b8; margin-bottom: 8px; }
+  .micro .mview { position: relative; width: 100%; max-width: 300px; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; overflow: hidden; background: #000; box-shadow: 0 0 0 6px #2c343d, 0 0 0 8px #0e1115, inset 0 0 40px #000; }
+  .micro canvas { width: 100%; height: 100%; display: block; }
+  .micro .mlabel { text-align: center; margin: 10px 0 2px; font-weight: 700; } .micro .mlabel small { display: block; font-weight: 400; color: #8fa3b8; }
+  .micro .mtray { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }
+  .micro .mtray button { padding: 7px 2px; border-radius: 4px; border: 1px solid #3a4652; background: #232a32; color: #dfe6ee; font-size: 11px; line-height: 1.2; letter-spacing: 0; }
+  .micro .mtray button.on { border-color: #6ec1ff; background: #1d3448; box-shadow: 0 0 0 1px #6ec1ff; }
+  .micro .mtray button.door { border-color: #e0a73a; }
+  .micro .mctl { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; }
+  .micro .mctl input[type=range] { width: 100%; accent-color: #6ec1ff; }
+  .micro .mfil { display: flex; gap: 6px; } .micro .mfil button { flex: 1; padding: 7px 4px; border-radius: 4px; border: 1px solid #3a4652; background: #232a32; color: #dfe6ee; font-size: 12px; letter-spacing: 0; }
+  .micro .mfil button.on { background: #3b2a6e; border-color: #a58bff; color: #fff; } .micro .mfil button.on[data-f=w] { background: #4a4330; border-color: #e0c36e; }
+  .micro .mread { margin-top: 8px; min-height: 1.3em; font: 12px "Courier New", monospace; color: #8fd18f; text-align: center; }
   .xjoker { margin: 12px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
   .xjtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .xjlabel { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .06em; }
@@ -1597,6 +1612,45 @@
       ajPaint();
     }, 0);
 
+    // Labor-Mikroskop: Proben vergleichen (Fokus, Weißlicht/UV)
+    const initMicro = el => {
+      if (el._init) return; el._init = true;
+      const S = JSON.parse(atob(el.dataset.samples)), cv = el.querySelector("canvas"), ctx = cv.getContext("2d");
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = 300; cv.width = W * dpr; cv.height = W * dpr; ctx.scale(dpr, dpr);
+      const fc = el.querySelector(".mfocus"), lab = el.querySelector(".mlabel"), rd = el.querySelector(".mread");
+      let cur = 0, uv = false;
+      const rng = seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const fibers = s => { const r = rng(s.seed), out = []; let gi = 0; const gn = (s.glow || []).length; for (let i = 0; i < s.n; i++) { let x = 30 + r() * 240, y = 30 + r() * 240, a = r() * Math.PI * 2, L = 60 + r() * 120; const k = (r() - .5) * (s.curl || 1);
+        if (s.ring && (s.glow || []).includes(i)) { const th = 2 * Math.PI * gi / gn + .3; gi++; x = 150 + Math.cos(th) * 82; y = 150 + Math.sin(th) * 82; a = th + Math.PI / 2; L = 52; }
+        const pts = []; let px = x, py = y, aa = a; for (let j = 0; j < 14; j++) { pts.push([px, py]); aa += k * .35 + (r() - .5) * .25 * (s.curl || 1); px += Math.cos(aa) * L / 14; py += Math.sin(aa) * L / 14; }
+        out.push({ pts, w: (s.w || 2.4) * (.7 + r() * .6), col: s.cols[i % s.cols.length], glow: (s.glow || []).includes(i) }); } return out; };
+      const cache = S.map(fibers);
+      const draw = () => {
+        const s = S[cur], f = +fc.value, blur = Math.abs(f - 64) / 5;
+        ctx.save(); ctx.clearRect(0, 0, W, W);
+        const g = ctx.createRadialGradient(W / 2, W / 2, 20, W / 2, W / 2, W / 2);
+        if (uv) { g.addColorStop(0, "#1a0f33"); g.addColorStop(1, "#06030d"); } else { g.addColorStop(0, "#f4efe4"); g.addColorStop(1, "#cfc6b4"); }
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
+        ctx.filter = blur > .4 ? `blur(${blur.toFixed(1)}px)` : "none";
+        for (const fb of cache[cur]) {
+          ctx.beginPath(); fb.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+          ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = fb.w;
+          if (uv) { if (fb.glow) { ctx.strokeStyle = s.uvcol || "#7dfcff"; ctx.shadowColor = s.uvcol || "#7dfcff"; ctx.shadowBlur = 12; } else { ctx.strokeStyle = "rgba(90,70,130,.35)"; ctx.shadowBlur = 0; } }
+          else { ctx.strokeStyle = fb.col; ctx.shadowBlur = 0; }
+          ctx.stroke();
+          if (!uv && blur < 2) { ctx.lineWidth = fb.w * .35; ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.stroke(); }
+        }
+        if (s.specks) { const r = rng(s.seed + 7); ctx.shadowBlur = 0; for (let i = 0; i < s.specks; i++) { ctx.fillStyle = uv ? "rgba(120,100,160,.5)" : "rgba(60,50,40,.45)"; ctx.beginPath(); ctx.arc(30 + r() * 240, 30 + r() * 240, .8 + r() * 1.6, 0, 7); ctx.fill(); } }
+        ctx.restore();
+        lab.innerHTML = `${s.name}<small>${s.sub || ""}</small>`;
+        rd.textContent = blur > 2.5 ? "Bild unscharf …" : uv ? "UV 365 nm · Fluoreszenz-Modus" : "Weißlicht · 400-fach";
+      };
+      el.querySelectorAll(".mtray button").forEach((b, i) => b.onclick = e => { e.preventDefault(); cur = i; el.querySelectorAll(".mtray button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+      el.querySelectorAll(".mfil button").forEach(b => b.onclick = e => { e.preventDefault(); uv = b.dataset.f === "u"; el.querySelectorAll(".mfil button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+      fc.oninput = draw; draw();
+    };
+    setTimeout(() => view.querySelectorAll(".micro").forEach(initMicro), 0);
+
     // Bleistift-Trick: leeres Blatt, Abdruck der Schrift (gespiegelt) erscheint beim Reiben
     const initRub = async el => {
       if (el._init) return; el._init = true;
@@ -1903,7 +1957,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "t1MtF0y6fscUD7KD", "ct": "vdNDP2D3DPfKWSSbad2llV/zK36OwacDT8f8DU5zbOagPMtDE1XDu2fsnKK3+uDxrLD6vwVR2ESFUgUf2eABOTxxQ499zUayAHlqkNVCHM5h2mDDuVsMKWUYzX5e2a44h3idqv+7dKi4TmFIDje4NbPO4r+CV97PVD6kVlrvGQY2V5ARdCAS8xWYDSg6rsjs37Qo9ONLCz4KG5+/ySFRI96lZJvqqukN5X+qiTWA1EoxZ1dhIqGNYvAddRB9oIzX8cZIlrUfIMabbJiHyJYp33Dn377eyUeuPti6sOfJmuK9og9drF20QVcNmG9JCPHyuceDgksH8hqAF+IjKVoglpo4pnZo1i6ItjGtERwtaPgNJc+75GFsdLmLUFW0Cud7ZZgOLrTdgsu9rN5WYaE17jwGkc7IMiPZsUwJsHpK3lxgEfEabWMArFRV+xnMPnQZ1hvloesdNsSoDp+/DBL+dlRyUeF6WMyMJKSW3nUJsHfaW6RARc14Z6Do2A39pJfKD8nOIeJ+dKd/Pxj2gt5BM3kBjrZXu1lgjFQI79U5uZrF4ON7JuH2lhwccpNKnj2ZSrXKa/q6PlJi/RWPRQ/cJy0xyT6ohotb"};
+  const DEV = {"iv": "EmQejwxzAT+7fa+u", "ct": "8S7mWgvMhXbgfAw6emuuViSzjjIXA2O9A54rQek7mNS3+TiGet5EtZBmyizzY2oqRiIEhkZx3+EnTJjQ0ZjZJBdHJZN4zWAYFNNCUAYR9ZVqIAs8GZi38UUMUh++PR55aHqIhNzoCAo2JE+0jB2ZLH7x+lXrjs0iBZ9zmlFH4uNzKVS3hUPH3XDdtmraUQ9O7OYi0OYnsNF+0szlTLxiZlSysPDy4z2lGKReHhM2kXMv3F2L4s7Xj6XzJBnLo6EJSp77SmyB5MCnXb5zdpqjkBLYwJe/nE0gNUAHm6axuAMK93S34BXV8YApfro0TNbxDyMboXn8BPxZQydJyAptMAT02jxv9xkVzh7924LswIJBeaL+cMFbhsqT6+0MUH+CNfeoxtpML7dcUDyHifxlgX9cFWklwKU2hCHXdKpdQ0SGOKGxl10mtmO/jGMt/OMBjDaNd+COVdwW293KjnAywd9DEdhprtTfkfQ5neIy4VAmQ4wzpzFnCBfAVd2HFtcAKGHuCqQKNyR+fN5pwPRHiaT/6aPOLOyxJkLXrnqMP3uKlKesukApKy7o4JLwO7/l/9iflqocOnNkPfVviEkOR32AxfT+ulEJ"};
   async function devBar(pv, token) {
     let map;
     try {
