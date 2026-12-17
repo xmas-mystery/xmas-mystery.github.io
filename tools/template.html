@@ -543,6 +543,30 @@
   .phone .phk .kgrid button { height: 36px; padding: 0; background: #031008; border: 1px solid #0f5a2a; color: #2a7a45; font: 700 14px "Courier New", monospace; border-radius: 3px; }
   .phone .phk .kgrid button.act { background: rgba(57,255,122,.14); border-color: #39ff7a; color: #39ff7a; } .phone .phk .kgrid button.used { color: #1a4a2a; border-color: #0a2a14; }
   .phone .phk .kreset { margin-top: 6px; background: none; border: 1px solid #1d9e4a; color: #39ff7a; font: 12px "Courier New", monospace; padding: 5px; border-radius: 3px; }
+  /* Bärgram: Stories, Doppeltipp-Herz, Navigationsleiste */
+  .phone .sbarw { display: flex; gap: 12px; overflow-x: auto; padding: 10px 12px 8px; border-bottom: 1px solid #eee; scrollbar-width: none; }
+  .phone .sbarw::-webkit-scrollbar { display: none; }
+  .phone .sti { flex: none; width: 62px; text-align: center; font-size: 10px; color: #333; cursor: pointer; background: none; border: 0; padding: 0; letter-spacing: 0; font-family: -apple-system, sans-serif; }
+  .phone .sti .rg { display: block; width: 58px; height: 58px; margin: 0 auto 3px; border-radius: 50%; padding: 2.5px; background: conic-gradient(#f0a500, #e0245e, #7b2ff7, #f0a500); }
+  .phone .sti.seen .rg { background: #d0d0d0; } .phone .sti.me .rg { background: none; padding: 0; position: relative; }
+  .phone .sti .rg b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 2.5px solid #fff; background: #eee center/cover; font-size: 26px; box-sizing: border-box; }
+  .phone .sti.me .rg:after { content: "+"; position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; border-radius: 50%; background: #0a84ff; color: #fff; border: 2px solid #fff; font: 700 14px/16px -apple-system, sans-serif; }
+  .phone .sti span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .phone .stv { position: absolute; inset: 0; z-index: 22; color: #fff; display: flex; flex-direction: column; font-family: -apple-system, sans-serif; user-select: none; }
+  .phone .stv .sbars { display: flex; gap: 3px; padding: 38px 8px 0; } .phone .stv .sbars i { flex: 1; height: 2.5px; background: rgba(255,255,255,.35); border-radius: 2px; overflow: hidden; }
+  .phone .stv .sbars i b { display: block; height: 100%; width: 0; background: #fff; } .phone .stv .sbars i.done b { width: 100%; }
+  .phone .stv .sbars i.run b { animation: stbar linear forwards; } @keyframes stbar { to { width: 100%; } }
+  .phone .stv .shd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 13px; } .phone .stv .shd b.av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.25) center/cover; font-size: 17px; }
+  .phone .stv .shd small { opacity: .7; } .phone .stv .sx { margin-left: auto; background: none; border: 0; color: #fff; font-size: 24px; padding: 0 4px; }
+  .phone .stv .sbody { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 22px 60px; }
+  .phone .stv .sbody .se { font-size: 84px; line-height: 1.1; animation: bootin .5s ease-out; } .phone .stv .sbody .stx { margin-top: 16px; font-size: 19px; font-weight: 700; line-height: 1.3; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .phone .stv .sbody .stag { margin-top: 10px; display: inline-block; padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,.9); color: #111; font-size: 13px; font-weight: 700; }
+  .phone .stv .sreply { margin: 0 12px 18px; padding: 10px 14px; border: 1px solid rgba(255,255,255,.6); border-radius: 22px; font-size: 13px; opacity: .85; }
+  .phone .bheart { position: absolute; left: 50%; top: 50%; font-size: 90px; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.35); transform: translate(-50%,-50%) scale(0); pointer-events: none; animation: bheart .9s ease-out forwards; }
+  @keyframes bheart { 15% { transform: translate(-50%,-50%) scale(1.2); opacity: 1; } 30% { transform: translate(-50%,-50%) scale(.95); } 70% { transform: translate(-50%,-50%) scale(1); opacity: 1; } 100% { transform: translate(-50%,-70%) scale(1); opacity: 0; } }
+  .phone .post .pmedia { position: relative; }
+  .phone .post .like.liked { animation: likepop .35s; } @keyframes likepop { 50% { transform: scale(1.35); } }
+  .phone .bnav { position: sticky; bottom: 0; display: flex; justify-content: space-around; padding: 9px 0 12px; background: #fff; border-top: 1px solid #eee; font-size: 20px; z-index: 3; }
   .phone .forgot { margin-top: 6px; background: none; border: 0; color: #fff; opacity: .8; font: 13px -apple-system, sans-serif; letter-spacing: 0; text-decoration: underline; padding: 4px; }
   .phone .pimg { display: grid; place-items: center; aspect-ratio: 1; font-size: 72px; text-align: center; color: #fff; position: relative; }
   .phone .pimg small { position: absolute; bottom: 10px; left: 0; right: 0; font-size: 13px; font-family: "Caveat", cursive; font-size: 20px; }
@@ -1262,7 +1286,9 @@
       const a = e.target.closest(".app"); if (!a) return;
       const app = c.phone.apps[+a.dataset.app]; a.querySelector(".badge")?.remove();
       if (app.screen) {
-        open(app.title || app.name, app.screen, app.logo);
+        const sb = app.stories ? `<div class="sbarw"><button type="button" class="sti me"><span class="rg"><b>&#128373;&#65039;</b></span><span>Deine Story</span></button>${app.stories.map((s, i) => `<button type="button" class="sti${s.seen ? " seen" : ""}" data-s="${i}"><span class="rg"><b style="${s.av || ""}">${s.icon || ""}</b></span><span>${s.user}</span></button>`).join("")}</div>` : "";
+        open(app.title || app.name, sb + app.screen + (app.stories ? `<div class="bnav"><span>&#8962;</span><span>&#128269;</span><span>&#10133;</span><span>&#127916;</span><span>&#128059;</span></div>` : ""), app.logo);
+        curApp = app;
         if (app.feed) {
           const check = () => {
             const key = scr.querySelector(".post.key");
@@ -1271,6 +1297,28 @@
           scr.onscroll = check; setTimeout(check, 50);
         }
       } else toast(app.msg || "Akku zu schwach.");
+    };
+    let curApp = null, lastTap = { el: null, t: 0 };
+    const storyView = start => {
+      const st = curApp.stories, sc = document.querySelector(".phone .scr");
+      let u = start, f = 0, tm = null;
+      const v = document.createElement("div"); v.className = "stv"; sc.appendChild(v);
+      const close = () => { clearTimeout(tm); v.remove(); };
+      const show = () => {
+        clearTimeout(tm);
+        if (u >= st.length) return close();
+        const s = st[u], fr = s.frames[f];
+        st[u].seen = true; document.querySelector(`.sti[data-s="${u}"]`)?.classList.add("seen");
+        v.style.background = fr.bg || "linear-gradient(160deg,#7b2ff7,#e0245e)";
+        v.innerHTML = `<div class="sbars">${s.frames.map((_, i) => `<i class="${i < f ? "done" : i === f ? "run" : ""}"><b style="animation-duration:${fr.ms || 4200}ms"></b></i>`).join("")}</div>
+          <div class="shd"><b class="av" style="${s.av || ""}">${s.icon || ""}</b><strong>${s.user}</strong><small>${fr.time || ""}</small><button type="button" class="sx">&times;</button></div>
+          <div class="sbody"><div class="se">${fr.emoji || ""}</div><div class="stx">${fr.text || ""}</div>${fr.tag ? `<div class="stag">${fr.tag}</div>` : ""}</div><div class="sreply">Antworten …</div>`;
+        tm = setTimeout(next, fr.ms || 4200);
+      };
+      const next = () => { f++; if (f >= st[u].frames.length) { u++; f = 0; } show(); };
+      const prev = () => { if (f > 0) f--; else if (u > start) { u--; f = st[u].frames.length - 1; } show(); };
+      v.onclick = e => { e.stopPropagation(); if (e.target.closest(".sx")) return close(); const r = v.getBoundingClientRect(); (e.clientX - r.left < r.width / 3) ? prev() : next(); };
+      show();
     };
     const showQuiz = () => {
       const after = document.getElementById("phAfter");
@@ -1316,9 +1364,22 @@
       document.getElementById("tlGo").onclick = e => { e.preventDefault(); go(); };
       document.getElementById("tlIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
     };
+    const likeCount = (post, d) => { const s = post.querySelector(".txt strong"); if (!s) return; const m = s.textContent.match(/([\d.]+)/); if (!m) return; const n = parseInt(m[1].replace(/\./g, "")) + d; s.textContent = s.textContent.replace(m[1], n.toLocaleString("de-DE")); };
+    const setLike = (post, on) => { const l = post.querySelector(".like"); if (!l || l.classList.contains("liked") === on) return; l.classList.toggle("liked", on); likeCount(post, on ? 1 : -1); };
     scr.onclick = e => {
       if (e.target.closest(".back")) { scr.style.display = "none"; return; }
-      const h = e.target.closest(".like"); if (h) h.classList.toggle("liked");
+      const sti = e.target.closest(".sti"); if (sti) { if (sti.classList.contains("me")) toast("Agentinnen posten keine Stories. Tarnung!"); else storyView(+sti.dataset.s); return; }
+      const h = e.target.closest(".like"); if (h) { const p = h.closest(".post"); setLike(p, !h.classList.contains("liked")); return; }
+      const m = e.target.closest(".post img, .post .pimg, .post .imgph");
+      if (m) {
+        const now = Date.now();
+        if (lastTap.el === m && now - lastTap.t < 350) {
+          const p = m.closest(".post"); setLike(p, true);
+          const hw = m.parentElement; if (getComputedStyle(hw).position === "static") hw.style.position = "relative";
+          const ht = document.createElement("span"); ht.className = "bheart"; ht.innerHTML = "&#9829;"; ht.style.top = (m.offsetTop + m.offsetHeight / 2) + "px"; hw.appendChild(ht); setTimeout(() => ht.remove(), 950);
+          lastTap = { el: null, t: 0 };
+        } else lastTap = { el: m, t: now };
+      }
     };
   }
 
