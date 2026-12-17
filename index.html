@@ -545,6 +545,13 @@
   .phone .pane { padding: 14px; font-size: 14px; line-height: 1.5; }
   .phone .q { background: #f4f4f6; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
   .phone .q b { display: block; margin-bottom: 2px; }
+  .tline { position: relative; margin: 12px 0 14px 8px; padding-left: 18px; border-left: 3px solid #9b2226; }
+  .tl-it { position: relative; margin: 0 0 12px; } .tl-it:before { content: ""; position: absolute; left: -26px; top: 4px; width: 13px; height: 13px; border-radius: 50%; background: #9b2226; border: 2px solid #f6efe0; }
+  .tl-it b { display: block; font-family: "Special Elite", monospace; font-size: 18px; } .tl-it span { font-size: 15px; }
+  .tl-it.q b { color: #9b2226; animation: hblink 1s steps(1) infinite; } .tl-it.q:before { background: #f6efe0; border-color: #9b2226; }
+  .tl-it.hit b { color: #1d7a3a; } .tl-it.hit:before { background: #1d7a3a; }
+  .tlin { display: flex; gap: 8px; } .tlin input { flex: 1; min-width: 0; font-size: 18px; padding: 8px 10px; } .tlin button { white-space: nowrap; }
+  .pquiz.solved .popt { pointer-events: none; opacity: .55; }
   .popt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px 14px; font-size: 15px; letter-spacing: .02em; }
   .shake { animation: shake .4s; }
   .center { text-align: center; }
@@ -1221,7 +1228,7 @@
       const after = document.getElementById("phAfter");
       if (after.innerHTML) return;
       const finish = () => {
-        after.innerHTML = c.phone.after || ""; appendClosing(after, c);
+        after.querySelectorAll(".pquiz").forEach(p => p.classList.add("solved")); const fin = document.createElement("div"); fin.className = "fade"; fin.innerHTML = c.phone.after || ""; after.appendChild(fin); appendClosing(after, c);
         (c.phone.apps || []).forEach((a, i) => {
           if (!a.late) return; a.screen = a.late;
           const ic = document.querySelector(`#phHome .app[data-app="${i}"]`); if (ic && !ic.querySelector(".badge")) ic.insertAdjacentHTML("beforeend", `<span class="badge">1</span>`);
@@ -1233,15 +1240,33 @@
           }, 1200);
         });
       };
-      const qz = c.phone.quiz;
-      if (!qz) return finish();
-      after.innerHTML = `<div class="pquiz fade"><p class="label">${qz.label || "Hast du es erkannt?"}</p><p>${qz.q}</p>
-        ${qz.options.map((o, i) => `<button class="popt" data-i="${i}">${o.t}</button>`).join("")}<p class="result bad" id="pqRes"></p></div>`;
-      after.querySelectorAll(".popt").forEach(b => b.onclick = e => {
-        e.preventDefault();
-        const o = qz.options[+b.dataset.i];
-        if (o.ok) finish(); else document.getElementById("pqRes").textContent = o.no || qz.wrong || "Nicht ganz. Schau nochmal genau hin.";
-      });
+      const qz = c.phone.quiz, tl = c.phone.timeline;
+      const quiz = () => {
+        if (!qz) return finish();
+        const box = document.createElement("div"); after.appendChild(box);
+        box.innerHTML = `<div class="pquiz fade"><p class="label">${qz.label || "Hast du es erkannt?"}</p><p>${qz.q}</p>
+          ${qz.options.map((o, i) => `<button class="popt" data-i="${i}">${o.t}</button>`).join("")}<p class="result bad" id="pqRes"></p></div>`;
+        box.querySelectorAll(".popt").forEach(b => b.onclick = e => {
+          e.preventDefault();
+          const o = qz.options[+b.dataset.i];
+          if (o.ok) finish(); else document.getElementById("pqRes").textContent = o.no || qz.wrong || "Nicht ganz. Schau nochmal genau hin.";
+        });
+      };
+      if (!tl) { after.innerHTML = ""; return quiz(); }
+      after.innerHTML = `<div class="pquiz fade"><p class="label">${tl.label}</p>${tl.intro}
+        <div class="tline">${tl.items.map(it => `<div class="tl-it${it.q ? " q" : ""}"><b>${it.q ? "??:??" : it.time}</b><span>${it.text}</span></div>`).join("")}</div>
+        <p>${tl.q}</p><div class="tlin"><input type="text" id="tlIn" placeholder="hh:mm" autocomplete="off" inputmode="text"><button type="button" id="tlGo">Abgleichen</button></div><p class="result bad" id="tlRes"></p><div id="tlAfter"></div></div>`;
+      const go = async () => {
+        const v = document.getElementById("tlIn").value;
+        if (tl.answers.includes(await sha(norm(v)))) {
+          const q = after.querySelector(".tl-it.q"); q.classList.remove("q"); q.classList.add("hit"); q.querySelector("b").textContent = tl.items.find(i => i.q).time;
+          document.querySelector(".tlin").remove(); document.getElementById("tlRes").textContent = "";
+          const ta = document.getElementById("tlAfter"); ta.innerHTML = tl.ok; ta.classList.add("fade");
+          setTimeout(quiz, 700);
+        } else document.getElementById("tlRes").textContent = tl.wrong;
+      };
+      document.getElementById("tlGo").onclick = e => { e.preventDefault(); go(); };
+      document.getElementById("tlIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
     };
     scr.onclick = e => {
       if (e.target.closest(".back")) { scr.style.display = "none"; return; }
@@ -1769,7 +1794,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "D12LR5T6picFRAJU", "ct": "Y0boRLK7MCagfrGNHvt3bjr+7jxtUIZeE+gTVLdbaNcd21SFfrfO7UdBEwuQT7tnScg1GEoCc1IxDLY6KCeDT6+YYNUjilkdZVQP8md5QmTj3XMtatjQSPDJ5jmZF17P+OHMobRl0xXbdSm381jEHOvl108OfX0RgU4ZWUyDURwy3/8GLL6btZ/ZmRkVRlYFYEx2lMmHKwxzRQgQvyWePrvIFuojlX2v1q7N8f6V3cYhb/5N5P3+nTG1Nk3HPM8rWfD/9oQNVxQQKcT3Elc1RQvR0xDeUp7uPe9MVrXzIf4fvFQH9mfmQANCc4+olEKVLxLro4sNLpAlm4lWsRAGkOKF0YGagOPZpX6F/0rf81CEi2Pc4jNXheoT6T+Fcj7GgFwrzliKnCTN3+eM2U2nqlt/LQjzsLygzapk3guP0UlywYrBq9v1BfXkbWvYjvZf6VkMTEU8JE5mtAKE4E+W++pINLMJzIHZ63vKQGgL39tnEiaWLq3eNVQqJu/UuF8DNdzXPn6T3AjD8DFT6RnOsTf1f8kcBuroDDBFKdMfd5Vgjqy3DJikOoVITHu4E+Nm5nWRq2G4KruYGrkbnEU77vHrCm9ODYzI"};
+  const DEV = {"iv": "qbzy/wEpCy7g8wM+", "ct": "XavBLDwoIyQlXLU/A6VykMBYYqzVzaTVMuNpgzGWm1T3uUuwXkwlVQXrk7lr64nOMbH9iJ++im/tIi0b/7v+OJQwBUTTZmQTOreoQcufq/fniLzJXAInK4502QqLcee+whh7ckizj2OZkF/U13mqpEAaj3qhSM6cgbTFXigwX6Q5BU3uUOn6Z4lqZV+Sm0bH0BCbvyvPAuvE0LR4/B4W/iMLmR4LBaRe+iIOuwlFA15EumAJN9YYhOpkmapYbx3gF72VG/6jugNBJRLulpvfgawFmPO+BEmTEs0boBXysuJa8HkvboEXhbP/GcFNfvONlqrS4aHEQmFvJYkNG8bdQciQyukNYkvbuP5U/89Y6xGeHUyv++9HgsTNdRWMIWbkmusXkTbxFFnwRv+Kozo2plJXNdKTdWXhUHCFXP/AcGqeSqReGzv7mlSOwevqofvn7PU2XiHNsI3bXs7RCSJhQDeDFvyVC7rzrjDsECRZE6DibX74iS+Nate6cxK21VpAP2vESvOd01aLeR6NrwOv99ltUGX4CLGgS/BJ4vNeZEtPZEm7AeHBqgZsa9x3FRaHPOQP1aT1We/biYDcGd8/u81ivMxP9WTT"};
   async function devBar(pv, token) {
     let map;
     try {
