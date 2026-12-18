@@ -1643,7 +1643,7 @@
         if (s.specks) { const r = rng(s.seed + 7); ctx.shadowBlur = 0; for (let i = 0; i < s.specks; i++) { ctx.fillStyle = uv ? "rgba(120,100,160,.5)" : "rgba(60,50,40,.45)"; ctx.beginPath(); ctx.arc(30 + r() * 240, 30 + r() * 240, .8 + r() * 1.6, 0, 7); ctx.fill(); } }
         ctx.restore();
         lab.innerHTML = `${s.name}<small>${s.sub || ""}</small>`;
-        rd.textContent = blur > 2.5 ? "Bild unscharf …" : uv ? "UV 365 nm · Fluoreszenz-Modus" : "Weißlicht · 400-fach";
+        rd.textContent = (Math.abs(f - (s.fz ?? 64)) <= 2 ? "✓ scharf" : "unscharf …") + ` · Höhe ${f} µm · ` + (uv ? "UV 365 nm" : "Weißlicht");
       };
       el.querySelectorAll(".mtray button").forEach((b, i) => b.onclick = e => { e.preventDefault(); cur = i; el.querySelectorAll(".mtray button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
       el.querySelectorAll(".mfil button").forEach(b => b.onclick = e => { e.preventDefault(); uv = b.dataset.f === "u"; el.querySelectorAll(".mfil button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
@@ -1957,7 +1957,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "oYu9NXK0BChX2CWZ", "ct": "/xMLYX1KfSsIcBt8XATOqiLnO+yHEqbLUlh6V88grtNKm+0kCOFpvFGeLodoCaCk/cSAeYiJHcISddJzc1wzxk8Zepw+WZRrnEjluJNFuBaMG3G68CpTDOtsoN3kLKZod2BofjWd8t4niBY1wpKkRtEWpBTZEHeNxeWhe/GueB9/VRT9jAR7VmufQz0W/+uejBPwVqstrVl26cJeYCV2BONcv3Pk7D7YMquUVFIwtJzTrebHNI9HPJMDf/LHF0XXUb8rfvNiGeM/L9mxBCGVjaiT0o98FlO8KhZJR6LheGVwoYVeNsPCaDszpxpd0rhpsowe81/tXPxui0nEMg2vVM3hRp8hR2xBJAcfCbVXtymYpIFPMtAWkakIRu3t7VN4rL5l/5zsYoNNnxj7nsbs9xmihx42uhbftzCwiXf91pfPjw0nPfM1QBtIrlJ6tnn49lHier0k+7s1/BilWavVs715MfWwGaWuohp6lSjb/us8IuGf/oAD+KQ9n/YK5HqSVfV5HP5eLumxt72l7DfpApL6DvcOLTQipQoQHu5EO3xGGLc9oNmAiQkN7PZ758q9RmbtstE55ZBi9m77EywP+iiIXEmXbjZY"};
+  const DEV = {"iv": "ppQRZq/FebzHa+i0", "ct": "ZbdNgxEYWk+kGI7eA9wk20HR6PSoxyajcDPK+XAd56py/EWz5EHinfbX59k/RLplRrk6eGy5ZnPiR/GwZ5G69UtV2nLqnqC+A9nDqoC8PsCQXoq8lIFq4rktyfcpwtoyUysnW6T3L31vyv/Zxi7vMVDsqb1Hpjpal2wwB0UPPCETFmbSA3cSuH67nRwbhd5tIhe2i7Dyl2FK0ygdO2M4nNvwPfp1/IqtySx42D05Vb2US0PsGFv/3jlNW2XZdp2BrT0pwprksvFAyPZSaR5M0hNsJH0WL1zagx03TsqoPWLVn0baa9CCP3uUOfmjmlRn9ak6SlGDdm3R3CARty+GgnpSVcacEEmRglvG8el+h1NWrcbN9gcg54Ogzr3D2Jt/9M0CYSQDtuXZZHwNj5AIWxVK/qW3BVNLmTA0n6qd3FDtYrnPtyO5SYNPuRKal937La91L10a+bjSJtU7KRSUMeJLkwZVJ79aMpatgS66cdpa/AiKq78+c635b1XHEvRp7buQO5DKFifNoyor/kojfwS6dRxbgifLUdk0zG7J678tg3LhE0JvPL9c62TLZaM3NhKe99fDBPw7PQYq2r5MjuFI6TQfhwtB"};
   async function devBar(pv, token) {
     let map;
     try {

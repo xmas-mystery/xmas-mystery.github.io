@@ -1643,7 +1643,7 @@
         if (s.specks) { const r = rng(s.seed + 7); ctx.shadowBlur = 0; for (let i = 0; i < s.specks; i++) { ctx.fillStyle = uv ? "rgba(120,100,160,.5)" : "rgba(60,50,40,.45)"; ctx.beginPath(); ctx.arc(30 + r() * 240, 30 + r() * 240, .8 + r() * 1.6, 0, 7); ctx.fill(); } }
         ctx.restore();
         lab.innerHTML = `${s.name}<small>${s.sub || ""}</small>`;
-        rd.textContent = blur > 2.5 ? "Bild unscharf …" : uv ? "UV 365 nm · Fluoreszenz-Modus" : "Weißlicht · 400-fach";
+        rd.textContent = (Math.abs(f - (s.fz ?? 64)) <= 2 ? "✓ scharf" : "unscharf …") + ` · Höhe ${f} µm · ` + (uv ? "UV 365 nm" : "Weißlicht");
       };
       el.querySelectorAll(".mtray button").forEach((b, i) => b.onclick = e => { e.preventDefault(); cur = i; el.querySelectorAll(".mtray button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
       el.querySelectorAll(".mfil button").forEach(b => b.onclick = e => { e.preventDefault(); uv = b.dataset.f === "u"; el.querySelectorAll(".mfil button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
