@@ -196,6 +196,17 @@
   .mtab th { text-align: left; font: 700 11px "Courier New", monospace; letter-spacing: .08em; color: #666; padding: 4px; border-bottom: 1px solid #ccc; }
   .mtab td { padding: 3px 4px; border-bottom: 1px dashed #ddd; } .mtab td:first-child { font-weight: 700; width: 28px; }
   .mtab input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #bbb; background: transparent; font: 18px "Caveat", cursive; color: #1f3c88; padding: 2px; }
+  /* Spektrometer (Akte 18) */
+  .spectro { margin: 12px -6px; padding: 12px; border-radius: 8px; background: #1b2026; color: #dfe6ee; font: 13px/1.4 -apple-system, sans-serif; box-shadow: inset 0 0 0 1px #2c343d; }
+  .spectro .shead { display: flex; justify-content: space-between; font: 700 11px "Courier New", monospace; letter-spacing: .14em; color: #8fa3b8; margin-bottom: 8px; }
+  .spectro canvas { width: 100%; display: block; border-radius: 6px; background: #0d1a14; }
+  .spectro .sctl { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; margin-top: 10px; }
+  .spectro input[type=range] { width: 100%; accent-color: #39ff7a; }
+  .spectro .sread { margin-top: 8px; text-align: center; font: 700 18px "Courier New", monospace; color: #e8ffe8; min-height: 1.4em; }
+  .spectro .sread.warn { color: #ff8a65; font-size: 14px; }
+  .spectro .smark { width: 100%; margin-top: 8px; padding: 9px; border-radius: 4px; border: 1px solid #39ff7a; background: #0d3a1c; color: #39ff7a; font: 700 14px "Courier New", monospace; letter-spacing: .08em; }
+  .spectro .sfound { margin-top: 8px; text-align: center; font: 13px "Courier New", monospace; color: #ffe26b; }
+  .spectro .smsg { text-align: center; font-size: 12px; color: #ff8a65; min-height: 1.2em; margin-top: 4px; }
   .xjoker { margin: 12px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
   .xjtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .xjlabel { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .06em; }
@@ -1664,6 +1675,46 @@
     };
     setTimeout(() => view.querySelectorAll(".micro").forEach(initMicro), 0);
 
+    // Spektrometer: Verstärkung einstellen, Peaks suchen und markieren
+    const initSpectro = el => {
+      if (el._init) return; el._init = true;
+      const D = JSON.parse(atob(el.dataset.spec)), cv = el.querySelector("canvas"), ctx = cv.getContext("2d");
+      const W = 320, H = 150, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cv.style.aspectRatio = W + "/" + H; ctx.scale(dpr, dpr);
+      const gain = el.querySelector(".sgain"), cur = el.querySelector(".scur"), rd = el.querySelector(".sread"), msg = el.querySelector(".smsg"), fd = el.querySelector(".sfound");
+      const X = nm => 24 + (nm - 350) / 400 * (W - 34), noise = []; let seed = 18;
+      for (let nm = 350; nm <= 750; nm++) { seed = seed * 16807 % 2147483647; noise.push((seed - 1) / 2147483646); }
+      const sig = nm => D.peaks.reduce((s, [c, a]) => s + a * Math.exp(-(((nm - c) / 9) ** 2)), 0) + D.small.reduce((s, [c, a]) => s + a * Math.exp(-(((nm - c) / 14) ** 2)), 0);
+      const val = nm => { const g = +gain.value / 100; const n = noise[Math.round(nm) - 350]; return g * sig(nm) + .03 * n + Math.max(0, g - 1.1) * 1.4 * n; };
+      const found = [];
+      const draw = () => {
+        const g = +gain.value / 100, c = +cur.value;
+        ctx.clearRect(0, 0, W, H); ctx.font = "9px Courier New"; ctx.textAlign = "center";
+        for (let n = 350; n <= 750; n += 50) { ctx.strokeStyle = "#1f3a2c"; ctx.beginPath(); ctx.moveTo(X(n), 10); ctx.lineTo(X(n), H - 18); ctx.stroke(); ctx.fillStyle = "#6f8a7a"; ctx.fillText(n, X(n), H - 5); }
+        ctx.strokeStyle = "#39ff7a"; ctx.lineWidth = 1.5; ctx.beginPath();
+        for (let nm = 350; nm <= 750; nm++) { const v = Math.min(1, val(nm)), y = H - 18 - v * (H - 32); nm === 350 ? ctx.moveTo(X(nm), y) : ctx.lineTo(X(nm), y); } ctx.stroke();
+        ctx.strokeStyle = "rgba(255,90,74,.5)"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(24, 14); ctx.lineTo(W - 10, 14); ctx.stroke(); ctx.setLineDash([]);
+        found.forEach(f => { ctx.fillStyle = "#ffe26b"; ctx.font = "bold 10px Courier New"; ctx.fillText(f, X(f), 24); ctx.fillRect(X(f) - 1, 28, 2, 6); });
+        ctx.strokeStyle = "#ffe26b"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(c), 10); ctx.lineTo(X(c), H - 18); ctx.stroke();
+        const v = val(c);
+        rd.classList.toggle("warn", g < .45 || v >= 1);
+        rd.textContent = v >= 1 ? `λ ${c} nm · ÜBERSTEUERT` : g < .45 ? `λ ${c} nm · Signal zu schwach` : `λ ${c} nm · ${Math.round(v * 100)} %`;
+      };
+      el.querySelector(".smark").onclick = e => {
+        e.preventDefault(); const g = +gain.value / 100, c = +cur.value;
+        if (g < .45) { msg.textContent = "Das Signal ist zu schwach. Dreh die Verstärkung hoch."; return; }
+        if (D.peaks.some(([p]) => val(p) >= 1)) { msg.textContent = "Der Detektor ist übersteuert. Die Spitzen sind abgeschnitten, so findet man kein Maximum."; return; }
+        const pk = D.peaks.find(([p]) => Math.abs(p - c) <= 2);
+        if (!pk) { msg.textContent = D.small.some(([p]) => Math.abs(p - c) <= 6) ? "Das ist nur Rauschen, kein echter Peak." : "Hier ist kein Maximum. Fahr genau auf die Spitze."; return; }
+        if (found.includes(pk[0])) { msg.textContent = "Diesen Peak hast du schon."; return; }
+        found.push(pk[0]); found.sort((a, b) => a - b); msg.textContent = ""; fd.textContent = "Gefundene Peaks: " + found.map(f => f + " nm").join(" · ") + ` (${found.length}/${D.peaks.length})`; draw();
+        if (found.length === D.peaks.length) { el.querySelector(".smark").disabled = true; (el.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } }); }
+      };
+      gain.oninput = draw; cur.oninput = draw; draw();
+    };
+    setTimeout(() => view.querySelectorAll(".spectro").forEach(initSpectro), 0);
+    // Elemente, die erst später sichtbar werden, beim Einblenden initialisieren
+    new MutationObserver(() => { view.querySelectorAll(".spectro").forEach(s => { if (s.offsetParent) initSpectro(s); }); }).observe(view, { attributes: true, subtree: true, attributeFilter: ["style"] });
+
     // Bleistift-Trick: leeres Blatt, Abdruck der Schrift (gespiegelt) erscheint beim Reiben
     const initRub = async el => {
       if (el._init) return; el._init = true;
@@ -1970,7 +2021,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "kAgsCFNGwl4KEwmS", "ct": "XA70OsQk9nOKt6wzLRHlsP3PAuvCmJxwRi1q49YIBKYjaBXmsq7G3WFmTWsXzJvAGReVLBS7OKF9ylNGYxta3QqMKEOAFjwLohB+m16X23Pr10YzuwiHcs9/qRTscG0O/XU3Hq65/Ylu1tNQIAX04xsimE6LFSgxFPhv+qIKJdFi4rnJP77S+yXyInEAqqnDrlCfkw2mN8nugPGJ5nTzI7B5rdAacSUJlqiRJVvQEJEu4jy6MQTRwlzQsy6KixtwVRatKzMqrI2JteEhAT1LvGvHKj4aB1FMjZNUmcpegd191AW0rGp9zs1DuxFmeLZM4AnEbx6oY1Fa5JWT95MjzBgEvCrB70FZ+xDh6pZelEOjerFIErfoHQvebj6Uxhg5Rsu80/EngY3IoC0FQsrl0/9Dj3PCTbVnDi533IfBsvYUPTExA9DtacgO8JyrIgxVK3jbYBR2UQ6nf/MpvihKAGmwnjIrbo/CN+p5I6SnrSdb1BGusM9E2GcwisAseF/recMRj6ibrgaLpxuKf4tngHjo73sXpEByCpHXLjgE4KfUgiYhDiPdBFFpj53X612rD/a6g+Yu0au/RRxnTdYYX+3DHApFNyjn"};
+  const DEV = {"iv": "w8SXTuS5+W0AoRE8", "ct": "L6EJdE5qVDFDH7lmXUVeQ5fvLBjn3763SzZ5MA9rErpEmA7Sw1Bp7YaIVlvWSQDe+/M9vP/NfdIOHIhdFmX75aDN7jwPcCxYuRqX2we4WSflfqaB2kL9/R6Zhf5FtEvBG0KbAkync8a8DdGQCx1V5uGOoECrqUuvj5W29T0ljQhj1j99/WQ4EdXvT4w1LEdrHw9zcI3/7Yr7Kr9nUiv1rUBLC8/B/fCVcsGp7wHeiAhJOiziRi8HX9WRmiY1ffGDXyXsQoHerOMkY6xVIMK7kILATDkJrKDi0CrGMWXledMlocR1ISCLCI1ojoWy2TkeM4DnRJ5YeSgjPZH6A8u/1ftTRFdf/XTQpP+VKrcUwXXNEuAhK2P4R7GfHsrlzp8i0u/dcwjwZyy3/2ZbNG41z0Y/dWqlhqe+9qj/bRReA4ldHSIUSNroqvB/NBBVFjzMSq+WgB7MTitJ4UfylAWmA/v/tppUIZoFvK/PSggr/Pqm1dD+wfF0FwKZeGANX33a9f1+ddytxdHP+WnYbhqwBSD4CRJiNKgnxReNXEXvWlFjTd8hmhgM64r6JJ4xZEYZnNfaDLRW5SEOxWaYtVTiozk357hv0DZr"};
   async function devBar(pv, token) {
     let map;
     try {
