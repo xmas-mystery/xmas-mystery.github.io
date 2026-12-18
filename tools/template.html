@@ -1626,7 +1626,7 @@
         out.push({ pts, w: (s.w || 2.4) * (.7 + r() * .6), col: s.cols[i % s.cols.length], glow: (s.glow || []).includes(i) }); } return out; };
       const cache = S.map(fibers);
       const draw = () => {
-        const s = S[cur], f = +fc.value, blur = Math.abs(f - 64) / 5;
+        const s = S[cur], f = +fc.value, blur = Math.abs(f - (s.fz ?? 64)) / 5;
         ctx.save(); ctx.clearRect(0, 0, W, W);
         const g = ctx.createRadialGradient(W / 2, W / 2, 20, W / 2, W / 2, W / 2);
         if (uv) { g.addColorStop(0, "#1a0f33"); g.addColorStop(1, "#06030d"); } else { g.addColorStop(0, "#f4efe4"); g.addColorStop(1, "#cfc6b4"); }
