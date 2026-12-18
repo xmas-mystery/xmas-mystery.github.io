@@ -183,6 +183,18 @@
   .micro .mfil { display: flex; gap: 6px; } .micro .mfil button { flex: 1; padding: 7px 4px; border-radius: 4px; border: 1px solid #3a4652; background: #232a32; color: #dfe6ee; font-size: 12px; letter-spacing: 0; }
   .micro .mfil button.on { background: #3b2a6e; border-color: #a58bff; color: #fff; } .micro .mfil button.on[data-f=w] { background: #4a4330; border-color: #e0c36e; }
   .micro .mread { margin-top: 8px; min-height: 1.3em; font: 12px "Courier New", monospace; color: #8fd18f; text-align: center; }
+  /* Klemmbrett-Protokoll (Akte 18) */
+  .clip { position: relative; margin: 26px 4px 16px; padding: 34px 16px 16px; background: #fdfdf8; border-radius: 4px; box-shadow: 0 0 0 10px #a9773f, 0 4px 14px rgba(0,0,0,.35); background-image: repeating-linear-gradient(180deg, transparent 0 27px, #d8e3ef 27px 28px); transform: rotate(-.6deg); }
+  .clip:before { content: ""; position: absolute; left: 50%; top: -22px; width: 110px; height: 30px; margin-left: -55px; border-radius: 6px 6px 10px 10px; background: linear-gradient(#d9d9d9, #8f8f8f); box-shadow: 0 2px 3px rgba(0,0,0,.4); }
+  .clip .chd { display: flex; justify-content: space-between; align-items: baseline; font: 700 12px "Courier New", monospace; letter-spacing: .1em; color: #555; border-bottom: 2px solid #c0392b; padding-bottom: 4px; margin-bottom: 8px; }
+  .clip ol { margin: 0; padding-left: 22px; font: 21px/28px "Caveat", "Segoe Print", cursive; color: #1f3c88; }
+  .clip .cnote { font: 19px/26px "Caveat", "Segoe Print", cursive; color: #1f3c88; margin: 6px 0 0; }
+  .clip s { color: #888; } .clip .csig { text-align: right; font: 22px "Caveat", cursive; color: #1f3c88; margin-top: 4px; }
+  .clip .stain { position: absolute; right: 14px; bottom: 38px; width: 64px; height: 64px; border-radius: 50%; border: 5px solid rgba(140,90,40,.22); box-shadow: inset 0 0 8px rgba(140,90,40,.15); pointer-events: none; }
+  .mtab { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 14px; }
+  .mtab th { text-align: left; font: 700 11px "Courier New", monospace; letter-spacing: .08em; color: #666; padding: 4px; border-bottom: 1px solid #ccc; }
+  .mtab td { padding: 3px 4px; border-bottom: 1px dashed #ddd; } .mtab td:first-child { font-weight: 700; width: 28px; }
+  .mtab input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #bbb; background: transparent; font: 18px "Caveat", cursive; color: #1f3c88; padding: 2px; }
   .xjoker { margin: 12px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
   .xjtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .xjlabel { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .06em; }
@@ -1957,7 +1969,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "ppQRZq/FebzHa+i0", "ct": "ZbdNgxEYWk+kGI7eA9wk20HR6PSoxyajcDPK+XAd56py/EWz5EHinfbX59k/RLplRrk6eGy5ZnPiR/GwZ5G69UtV2nLqnqC+A9nDqoC8PsCQXoq8lIFq4rktyfcpwtoyUysnW6T3L31vyv/Zxi7vMVDsqb1Hpjpal2wwB0UPPCETFmbSA3cSuH67nRwbhd5tIhe2i7Dyl2FK0ygdO2M4nNvwPfp1/IqtySx42D05Vb2US0PsGFv/3jlNW2XZdp2BrT0pwprksvFAyPZSaR5M0hNsJH0WL1zagx03TsqoPWLVn0baa9CCP3uUOfmjmlRn9ak6SlGDdm3R3CARty+GgnpSVcacEEmRglvG8el+h1NWrcbN9gcg54Ogzr3D2Jt/9M0CYSQDtuXZZHwNj5AIWxVK/qW3BVNLmTA0n6qd3FDtYrnPtyO5SYNPuRKal937La91L10a+bjSJtU7KRSUMeJLkwZVJ79aMpatgS66cdpa/AiKq78+c635b1XHEvRp7buQO5DKFifNoyor/kojfwS6dRxbgifLUdk0zG7J678tg3LhE0JvPL9c62TLZaM3NhKe99fDBPw7PQYq2r5MjuFI6TQfhwtB"};
+  const DEV = {"iv": "CPOH6sQy2STm/W9a", "ct": "bM4mriA8MSgBAYSAXdefAWaW+NGuXvdTzxNhNMqDvwkyc5CN8SIl4rLOKztA+PB4LSV//J7EDf7o2dBras2ZIA+7YdBpcVXsRb7CF9e5+vXaVJsMTh6CgWuGAWKkCIARMcBi8Ncpx90xLjl/ov+EvqcI2Lg0NY4546kNdKL/RTEmRMdqXn5CCz/DV4Ccx0V+ZhRhoVMunPqudelurg+39wztTM5CcfznS0BVg3elaImzCGoJ5X/gbpatQKfz+kezHxdE5jCCtE0ImO0FdAIxdWaYVTa9wRcSk3i330UWU010i3Ns3dVScnrtaX4HbKtsY1UXwNPMEuKERipMcfBZFknz1XWIFC2QM8w7pnINclb2gluk4eMfmygoXW9POSiWDTX8xD9aQBigAa0vQKL4QoP2aRRCWRFAXI5NUB4o1b9rUHqwhHSh6NykksyM5BYNjcfBMNtxIgSM3fBJ1fUGCChEc2yJj1FssvKyjabiaX7zqeZxw1FCIPmZBE188gUjNyC3OUdljzCMMxCHg/QTojg1u9j0DCyf/xCYrLNGUojawOyTzSpK3Rxen+gMunhiLey59PfzSyz2/4SPAkONIZbg2897o7OH"};
   async function devBar(pv, token) {
     let map;
     try {
