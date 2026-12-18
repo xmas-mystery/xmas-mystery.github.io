@@ -182,7 +182,8 @@
   .micro .mctl input[type=range] { width: 100%; accent-color: #6ec1ff; }
   .micro .mfil { display: flex; gap: 6px; } .micro .mfil button { flex: 1; padding: 7px 4px; border-radius: 4px; border: 1px solid #3a4652; background: #232a32; color: #dfe6ee; font-size: 12px; letter-spacing: 0; }
   .micro .mfil button.on { background: #3b2a6e; border-color: #a58bff; color: #fff; } .micro .mfil button.on[data-f=w] { background: #4a4330; border-color: #e0c36e; }
-  .micro .mread { margin-top: 8px; min-height: 1.3em; font: 12px "Courier New", monospace; color: #8fd18f; text-align: center; }
+  .micro .mread { margin-top: 8px; min-height: 2.6em; font: 12px "Courier New", monospace; color: #8fa3b8; text-align: center; }
+  .micro .mread.sharp { color: #8fd18f; } .micro .mread b { display: block; font-size: 22px; color: #e8ffe8; text-shadow: 0 0 8px rgba(143,209,143,.6); margin-top: 2px; }
   /* Klemmbrett-Protokoll (Akte 18) */
   .clip { position: relative; margin: 26px 4px 16px; padding: 34px 16px 16px; background: #fdfdf8; border-radius: 4px; box-shadow: 0 0 0 10px #a9773f, 0 4px 14px rgba(0,0,0,.35); background-image: repeating-linear-gradient(180deg, transparent 0 27px, #d8e3ef 27px 28px); transform: rotate(-.6deg); }
   .clip:before { content: ""; position: absolute; left: 50%; top: -22px; width: 110px; height: 30px; margin-left: -55px; border-radius: 6px 6px 10px 10px; background: linear-gradient(#d9d9d9, #8f8f8f); box-shadow: 0 2px 3px rgba(0,0,0,.4); }
@@ -1655,7 +1656,7 @@
         if (s.specks) { const r = rng(s.seed + 7); ctx.shadowBlur = 0; for (let i = 0; i < s.specks; i++) { ctx.fillStyle = uv ? "rgba(120,100,160,.5)" : "rgba(60,50,40,.45)"; ctx.beginPath(); ctx.arc(30 + r() * 240, 30 + r() * 240, .8 + r() * 1.6, 0, 7); ctx.fill(); } }
         ctx.restore();
         lab.innerHTML = `${s.name}<small>${s.sub || ""}</small>`;
-        rd.textContent = (Math.abs(f - (s.fz ?? 64)) <= 2 ? "✓ scharf" : "unscharf …") + ` · Höhe ${f} µm · ` + (uv ? "UV 365 nm" : "Weißlicht");
+        const sharp = Math.abs(f - (s.fz ?? 64)) <= 2; rd.classList.toggle("sharp", sharp); rd.innerHTML = sharp ? `✓ SCHARF<b>Höhe: ${f} µm</b>` : `unscharf … <span>Fokus ${f}</span>`;
       };
       el.querySelectorAll(".mtray button").forEach((b, i) => b.onclick = e => { e.preventDefault(); cur = i; el.querySelectorAll(".mtray button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
       el.querySelectorAll(".mfil button").forEach(b => b.onclick = e => { e.preventDefault(); uv = b.dataset.f === "u"; el.querySelectorAll(".mfil button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
@@ -1969,7 +1970,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "CPOH6sQy2STm/W9a", "ct": "bM4mriA8MSgBAYSAXdefAWaW+NGuXvdTzxNhNMqDvwkyc5CN8SIl4rLOKztA+PB4LSV//J7EDf7o2dBras2ZIA+7YdBpcVXsRb7CF9e5+vXaVJsMTh6CgWuGAWKkCIARMcBi8Ncpx90xLjl/ov+EvqcI2Lg0NY4546kNdKL/RTEmRMdqXn5CCz/DV4Ccx0V+ZhRhoVMunPqudelurg+39wztTM5CcfznS0BVg3elaImzCGoJ5X/gbpatQKfz+kezHxdE5jCCtE0ImO0FdAIxdWaYVTa9wRcSk3i330UWU010i3Ns3dVScnrtaX4HbKtsY1UXwNPMEuKERipMcfBZFknz1XWIFC2QM8w7pnINclb2gluk4eMfmygoXW9POSiWDTX8xD9aQBigAa0vQKL4QoP2aRRCWRFAXI5NUB4o1b9rUHqwhHSh6NykksyM5BYNjcfBMNtxIgSM3fBJ1fUGCChEc2yJj1FssvKyjabiaX7zqeZxw1FCIPmZBE188gUjNyC3OUdljzCMMxCHg/QTojg1u9j0DCyf/xCYrLNGUojawOyTzSpK3Rxen+gMunhiLey59PfzSyz2/4SPAkONIZbg2897o7OH"};
+  const DEV = {"iv": "kAgsCFNGwl4KEwmS", "ct": "XA70OsQk9nOKt6wzLRHlsP3PAuvCmJxwRi1q49YIBKYjaBXmsq7G3WFmTWsXzJvAGReVLBS7OKF9ylNGYxta3QqMKEOAFjwLohB+m16X23Pr10YzuwiHcs9/qRTscG0O/XU3Hq65/Ylu1tNQIAX04xsimE6LFSgxFPhv+qIKJdFi4rnJP77S+yXyInEAqqnDrlCfkw2mN8nugPGJ5nTzI7B5rdAacSUJlqiRJVvQEJEu4jy6MQTRwlzQsy6KixtwVRatKzMqrI2JteEhAT1LvGvHKj4aB1FMjZNUmcpegd191AW0rGp9zs1DuxFmeLZM4AnEbx6oY1Fa5JWT95MjzBgEvCrB70FZ+xDh6pZelEOjerFIErfoHQvebj6Uxhg5Rsu80/EngY3IoC0FQsrl0/9Dj3PCTbVnDi533IfBsvYUPTExA9DtacgO8JyrIgxVK3jbYBR2UQ6nf/MpvihKAGmwnjIrbo/CN+p5I6SnrSdb1BGusM9E2GcwisAseF/recMRj6ibrgaLpxuKf4tngHjo73sXpEByCpHXLjgE4KfUgiYhDiPdBFFpj53X612rD/a6g+Yu0au/RRxnTdYYX+3DHApFNyjn"};
   async function devBar(pv, token) {
     let map;
     try {
