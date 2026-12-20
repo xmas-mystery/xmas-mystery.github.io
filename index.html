@@ -207,6 +207,21 @@
   .spectro .smark { width: 100%; margin-top: 8px; padding: 9px; border-radius: 4px; border: 1px solid #39ff7a; background: #0d3a1c; color: #39ff7a; font: 700 14px "Courier New", monospace; letter-spacing: .08em; }
   .spectro .sfound { margin-top: 8px; text-align: center; font: 13px "Courier New", monospace; color: #ffe26b; }
   .spectro .smsg { text-align: center; font-size: 12px; color: #ff8a65; min-height: 1.2em; margin-top: 4px; }
+  /* Wort des Tages (Wordle, Akte 20) */
+  .wdl { margin: 14px -6px; padding: 14px 12px; border-radius: 8px; background: #c8102e; background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size: 6px 6px; color: #fff; text-align: center; }
+  .wdl .wt { font: 900 26px/1 Impact, "Arial Black", sans-serif; letter-spacing: .02em; margin: 2px 0 12px; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  .wdl .wsub { font: 700 11px "Courier New", monospace; letter-spacing: .14em; opacity: .85; margin-bottom: 6px; }
+  .wdl .wrow { display: flex; justify-content: center; gap: 5px; margin-bottom: 5px; }
+  .wdl .wrow.live { position: relative; }
+  .wdl .wc { width: 46px; height: 46px; display: grid; place-items: center; font: 800 26px Arial, sans-serif; border-radius: 2px; background: #787c7e; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+  .wdl .wc.g { background: #4caf3a; } .wdl .wc.y { background: #eaa53b; } .wdl .wc.e { background: #fff; color: #222; box-shadow: inset 0 0 0 2px #bbb; }
+  .wdl .wc.flip { animation: wflip .45s ease both; } @keyframes wflip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+  .wdl .wsep { font: 12px "Courier New", monospace; opacity: .8; margin: 8px 0 6px; }
+  .wdl .win { display: flex; gap: 6px; max-width: 260px; margin: 10px auto 0; }
+  .wdl .win input { flex: 1; min-width: 0; text-transform: uppercase; font: 800 20px Arial, sans-serif; letter-spacing: .3em; text-align: center; padding: 8px; border: 0; border-radius: 4px; color: #222; }
+  .wdl .win button { border: 0; border-radius: 4px; background: #fff; color: #c8102e; font-weight: 800; padding: 0 14px; }
+  .wdl .wmsg { min-height: 1.3em; margin-top: 8px; font-size: 14px; }
+  .wdl.shake .wrow.live.cur { animation: shake .4s; }
   .xjoker { margin: 12px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
   .xjtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .xjlabel { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .06em; }
@@ -1715,6 +1730,33 @@
     // Elemente, die erst später sichtbar werden, beim Einblenden initialisieren
     new MutationObserver(() => { view.querySelectorAll(".spectro").forEach(s => { if (s.offsetParent) initSpectro(s); }); }).observe(view, { attributes: true, subtree: true, attributeFilter: ["style"] });
 
+    // Wort des Tages (Wordle): vorgegebene Fehlversuche + eigene Versuche
+    const initWordle = el => {
+      if (el._init) return; el._init = true;
+      const T = atob(el.dataset.t), N = T.length, tries = +el.dataset.tries || 2;
+      const rows = [...el.querySelectorAll(".wrow.live")], inp = el.querySelector(".win input"), msg = el.querySelector(".wmsg");
+      let r = 0;
+      const score = g => { const res = Array(N).fill("x"), left = {}; for (let i = 0; i < N; i++) { if (g[i] === T[i]) res[i] = "g"; else left[T[i]] = (left[T[i]] || 0) + 1; }
+        for (let i = 0; i < N; i++) if (res[i] !== "g" && left[g[i]]) { res[i] = "y"; left[g[i]]--; } return res; };
+      const mark = () => rows.forEach((x, i) => x.classList.toggle("cur", i === r));
+      const reset = () => { r = 0; rows.forEach(x => x.querySelectorAll(".wc").forEach(c => { c.className = "wc e"; c.textContent = ""; })); inp.disabled = false; mark(); };
+      inp.oninput = () => { inp.value = inp.value.toUpperCase().replace(/Ä/g, "AE").replace(/Ö/g, "OE").replace(/Ü/g, "UE").replace(/[^A-Z]/g, "").slice(0, N);
+        rows[r]?.querySelectorAll(".wc").forEach((c, i) => c.textContent = inp.value[i] || ""); };
+      const go = async () => {
+        const g = inp.value; if (g.length !== N) { msg.textContent = `Das Wort hat ${N} Buchstaben.`; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); return; }
+        const sc = score(g), cells = rows[r].querySelectorAll(".wc"); inp.value = ""; inp.disabled = true; msg.textContent = "";
+        for (let i = 0; i < N; i++) { cells[i].textContent = g[i]; cells[i].className = "wc flip " + (sc[i] === "g" ? "g" : sc[i] === "y" ? "y" : ""); await new Promise(z => setTimeout(z, 220)); }
+        if (g === T) { msg.innerHTML = el.dataset.ok || "Geknackt!"; (el.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } }); return; }
+        r++;
+        if (r >= tries) { msg.textContent = el.dataset.fail || "Keine Versuche mehr. Neues Blatt …"; setTimeout(() => { reset(); msg.textContent = "Neues Blatt. Schau dir die grauen Buchstaben ganz genau an."; }, 1800); return; }
+        inp.disabled = false; mark(); inp.focus();
+      };
+      el.querySelector(".win button").onclick = e => { e.preventDefault(); go(); };
+      inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+      mark();
+    };
+    setTimeout(() => view.querySelectorAll(".wdl").forEach(initWordle), 0);
+
     // Bleistift-Trick: leeres Blatt, Abdruck der Schrift (gespiegelt) erscheint beim Reiben
     const initRub = async el => {
       if (el._init) return; el._init = true;
@@ -2021,7 +2063,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "ETg57i+E4vCMttb4", "ct": "MgB1fF2OPtWuMmolBSMs9ylqyU4eYbsFUI/xxDkONSjp6XIfqksMDV0LMvEkCVBoSIsJFi9B4y30xY0eJqQ7pLbkCFcgPm0ly9Xu7+NsdcipkAAkJ6/cricvElDOhxGzmmDworwaAW1wW4hTh1FocwcOiOutkEc+/VOCgTNqlk4VYqglMlC3dPQeNvGcVIkoISDKuvZBBlnq7KzQvJOF1mv9l7QCbDNgFHr/Yaw2JwUAqJQlSiOqNQ1kLuuIO1nboh2PAliFh+wuMIFBdvCGOTkul8+OEgrdp4dJMgJTPFtPUnlN3iF2Mg11z81bvDpEIcYTVBoN/7BvevUoDfRsEORFTovTL2AwakM0HLVYz193PpSUn4+mCz7h3W8+8NQv7hqyBSsSh3xaedR/II1Sbpv1EWWMKt6179T0f2NbTtoc1YD6ieTtiwomr56OCEmTyTDfkU1EeGWNz5a+tjwxMjyGbSm5rujVitRPmP/RF4qd9SH2PqvwNj8oqqYhVLSwMi79rgHNXr+ULjOjCh8YIIuq/f7XhGd/W7f7UuTiMvhQIaaB2tTSl43EDsQvgpwQE1dGugVGSdvwMkCJWzcNcLcwGRBH27cy"};
+  const DEV = {"iv": "tsX1TtedGmomDz/c", "ct": "BL38roTFcutsJljsKj0R7VCIYMX8uv/Keau7RndDVzDRbwcj8akrkvTXBgQSij4nc9YERqrEesR88zU+d7yWwQ570p8Ra3/oqTJ+k2hi2Sn9NHx+gyjDfGZIzxcEA6kqTowmZK82Ygst+KPrBFcGpUSjNPiHzqtYTK+ucNQ1+EChIJKAFd+kTwwMUrHQfnw1P0u/g6pFDyDVJCr4w8jcQBQAO0FIDoGr1IXwt02Cdqoag78LFhVnPce6wofUYS3hTfw0cIfjKYqJIL58LuN7zMlH64eLIX4T2e+sQs6LgvlNhWU2kdfOgMjbP/7zpD4eSyogJvu4a7z6eKwjW1L7hqTb1ZrI5okKXIlj6LbZkt9zF/1UN5m261JBy8PEHpnCBdfR8Kegcv+OsQ29+tPz4kzwziLvv/umWfqwYD6f827hRqQeYQBLN5XIamCFztMo9OE6/PCK75ZdkL3xqQGmtauZSCWnSytUwA46i80NZVXk9l1bqK5B5SS1kbAtSErBGLLna5iR5XyW74YC3r+lNyJRWrI2J9OpLFHYMIVbCXnZJthV5nAG+kpg4ReyEmEtjw2d/GG5XexQgH8NJo/9o/BJRLJTEBE8"};
   async function devBar(pv, token) {
     let map;
     try {
