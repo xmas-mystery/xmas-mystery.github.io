@@ -1797,7 +1797,7 @@
             stage = 3; g.classList.add("pol");
             const [a, b] = C.pointer.map(k => S[k]), dx = b[0] - a[0], dy = b[1] - a[1];
             add("line", { class: "p", x1: a[0], y1: a[1], x2: a[0] + dx * 6.4, y2: a[1] + dy * 6.4 }, lines);
-            for (let k = 2; k <= 6; k++) add("circle", { class: "tick", cx: a[0] + dx * k, cy: a[1] + dy * k, r: .9 }, marks);
+            if (!C.noticks) for (let k = 2; k <= 6; k++) add("circle", { class: "tick", cx: a[0] + dx * k, cy: a[1] + dy * k, r: .9 }, marks);
             msg(C.m3);
           } else msg(C.m2 + `<br><span class="sjc">${C.m1bad}</span>`);
         } else if (stage === 3) {
