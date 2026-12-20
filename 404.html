@@ -207,20 +207,23 @@
   .spectro .smark { width: 100%; margin-top: 8px; padding: 9px; border-radius: 4px; border: 1px solid #39ff7a; background: #0d3a1c; color: #39ff7a; font: 700 14px "Courier New", monospace; letter-spacing: .08em; }
   .spectro .sfound { margin-top: 8px; text-align: center; font: 13px "Courier New", monospace; color: #ffe26b; }
   .spectro .smsg { text-align: center; font-size: 12px; color: #ff8a65; min-height: 1.2em; margin-top: 4px; }
-  /* Wort des Tages (Wordle, Akte 20) */
-  .wdl { margin: 14px -6px; padding: 14px 12px; border-radius: 8px; background: #c8102e; background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size: 6px 6px; color: #fff; text-align: center; }
-  .wdl .wt { font: 900 26px/1 Impact, "Arial Black", sans-serif; letter-spacing: .02em; margin: 2px 0 12px; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
-  .wdl .wsub { font: 700 11px "Courier New", monospace; letter-spacing: .14em; opacity: .85; margin-bottom: 6px; }
+  /* Wort des Tages (Wordle, Akte 20) im Zeitungs-Look des Kalenders */
+  .wdl { position: relative; margin: 16px -4px; padding: 16px 12px 14px; background: #f3ead4; color: #2b2118; text-align: center; box-shadow: 0 3px 12px rgba(60,35,10,.25); border-top: 3px double #2b2118; border-bottom: 3px double #2b2118;
+    background-image: radial-gradient(rgba(90,60,20,.06) 1px, transparent 1px); background-size: 4px 4px; transform: rotate(-.4deg); }
+  .wdl .wsub { font: 700 10px "Special Elite", "Courier New", monospace; letter-spacing: .16em; color: #6b5a44; border-bottom: 1px solid #b9a888; padding-bottom: 5px; margin-bottom: 8px; }
+  .wdl .wt { font: 900 28px/1 Georgia, "Times New Roman", serif; letter-spacing: .02em; margin: 4px 0 2px; color: #9b2226; }
+  .wdl .wno { font: italic 13px Georgia, serif; color: #6b5a44; margin-bottom: 12px; }
   .wdl .wrow { display: flex; justify-content: center; gap: 5px; margin-bottom: 5px; }
-  .wdl .wrow.live { position: relative; }
-  .wdl .wc { width: 46px; height: 46px; display: grid; place-items: center; font: 800 26px Arial, sans-serif; border-radius: 2px; background: #787c7e; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
-  .wdl .wc.g { background: #4caf3a; } .wdl .wc.y { background: #eaa53b; } .wdl .wc.e { background: #fff; color: #222; box-shadow: inset 0 0 0 2px #bbb; }
+  .wdl .wc { width: 42px; height: 42px; display: grid; place-items: center; font: 700 23px "Special Elite", "Courier New", monospace; color: #fff; border-radius: 3px; background: #8a8178; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+  .wdl .wc.g { background: #2d6a4f; } .wdl .wc.y { background: #c9a227; } .wdl .wc.e { background: #fffaf0; color: #2b2118; box-shadow: inset 0 0 0 2px #cbbd9f; }
+  .wdl .wrow.live.cur .wc.e { box-shadow: inset 0 0 0 2px #9b2226; }
   .wdl .wc.flip { animation: wflip .45s ease both; } @keyframes wflip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
-  .wdl .wsep { font: 12px "Courier New", monospace; opacity: .8; margin: 8px 0 6px; }
-  .wdl .win { display: flex; gap: 6px; max-width: 260px; margin: 10px auto 0; }
-  .wdl .win input { flex: 1; min-width: 0; text-transform: uppercase; font: 800 20px Arial, sans-serif; letter-spacing: .3em; text-align: center; padding: 8px; border: 0; border-radius: 4px; color: #222; }
-  .wdl .win button { border: 0; border-radius: 4px; background: #fff; color: #c8102e; font-weight: 800; padding: 0 14px; }
-  .wdl .wmsg { min-height: 1.3em; margin-top: 8px; font-size: 14px; }
+  .wdl .wsep { font: 18px "Caveat", cursive; color: #1f3c88; margin: 6px 0 4px; }
+  .wdl .win { display: flex; gap: 6px; max-width: 270px; margin: 10px auto 0; }
+  .wdl .win input { flex: 1; min-width: 0; text-transform: uppercase; font: 700 19px "Special Elite", "Courier New", monospace; letter-spacing: .25em; text-align: center; padding: 8px; border: 1px solid #b9a888; border-radius: 3px; background: #fffaf0; color: #2b2118; }
+  .wdl .win button { border: 0; border-radius: 3px; background: #9b2226; color: #fff; font: 700 14px Georgia, serif; padding: 0 14px; }
+  .wdl .wmsg { min-height: 1.3em; margin-top: 8px; font: 15px Georgia, serif; color: #2b2118; }
+  .wdl .wleg { display: flex; justify-content: center; gap: 12px; font: 12px Georgia, serif; color: #6b5a44; margin: -4px 0 10px; } .wdl .wleg i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
   .wdl.shake .wrow.live.cur { animation: shake .4s; }
   /* Sternjagd (Akte 19): Großer Wagen -> Polarstern -> Kleiner Bär */
   .sjagd { margin: 14px -6px; padding: 12px; border-radius: 8px; background: radial-gradient(ellipse at 50% 30%, #18264a, #070b18 75%); color: #dfe6ff; text-align: center; }
@@ -2115,7 +2118,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "wyaxS1pP/S+g6c2F", "ct": "+EkvVdTnFHZFyz9faQ9O9mhZGWgiUImKimAP5mdgswJ84TOblk0xcOgjL5gB8nzu8Sb7NHSrX1BkqTWADSLX2xXylWXssH4ehFimlsriLyi2UU0o3BWt7e1V/ih4Y4vS/pF2tDR0ekPsSI5pGvd4x7P19XvJTmyGWp7vLozO1Weck7W+wTqB+vwHxbzhvUE0aIT+/Q16paFLIeKx9zV40Ly+qgCY3bwy++D0pJfxtCHb3Bk2pDKeL4KVL+k75fsR+muBXKE7C86oBd1pxurADkJ334nbAPBTJ4LmYp7snLDFlJm2KST++NGeuiBVJxDBa4MA4M1eLD++mK/Ue66Tfl2/wCiMhXj6FUVK61hXk0V7ezqKpLtOX14ilB2KFp1Co2JO0sGM5lYaTH/LXp3e9qW/pijSZNNSEOqb7333kSDJRlLBH1FOmoTgPeZEqWJJNkwawnKeJMJ1ANWupOOhME/mcgYc9wtF8X/abg9E9Bjjh579rktomLDeOoQG/F+WDsXwJuy2oa0wTqm0J480An6Q6eO6RI9oY8FCRXpS8QnINzpq7oj2mkoJ7NBkyfk/ZMeVypMLH3iR48/12yOnRtqqJksmm9aQ"};
+  const DEV = {"iv": "PTAhC3l1os8UY1Qh", "ct": "ZK6Niy6u0+7W7jYArhVRBcf6ypncrWUhS+JsJ8kR8xa8jksnmtYDV5l2btaPVdVJe9k6Ad+xV8dwElu4McRP0G79mjNsvdmSV7VM04r5kqKv5OqEz2YGsCs+DcbF2pSWijWZm7xrTBDCzQy8WjIFxiwMdMl56oYdh+GgHLSXitN7/lTJrD6pFD1TYLfmrtZMMEfVdKIZnD4RyegiaZuPZ0/JxoJM2DKd1y4WdmqfZi0MOBFEUKffg7yOETu75hUlDTgHUCVk2oj0b+65bY36wr8eCvnyyQp9Fl1bKr/WzHszEZlKXB0JrjQVNe9HYslinxhGnGHWiYBdmWd2r8EzS9wxKr0fPYOl+k+1A2C7uhrpXSmmWrKpTv1lv4KkAZw+DFoSnXyIlZCzCuXXQ6jcWRWCDA5GJqCt5Dfqzgi8ptsZhT2eL/VPTAPkdngom8C4znKn+4EGW6AX8Y1/2YAi3SodR5yrqiD8tTO/tkHOpWALxBWZoveFVXItK58HpZNfq9BGPSz5iudBVHdziMhe59QqNoghOb4DEKPvVD5tJSX0VUmCZ71TEDPfJ2/Ab/Ix2/plHDFtd/Pt0lzUO+7n9aF4cQFpNLJc"};
   async function devBar(pv, token) {
     let map;
     try {
