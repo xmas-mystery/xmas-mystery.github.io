@@ -222,6 +222,18 @@
   .wdl .win button { border: 0; border-radius: 4px; background: #fff; color: #c8102e; font-weight: 800; padding: 0 14px; }
   .wdl .wmsg { min-height: 1.3em; margin-top: 8px; font-size: 14px; }
   .wdl.shake .wrow.live.cur { animation: shake .4s; }
+  /* Sternjagd (Akte 19): Großer Wagen -> Polarstern -> Kleiner Bär */
+  .sjagd { margin: 14px -6px; padding: 12px; border-radius: 8px; background: radial-gradient(ellipse at 50% 30%, #18264a, #070b18 75%); color: #dfe6ff; text-align: center; }
+  .sjagd .sjh { font: 700 11px "Courier New", monospace; letter-spacing: .14em; color: #9fb0e0; margin-bottom: 6px; }
+  .sjagd svg { width: 100%; max-width: 360px; display: block; margin: 0 auto; touch-action: manipulation; }
+  .sjagd .st { cursor: pointer; } .sjagd .st circle.core { fill: #fff; } .sjagd .st circle.hit { fill: transparent; }
+  .sjagd .st.sel circle.core { fill: #ffd76a; filter: drop-shadow(0 0 3px #ffd76a); } .sjagd .st.bad circle.core { fill: #ff5a4a; }
+  .sjagd .st.pol circle.core { fill: #9fe8ff; filter: drop-shadow(0 0 4px #9fe8ff); }
+  .sjagd line.w { stroke: #ffd76a; stroke-width: .5; opacity: .8; } .sjagd line.p { stroke: #9fe8ff; stroke-width: .35; stroke-dasharray: 1 1; } .sjagd line.k { stroke: #9fe8ff; stroke-width: .5; opacity: .85; }
+  .sjagd circle.tick { fill: none; stroke: #9fe8ff; stroke-width: .25; opacity: .7; }
+  .sjagd text.lt { fill: #ffe9a8; font: 700 4.2px Georgia, serif; text-anchor: middle; }
+  .sjagd .sjm { min-height: 2.6em; margin-top: 8px; font-size: 14px; line-height: 1.4; }
+  .sjagd .sjc { color: #ffd76a; font: 700 12px "Courier New", monospace; }
   .xjoker { margin: 12px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
   .xjtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .xjlabel { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .06em; }
@@ -1651,10 +1663,11 @@
       ajPaint();
     }, 0);
 
+    const b64json = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s), ch => ch.charCodeAt(0))));
     // Labor-Mikroskop: Proben vergleichen (Fokus, Weißlicht/UV)
     const initMicro = el => {
       if (el._init) return; el._init = true;
-      const S = JSON.parse(atob(el.dataset.samples)), cv = el.querySelector("canvas"), ctx = cv.getContext("2d");
+      const S = b64json((el.dataset.samples)), cv = el.querySelector("canvas"), ctx = cv.getContext("2d");
       const dpr = Math.min(2, window.devicePixelRatio || 1), W = 300; cv.width = W * dpr; cv.height = W * dpr; ctx.scale(dpr, dpr);
       const fc = el.querySelector(".mfocus"), lab = el.querySelector(".mlabel"), rd = el.querySelector(".mread");
       let cur = 0, uv = false;
@@ -1693,7 +1706,7 @@
     // Spektrometer: Verstärkung einstellen, Peaks suchen und markieren
     const initSpectro = el => {
       if (el._init) return; el._init = true;
-      const D = JSON.parse(atob(el.dataset.spec)), cv = el.querySelector("canvas"), ctx = cv.getContext("2d");
+      const D = b64json((el.dataset.spec)), cv = el.querySelector("canvas"), ctx = cv.getContext("2d");
       const W = 320, H = 150, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cv.style.aspectRatio = W + "/" + H; ctx.scale(dpr, dpr);
       const gain = el.querySelector(".sgain"), cur = el.querySelector(".scur"), rd = el.querySelector(".sread"), msg = el.querySelector(".smsg"), fd = el.querySelector(".sfound");
       const X = nm => 24 + (nm - 350) / 400 * (W - 34), noise = []; let seed = 18;
@@ -1756,6 +1769,45 @@
       mark();
     };
     setTimeout(() => view.querySelectorAll(".wdl").forEach(initWordle), 0);
+
+    // Sternjagd: Großen Wagen finden, Hinterachse fünfmal verlängern, Polarstern antippen
+    const initSjagd = el => {
+      if (el._init) return; el._init = true;
+      const C = b64json((el.dataset.cfg)), svg = el.querySelector("svg"), m = el.querySelector(".sjm"), NS = "http://www.w3.org/2000/svg";
+      const S = C.stars; let stage = 0; const sel = new Set();
+      const add = (tag, at, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; };
+      const lines = add("g", {}), marks = add("g", {});
+      S.forEach((s, i) => { const g = add("g", { class: "st", "data-i": i }); add("circle", { class: "hit", cx: s[0], cy: s[1], r: 3.2 }, g); add("circle", { class: "core", cx: s[0], cy: s[1], r: s[2] || .8 }, g); });
+      const msg = (h) => m.innerHTML = h; msg(C.m0);
+      const el_ = i => svg.querySelector(`.st[data-i="${i}"]`);
+      svg.addEventListener("click", e => {
+        const g = e.target.closest(".st"); if (!g) return; const i = +g.dataset.i;
+        if (stage === 0) {
+          if (C.wagen.includes(i)) { if (sel.has(i)) return; sel.add(i); g.classList.add("sel"); msg(`${C.m0}<br><span class="sjc">Wagen-Sterne: ${sel.size} von 7</span>`);
+            if (sel.size === 7) { C.wl.forEach(([a, b]) => add("line", { class: "w", x1: S[a][0], y1: S[a][1], x2: S[b][0], y2: S[b][1] }, lines)); stage = 1; msg(C.m1); } }
+          else { g.classList.add("bad"); setTimeout(() => g.classList.remove("bad"), 500); sel.forEach(j => el_(j).classList.remove("sel")); sel.clear(); msg(`${C.mbad}<br><span class="sjc">Wagen-Sterne: 0 von 7</span>`); }
+        } else if (stage === 1) {
+          if (i === C.pointer[0]) { stage = 2; g.classList.add("pol"); msg(C.m2); }
+          else { msg(C.m1 + `<br><span class="sjc">${C.m1bad}</span>`); }
+        } else if (stage === 2) {
+          if (i === C.pointer[1]) {
+            stage = 3; g.classList.add("pol");
+            const [a, b] = C.pointer.map(k => S[k]), dx = b[0] - a[0], dy = b[1] - a[1];
+            add("line", { class: "p", x1: a[0], y1: a[1], x2: a[0] + dx * 6.4, y2: a[1] + dy * 6.4 }, lines);
+            for (let k = 2; k <= 6; k++) add("circle", { class: "tick", cx: a[0] + dx * k, cy: a[1] + dy * k, r: .9 }, marks);
+            msg(C.m3);
+          } else msg(C.m2 + `<br><span class="sjc">${C.m1bad}</span>`);
+        } else if (stage === 3) {
+          if (i === C.polaris) {
+            stage = 4; g.classList.add("pol");
+            C.kl.forEach(([p, q]) => add("line", { class: "k", x1: S[p][0], y1: S[p][1], x2: S[q][0], y2: S[q][1] }, lines));
+            C.kb.forEach(([k, l], n) => setTimeout(() => { el_(k).classList.add("pol"); add("text", { class: "lt", x: S[k][0], y: S[k][1] - 2.6 }, marks).textContent = l; }, 350 * n));
+            setTimeout(() => { msg(C.m4); (el.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } }); }, 350 * C.kb.length + 300);
+          } else { g.classList.add("bad"); setTimeout(() => g.classList.remove("bad"), 500); msg(C.m3 + `<br><span class="sjc">${C.m3bad}</span>`); }
+        }
+      });
+    };
+    setTimeout(() => view.querySelectorAll(".sjagd").forEach(initSjagd), 0);
 
     // Bleistift-Trick: leeres Blatt, Abdruck der Schrift (gespiegelt) erscheint beim Reiben
     const initRub = async el => {
