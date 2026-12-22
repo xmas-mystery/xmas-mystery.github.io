@@ -237,6 +237,23 @@
   .sjagd text.lt { fill: #ffe9a8; font: 700 4.2px Georgia, serif; text-anchor: middle; }
   .sjagd .sjm { min-height: 2.6em; margin-top: 8px; font-size: 14px; line-height: 1.4; }
   .sjagd .sjc { color: #ffd76a; font: 700 12px "Courier New", monospace; }
+  /* Wildkamera (Akte 21) */
+  .wcam { margin: 14px -6px; padding: 12px; border-radius: 8px; background: #141a16; color: #cfe8d6; font: 13px/1.4 -apple-system, sans-serif; }
+  .wcam .wch { display: flex; justify-content: space-between; font: 700 11px "Courier New", monospace; letter-spacing: .14em; color: #7fae8c; margin-bottom: 8px; }
+  .wcam .wslots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 10px; }
+  .wcam .wslots span { height: 30px; border: 1px dashed #3d5a45; border-radius: 3px; display: grid; place-items: center; font: 700 12px "Courier New", monospace; color: #7fae8c; }
+  .wcam .wslots span.on { border-style: solid; background: #1f3326; color: #e8fff0; }
+  .wcam .wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wcam .wf { position: relative; padding: 0; border: 2px solid #2a3b30; border-radius: 4px; background: #000; overflow: hidden; line-height: 0; }
+  .wcam .wf svg { width: 100%; display: block; }
+  .wcam .wf .wn { position: absolute; top: 4px; left: 4px; min-width: 22px; height: 22px; border-radius: 11px; background: #e0a73a; color: #000; font: 700 13px/22px "Courier New", monospace; display: none; }
+  .wcam .wf.picked { border-color: #e0a73a; } .wcam .wf.picked .wn { display: block; }
+  .wcam .wf.ok { border-color: #39ff7a; }
+  .wcam .wbar { display: flex; gap: 8px; margin-top: 10px; } .wcam .wbar button { flex: 1; padding: 9px; border-radius: 4px; border: 1px solid #3d5a45; background: #1f3326; color: #cfe8d6; font: 700 13px "Courier New", monospace; }
+  .wcam .wbar button.go { background: #2d6a4f; border-color: #39ff7a; color: #fff; }
+  .wcam .wmsg { margin-top: 8px; min-height: 1.3em; text-align: center; font: 13px "Courier New", monospace; color: #ffe26b; }
+  .wcam .wzoom { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.92); display: grid; place-items: center; padding: 12px; }
+  .wcam .wzoom svg { width: 100%; max-width: 640px; border: 2px solid #3d5a45; }
   .xjoker { margin: 12px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
   .xjtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .xjlabel { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .06em; }
@@ -1811,6 +1828,41 @@
       });
     };
     setTimeout(() => view.querySelectorAll(".sjagd").forEach(initSjagd), 0);
+
+    // Wildkamera: Nachtbilder in die richtige Reihenfolge bringen
+    const initWcam = el => {
+      if (el._init) return; el._init = true;
+      const C = b64json(el.dataset.cfg), grid = el.querySelector(".wgrid"), slots = el.querySelector(".wslots"), msg = el.querySelector(".wmsg");
+      const N = C.frames.length; let pick = [];
+      grid.innerHTML = C.show.map(k => `<button type="button" class="wf" data-k="${k}"><span class="wn"></span>${C.frames[k]}</button>`).join("");
+      slots.innerHTML = Array.from({ length: N }, (_, i) => `<span>${i + 1}</span>`).join("");
+      const paint = () => {
+        grid.querySelectorAll(".wf").forEach(b => { const i = pick.indexOf(+b.dataset.k); b.classList.toggle("picked", i >= 0); b.querySelector(".wn").textContent = i >= 0 ? i + 1 : ""; });
+        slots.querySelectorAll("span").forEach((s, i) => { s.classList.toggle("on", i < pick.length); });
+      };
+      let lastTap = { k: -1, t: 0 };
+      grid.onclick = e => {
+        const b = e.target.closest(".wf"); if (!b || el.classList.contains("done")) return; e.preventDefault();
+        const k = +b.dataset.k, now = Date.now();
+        if (lastTap.k === k && now - lastTap.t < 350) { const z = document.createElement("div"); z.className = "wzoom"; z.innerHTML = C.frames[k]; z.onclick = () => z.remove(); el.appendChild(z); lastTap = { k: -1, t: 0 }; return; }
+        lastTap = { k, t: now };
+        const i = pick.indexOf(k); if (i >= 0) pick = pick.slice(0, i); else if (pick.length < N) pick.push(k);
+        paint(); msg.textContent = "";
+      };
+      el.querySelector(".wreset").onclick = e => { e.preventDefault(); if (el.classList.contains("done")) return; pick = []; paint(); msg.textContent = ""; };
+      el.querySelector(".go").onclick = e => {
+        e.preventDefault(); if (el.classList.contains("done")) return;
+        if (pick.length < N) { msg.textContent = `Erst alle ${N} Bilder nummerieren.`; return; }
+        const right = pick.filter((k, i) => k === i).length;
+        if (right < N) { msg.textContent = `Datenrettung fehlgeschlagen: ${right} von ${N} Bildern stehen an der richtigen Stelle.`; return; }
+        el.classList.add("done"); msg.textContent = "✓ Zeitstempel wiederhergestellt.";
+        grid.innerHTML = pick.map(k => `<button type="button" class="wf ok" data-k="${k}">${C.fixed[k]}</button>`).join("");
+        grid.onclick = e2 => { const b = e2.target.closest(".wf"); if (!b) return; const z = document.createElement("div"); z.className = "wzoom"; z.innerHTML = C.fixed[+b.dataset.k]; z.onclick = () => z.remove(); el.appendChild(z); };
+        (el.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
+      };
+      paint();
+    };
+    setTimeout(() => view.querySelectorAll(".wcam").forEach(initWcam), 0);
 
     // Bleistift-Trick: leeres Blatt, Abdruck der Schrift (gespiegelt) erscheint beim Reiben
     const initRub = async el => {
