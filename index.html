@@ -254,6 +254,26 @@
   .wcam .wmsg { margin-top: 8px; min-height: 1.3em; text-align: center; font: 13px "Courier New", monospace; color: #ffe26b; }
   .wcam .wzoom { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.92); display: grid; place-items: center; padding: 12px; }
   .wcam .wzoom svg { width: 100%; max-width: 640px; border: 2px solid #3d5a45; }
+  /* Überwachungsfoto (Akte 22): Schiebepuzzle + Zoom & Enhance */
+  .surv { margin: 14px -6px; padding: 12px; border-radius: 8px; background: #101214; color: #d7dde4; font: 13px/1.4 -apple-system, sans-serif; }
+  .surv .svh { display: flex; justify-content: space-between; font: 700 11px "Courier New", monospace; letter-spacing: .14em; color: #8a96a3; margin-bottom: 8px; }
+  .surv .spz { position: relative; width: 100%; aspect-ratio: 160/110; background: #000; border: 1px solid #333; overflow: hidden; touch-action: manipulation; }
+  .surv .spz .tl { position: absolute; width: 33.333%; height: 33.333%; padding: 0; border: 0; background: #000; transition: left .15s, top .15s; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); overflow: hidden; }
+  .surv .spz .tl svg { width: 300%; height: 300%; display: block; position: absolute; }
+  .surv .sview { position: relative; width: 100%; aspect-ratio: 160/110; background: #000; border: 1px solid #333; overflow: hidden; }
+  .surv .sview svg { width: 100%; height: 100%; display: block; transition: filter .5s; }
+  .surv .sview .ret { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#39ff7a, #39ff7a) 50% 0/1px 100% no-repeat, linear-gradient(#39ff7a, #39ff7a) 0 50%/100% 1px no-repeat; opacity: .25; }
+  .surv .sbtn { width: 100%; margin-top: 8px; padding: 9px; border-radius: 4px; border: 1px solid #39ff7a; background: #0d3a1c; color: #39ff7a; font: 700 13px "Courier New", monospace; letter-spacing: .08em; }
+  .surv .sbtn[disabled] { opacity: .4; }
+  .surv .smsg { margin-top: 8px; min-height: 1.3em; text-align: center; font: 13px "Courier New", monospace; color: #ffe26b; }
+  .surv .scnt { text-align: right; font: 11px "Courier New", monospace; color: #8a96a3; margin-top: 4px; }
+  .hbefehl { position: relative; margin: 14px 2px; padding: 16px 16px 20px; background: #fbf7ec; color: #2b2118; border: 1px solid #c9b996; box-shadow: 0 3px 10px rgba(0,0,0,.2); font: 15px/1.5 Georgia, serif; }
+  .hbefehl h4 { margin: 0 0 8px; text-align: center; font: 700 20px Georgia, serif; letter-spacing: .1em; }
+  .hbefehl .hb-sig { margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 13px; }
+  .hbefehl .hb-sig span { border-top: 1px solid #2b2118; padding-top: 2px; min-width: 120px; text-align: center; }
+  .hbefehl .stamp { position: absolute; right: 18px; top: 46px; transform: rotate(-14deg) scale(2.4); opacity: 0; padding: 4px 10px; border: 3px solid #b3122e; color: #b3122e; font: 700 18px "Special Elite", "Courier New", monospace; letter-spacing: .1em; transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
+  .hbefehl.done .stamp { transform: rotate(-14deg) scale(1); opacity: .85; }
+  .hbefehl button { margin-top: 12px; }
   .xjoker { margin: 12px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
   .xjtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .xjlabel { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .06em; }
@@ -1864,6 +1884,57 @@
     };
     setTimeout(() => view.querySelectorAll(".wcam").forEach(initWcam), 0);
 
+    // Überwachungsfoto: Schiebepuzzle, dann gezielt vergrößern und schärfen
+    const initSurv = el => {
+      if (el._init) return; el._init = true;
+      const C = b64json(el.dataset.cfg), pz = el.querySelector(".spz"), msg = el.querySelector(".smsg"), cnt = el.querySelector(".scnt");
+      let pos = [...Array(9).keys()], moves = 0; // pos[tile] = slot; tile 8 = leer
+      const rnd = (() => { let s = 4711; return () => (s = s * 16807 % 2147483647) / 2147483647; })();
+      const nb = s => [s - 3, s + 3, s % 3 ? s - 1 : -1, s % 3 < 2 ? s + 1 : -1].filter(x => x >= 0 && x < 9);
+      let prev = -1; for (let i = 0; i < 60; i++) { const e = pos[8], opts = nb(e).filter(x => x !== prev), sl = opts[rnd() * opts.length | 0], tile = pos.indexOf(sl); pos[tile] = e; pos[8] = sl; prev = e; }
+      pz.innerHTML = [...Array(8).keys()].map(k => `<button type="button" class="tl" data-k="${k}"><svg viewBox="0 0 160 110" style="left:${-(k % 3) * 100}%;top:${-(k / 3 | 0) * 100}%">${C.svg}</svg></button>`).join("");
+      const draw = () => pz.querySelectorAll(".tl").forEach(b => { const s = pos[+b.dataset.k]; b.style.left = (s % 3) * 33.333 + "%"; b.style.top = (s / 3 | 0) * 33.333 + "%"; });
+      draw();
+      pz.onclick = e => {
+        const b = e.target.closest(".tl"); if (!b || el.classList.contains("solved")) return; e.preventDefault();
+        const k = +b.dataset.k, s = pos[k], em = pos[8]; if (!nb(em).includes(s)) return;
+        pos[k] = em; pos[8] = s; moves++; cnt.textContent = moves + " Züge"; draw();
+        if (pos.every((p, i) => p === i)) {
+          el.classList.add("solved"); msg.textContent = "✓ Bild rekonstruiert.";
+          setTimeout(() => {
+            pz.outerHTML = `<div class="sview"><svg viewBox="0 0 160 110" style="filter:blur(1.4px)">${C.svg}</svg><div class="ret"></div></div>`;
+            el.querySelector(".sbtns").hidden = false; zoomInit();
+          }, 700);
+        }
+      };
+      const zoomInit = () => {
+        const v = el.querySelector(".sview"), svg = v.querySelector("svg"), btn = el.querySelector(".senh"); let lvl = 0, vb = [0, 0, 160, 110], sharp = false;
+        msg.textContent = C.z[0].msg;
+        const setVB = async to => { const fr = vb.slice(); for (let i = 1; i <= 12; i++) { vb = fr.map((a, j) => a + (to[j] - a) * i / 12); svg.setAttribute("viewBox", vb.join(" ")); await new Promise(r => setTimeout(r, 30)); } };
+        v.onclick = async e => {
+          if (lvl >= C.z.length) return;
+          const r = v.getBoundingClientRect(), x = vb[0] + (e.clientX - r.left) / r.width * vb[2], y = vb[1] + (e.clientY - r.top) / r.height * vb[3], T = C.z[lvl];
+          if (!sharp && lvl > 0) { msg.textContent = "Zu unscharf. Erst das Bild verbessern."; return; }
+          if (x < T.hit[0] || x > T.hit[0] + T.hit[2] || y < T.hit[1] || y > T.hit[1] + T.hit[3]) { msg.textContent = T.miss; return; }
+          sharp = false; svg.style.filter = "blur(2.2px) contrast(1.4)"; msg.textContent = "Vergrößere …"; await setVB(T.to); lvl++;
+          btn.disabled = false; msg.textContent = "Vergrößert. Aber viel zu pixelig. Bild verbessern!";
+        };
+        btn.onclick = async e => {
+          e.preventDefault(); btn.disabled = true; msg.textContent = "Verbessere …";
+          for (const f of ["blur(1.4px) contrast(1.3)", "blur(.7px) contrast(1.15)", "none"]) { svg.style.filter = f; await new Promise(r => setTimeout(r, 450)); }
+          sharp = true;
+          if (lvl >= C.z.length) { msg.innerHTML = C.done; (el.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } }); }
+          else msg.textContent = C.z[lvl].msg;
+        };
+      };
+    };
+    setTimeout(() => view.querySelectorAll(".surv").forEach(initSurv), 0);
+    view.addEventListener("click", e => {
+      const b = e.target.closest(".hbefehl .hbgo"); if (!b) return; e.preventDefault();
+      const h = b.closest(".hbefehl"); h.classList.add("done"); b.remove();
+      (h.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
+    });
+
     // Bleistift-Trick: leeres Blatt, Abdruck der Schrift (gespiegelt) erscheint beim Reiben
     const initRub = async el => {
       if (el._init) return; el._init = true;
@@ -2170,7 +2241,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "RyKlHBfIrmA7X5+5", "ct": "DfV91eHDbq2qMO4UDqAZ2V7MZeZJhuAT0qO3Lbasel2EW7RdfKGS0ZoHs/8O3y9e3DWrNBCCdc4BeY2CD6iX7Rt5LpKkmpzMVnmWIxEuySdOEUtOD0ecUhlsCZtjmYz7kSABSqxkCWg18zkEn3BWUst8yq+dKfNtGf83BLkLCbrHa+aK0EMU+mTVZUXmCSubqUqsAmYG6GFLaxbPP3esqtif/jT9G9XBGc61bhc7D0sWAylSJlKL67belI7qXebr6LDyQ5wy8xDitg24Cf6Cr6XxRbBq4tDDFfI22J6mxu+JiGyIBbYbGmhXMupJjqj3xmkVAb5PFQ+fz+Yfe21EZpQwgh6N7iQzVzMY0RK6mcrUhkireVSqwqRSV5JftX6JNsor4zSd6OPLn4xXO3cyciUuqPRQHW44lvEt3DiTnHj1iNu0+NXOE6SOokdliaI1xFmZc2Cvo3SzfewITLMPwvGRsgDYb3MR/MghBIZK9l9EkJBMwtjkFerLOXj8pdyAGyAgFx0iFB23YmY4dU7oYhDdql3/Svb8wGJySU2cAfUC0HNwViJ+HU6gOlVIJ7Kp7a3M/SsmL76kiTdAlrBbJzyvmBBX7sBm"};
+  const DEV = {"iv": "thsh4Q7OcBc7fhZf", "ct": "CEYLaR11otmrtBad6a6Wj4CAMf+xZ2zby8tmEsZukSlhmUNV24B6HfRd+Wt6CUXUHnVKx8sHYvBMiEiKnDPMx7twRq8eF07z+6sGztAvNdFlorIRumYh5FuUpDxpbIzSz3WNOl/spq8XGQkCvnHDZqpg7yROo9EDNEh5O6zxH6MwV7wLsJXw7R9y2R9swJjxsioQa1ol7VApZC2OgdOBYM1qUFHo1d7RydrN0IwkiaohXNwBfQh2FsXmKAs5JggrEBdx231BQ8p5xwSP6VxIN1E9Jx/Vb92bqEWZ/RV1n6R9xpnmw9Ha68b3OdWiHgtvbcnJeJnxfZBS7FKNifUoikC8K4VlW4biOrBcQROpbCdnUgeoEo9XK2in2hs4gFF5iYA4eXsBERXal8M5SKo8kp/ABo5Oe8QlKntfS5EfEC1bU00pmg2WP9KVpWga+dcsl6RrahNWI2mL6NwRRGEKtcKCmxr3H9p0hXQ6bFZnKJptfQc5fudHV0lWLi8ylssh6j6nXT2YmBZ/EHdk+JVO8K3t+vcbA+Zu5ot80Q/C8tedUz7As0tUf3Bb2pNvKqwziV0TiZzbpLjE1jFbKXeNAayoZsbPhdwF"};
   async function devBar(pv, token) {
     let map;
     try {
