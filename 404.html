@@ -1625,8 +1625,7 @@
       const root = f.parentElement, g = root.querySelector(".mini-ok"), bd = root.querySelector(".mini-bad");
       if (ok) {
         g.hidden = false; g.classList.add("fade"); if (bd) bd.hidden = true;
-        const u = f.dataset.unlock && document.getElementById(f.dataset.unlock);
-        if (u) { u.style.display = "block"; u.classList.add("fade"); }
+        (f.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
         f.remove();
       } else if (bd) { bd.hidden = false; bd.classList.remove("shake"); void bd.offsetWidth; bd.classList.add("shake"); }
     });
@@ -2290,7 +2289,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "bMtUYq5rXfE0+b/4", "ct": "MF2ApqP6Wd9/ZJj3r1ZcXr8IFfYqLc8Vy73yF3DJU5zcAKydm6MMkFNN2YwRb5+l0SLfAn094u7LjIkM9o0nYC6Nw8nHZUdYWtpk5o3bRAbUdgQ3JZPKIgElbm5bHSNFBOF4zsLUJlLh9aZWJMznbp+XDDvvXffQ2FdI+rl5QJGvM8zeef6lAUx3AATt7e8Y6F75QS1tMGat/NXbWfKCoIcxQGRDPfPzGKSv+gIxUXYtp5qKWpDLfg+MGsM+FcLZzJqgkNJGFgKTXx+SYadJ+b4/qBbsGeRCldYKlH6GaUvJmhjFBNUApWlES9Avu98ciSaEBS5Ok3VS/SjfBHCorAciypHZ4u9xfRYIGMpruYAhCzO5ThcmNmRG1bLvG9lakqGDE7gMF3nZLtk4WZDCTZYGvOeHn15hqUyRuwO/QRPugWSnl/Mg7+Pl1WnRbOb2qK8uL3PW/bMN9tW+XbJVIGu0ergIZp1gIs70oORCQswxat/91KKoGtORB8K2aOnz7D0Wv5qndx1TpmKlqme2Tmc9VwKbLfcRNPEn/YVbD1ZvwymGB8aXXO+PTlzBrh8A0W/kbzi3omtKdUL9/cK/VLc4WL9gyjv3"};
+  const DEV = {"iv": "G2lmiA/WLVL6O8w9", "ct": "pmHVJdBY+6Jorx5RWE/PmLxj9SXuWfcYB36eqmhF4nLBmKOw1QJp/JRS3sVOF/eh6N6YhZvF59496Jnp2EBunUe7sx1ybxVjXMf6MpCZMigtMT/fdinOYBzfoHy24qUUVxkIllWbNGOjr9BtpoP6x51zmdWka8fDdMMeiJc5Eso1zaGc6M7TAztqBzakb/1UKpauKOpO5XBRgl4iYZXHGrKHuV/PeFuaiGfY3rXLctbFKMHjlExaUJA8pC1OTPK97ptsaBQM0q5jADk3YFdNu+0oHMSW7UN9FgNJk9hUX9b4e87nj1T+jH4NhVWRu4N3pOrrEx8k8xT5o3WVjzWhBkN2cHx6bdlcomHyhZDGBsqApfHvm8c7uJo8akj9v31JFE+fwot4YK3Uyb92Nur0z2WjTZEXpbuVxUdsvDhAYseh0xV0x0ETCiA4aIy/h4fn4jM1CCHm/4fSwHWyQISnKLxyVmQG0wv1agULzf8w3hSM/EIDYhEDkQBgukCp9YZJCDsSzEjk0VTtFo6yBo4DfhBR+UTuLRSfh/qw9MeB8FWnVLf/lYffqWhZ8KeqUj2Qng6s1YdMvkgc9CBcAVbWDlVMEBuXCwEC"};
   async function devBar(pv, token) {
     let map;
     try {

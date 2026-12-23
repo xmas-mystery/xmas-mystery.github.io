@@ -1625,8 +1625,7 @@
       const root = f.parentElement, g = root.querySelector(".mini-ok"), bd = root.querySelector(".mini-bad");
       if (ok) {
         g.hidden = false; g.classList.add("fade"); if (bd) bd.hidden = true;
-        const u = f.dataset.unlock && document.getElementById(f.dataset.unlock);
-        if (u) { u.style.display = "block"; u.classList.add("fade"); }
+        (f.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
         f.remove();
       } else if (bd) { bd.hidden = false; bd.classList.remove("shake"); void bd.offsetWidth; bd.classList.add("shake"); }
     });
