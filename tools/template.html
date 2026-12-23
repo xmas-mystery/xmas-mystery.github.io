@@ -277,6 +277,18 @@
   .hbefehl input { width: 64px; font: 700 15px "Special Elite", "Courier New", monospace; border: 0; border-bottom: 1.5px solid #2b2118; background: transparent; text-align: center; padding: 1px 2px; color: #1f3c88; }
   .hbefehl input.bad { border-bottom-color: #b3122e; background: rgba(179,18,46,.08); }
   .hbefehl .hbmsg { min-height: 1.2em; color: #b3122e; font-size: 14px; margin-top: 6px; }
+  /* Reißwolf (Akte 23) */
+  .shred { margin: 14px -6px; padding: 12px; border-radius: 8px; background: #2a2622; color: #eee4d0; }
+  .shred .shh { display: flex; justify-content: space-between; font: 700 11px "Courier New", monospace; letter-spacing: .14em; color: #b9a888; margin-bottom: 8px; }
+  .shred .sstrips { display: flex; justify-content: center; gap: 3px; touch-action: manipulation; }
+  .shred .sstrip { flex: 1; max-width: 46px; padding: 0; border: 0; background: #f6efe0; overflow: hidden; line-height: 0; position: relative; box-shadow: 0 2px 4px rgba(0,0,0,.4); transition: transform .15s; clip-path: polygon(0 0, 100% 0, 96% 8%, 100% 17%, 95% 26%, 100% 35%, 96% 44%, 100% 53%, 95% 62%, 100% 71%, 96% 80%, 100% 89%, 97% 100%, 0 100%, 4% 92%, 0 83%, 5% 74%, 0 65%, 4% 56%, 0 47%, 5% 38%, 0 29%, 4% 20%, 0 11%); }
+  .shred .sstrip svg { display: block; height: 100%; }
+  .shred .sstrip.sel { transform: translateY(-8px); box-shadow: 0 0 0 2px #e0a73a, 0 6px 10px rgba(0,0,0,.5); }
+  .shred.done .sstrips { gap: 0; } .shred.done .sstrip { clip-path: none; box-shadow: none; }
+  .shred .smsg2 { margin-top: 10px; min-height: 1.3em; text-align: center; font: 13px "Courier New", monospace; color: #ffe26b; }
+  .bekenner { margin: 16px 0; padding: 18px 16px; background: #111; color: #e9e2cf; border-radius: 4px; font: 16px/1.6 Georgia, serif; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+  .bekenner p { margin: 0 0 12px; } .bekenner .dc { float: left; font: 700 40px/0.9 "Special Elite", Georgia, serif; color: #c9a227; margin: 4px 8px 0 0; }
+  .bekenner .bsig { text-align: right; font-style: italic; color: #c9a227; }
   .xjoker { margin: 12px 0 4px; padding: 10px 12px; border: 1.5px dashed #b08a2e; border-radius: 6px; background: #fff8e2; }
   .xjtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .xjlabel { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .06em; }
@@ -1950,6 +1962,27 @@
       h.classList.add("done"); b.remove();
       (h.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
     });
+
+    // Reißwolf: Streifen durch Antippen tauschen, bis der Brief lesbar ist
+    const initShred = el => {
+      if (el._init) return; el._init = true;
+      const C = b64json(el.dataset.cfg), box = el.querySelector(".sstrips"), msg = el.querySelector(".smsg2"), N = C.n;
+      let order = C.shuffle.slice(), sel = -1, moves = 0;
+      const draw = () => { box.innerHTML = order.map((k, i) => `<button type="button" class="sstrip${i === sel ? " sel" : ""}" data-i="${i}" style="aspect-ratio:${C.w / N}/${C.h}"><svg viewBox="${k * C.w / N} 0 ${C.w / N} ${C.h}">${C.svg}</svg></button>`).join(""); };
+      draw();
+      box.onclick = e => {
+        const b = e.target.closest(".sstrip"); if (!b || el.classList.contains("done")) return; e.preventDefault();
+        const i = +b.dataset.i;
+        if (sel < 0) { sel = i; draw(); return; }
+        if (sel !== i) { [order[sel], order[i]] = [order[i], order[sel]]; moves++; }
+        sel = -1; draw();
+        if (order.every((k, j) => k === j)) {
+          el.classList.add("done"); msg.textContent = C.ok;
+          (el.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
+        } else msg.textContent = moves ? "Tippe zwei Streifen nacheinander an, um sie zu tauschen." : "";
+      };
+    };
+    setTimeout(() => view.querySelectorAll(".shred").forEach(initShred), 0);
 
     // Bleistift-Trick: leeres Blatt, Abdruck der Schrift (gespiegelt) erscheint beim Reiben
     const initRub = async el => {
