@@ -224,6 +224,7 @@
   .wdl .win button { border: 0; border-radius: 3px; background: #9b2226; color: #fff; font: 700 14px Georgia, serif; padding: 0 14px; }
   .wdl .wmsg { min-height: 1.3em; margin-top: 8px; font: 15px Georgia, serif; color: #2b2118; }
   .wdl .wleg { display: flex; justify-content: center; gap: 12px; font: 12px Georgia, serif; color: #6b5a44; margin: -4px 0 10px; } .wdl .wleg i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+  .wdl.w7 .wc { width: 36px; height: 40px; font-size: 20px; } .wdl.w7 .wrow { gap: 4px; }
   .wdl.shake .wrow.live.cur { animation: shake .4s; }
   /* Sternjagd (Akte 19): Großer Wagen -> Polarstern -> Kleiner Bär */
   .sjagd { margin: 14px -6px; padding: 12px; border-radius: 8px; background: radial-gradient(ellipse at 50% 30%, #18264a, #070b18 75%); color: #dfe6ff; text-align: center; }
@@ -2289,7 +2290,7 @@
   }
 
   // Entwicklermodus (nur mit gueltigem Vorschau-Code): Tage durchblaettern, Notizen pro Tag
-  const DEV = {"iv": "ss73ahY0sjj8NzTU", "ct": "lvEwc369UaGUIpXr1UuME95o5CFLplM56GexY3qeXDBiLCr8web3AYeZLbbvsM5P+yRO3AZMN1nk1LkRxwdzzHaHChleCgZ4dtQoXvxSeB4ezrbNbt19pkAsf1MyOiMbshiG0PraNn1/me5tbhpYYrHyjS+qEQZ9HAaDyCE80M7t2xV/NykL0+wG/PrmG3TlI1p9e1XdDE5PEJ/H+3Px88z0mRVgFEl/8rtWdnn58omySigguauK2dMy2Qq2yoNsMcbmOjZrh2ELp17wJBxxMWlKafFMGyUKvhHY3+hjRYEkRvRoEz9Pq7yQGHxLTFTqa7EyNI/g2Q0YuzDpJ66dBVTv6s464FEz9DkjAJnPhOA6qUhEnGsiSBa6q/hZOX8NLGAUiYpRTYgXezGgH6b71R/v6QVlzq9/dnzEY+tGwopmqMShMub7Z4W/PQ1tT9j5eSO8AV+Z+0z4+JCIDPLHHCyCNPYrPV9VJvzktrxR+/CfELTc1mDCN4GtQo5wC9eSOOhBo/xHRK5XbIrjpEIzb1wnQw274iHe+u1puN8/YY6SNE7sCKj5nezK9AVe1mu94Q/BrgeVSR0/CUZNZSuKoNpWhafPZQHu"};
+  const DEV = {"iv": "PAV8GvktAG8c8wwd", "ct": "wNaj+QyNTqOwF9OuPFuunya982QfhovW3omY60pPnbyg0OdwAVYM5BtQ5Ne7EYDmHCRJn/6RdBHm902bNFp4BJvwqwXMaOE6weDVN88MkPA4o86swtBF4osTr4fzovwioyJU42IhV8SXgw19fta1NsR6freXjawln3yyxeQOfNMYkRNql0Jz1jDngnAD53AnMiiq0Hsrcr41WREQIGDEEphLT3d4T6ttZ8VzI66At7wcwCwpJGjUz6/8g7Lkx5mt2jaApHEvcnYqaHzB3+5nbpizxBZe8ixj/0VJx+e7marASv0l6rUCSDNp70BRw7TdcSVnUzLFG0YJYXJYtdNNpYziCmaJN1VdWKSVW0N7nxTTg9E9tM+GRwJnH23807OieNnPr9oZDqDvwPQIdzRQNyCXy1PAYAxIVOMElAd0iZXgqQke6Mjha8QXheNoNgyj2FEapRarMl1d6sT6xuPtUQPR6xXkNzE4Pd8TM0WwR2UzJ9fzn6rOXbLb7rmfBoduxNBkoTCPMM7UIjfU4oL2za2nI6cO2iFUpUki5wY0RIldo++Wy1ioi2kL9Dgha9JC+PfOEPkg35P/5JVGNWKbFl0ZUriyXV7I"};
   async function devBar(pv, token) {
     let map;
     try {
