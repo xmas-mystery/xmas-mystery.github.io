@@ -1967,19 +1967,20 @@
     const initShred = el => {
       if (el._init) return; el._init = true;
       const C = b64json(el.dataset.cfg), box = el.querySelector(".sstrips"), msg = el.querySelector(".smsg2"), N = C.n;
-      let order = C.shuffle.slice(), sel = -1, moves = 0;
-      const draw = () => { box.innerHTML = order.map((k, i) => `<button type="button" class="sstrip${i === sel ? " sel" : ""}" data-i="${i}" style="aspect-ratio:${C.w / N}/${C.h}"><svg viewBox="${k * C.w / N} 0 ${C.w / N} ${C.h}">${C.svg}</svg></button>`).join(""); };
-      draw();
+      let order = C.shuffle.slice(), sel = -1, moves = 0; const rot = new Set(C.rot || []);
+      const draw = () => { box.innerHTML = order.map((k, i) => `<button type="button" class="sstrip${i === sel ? " sel" : ""}" data-i="${i}" style="aspect-ratio:${C.w / N}/${C.h}"><svg viewBox="${k * C.w / N} 0 ${C.w / N} ${C.h}"${rot.has(k) ? ' style="transform:rotate(180deg)"' : ""}>${C.svg}</svg></button>`).join(""); };
+      draw(); if (C.m0 != null) msg.textContent = C.m0;
       box.onclick = e => {
         const b = e.target.closest(".sstrip"); if (!b || el.classList.contains("done")) return; e.preventDefault();
         const i = +b.dataset.i;
         if (sel < 0) { sel = i; draw(); return; }
         if (sel !== i) { [order[sel], order[i]] = [order[i], order[sel]]; moves++; }
+        else if (C.rot) { const k = order[i]; rot.has(k) ? rot.delete(k) : rot.add(k); moves++; }
         sel = -1; draw();
-        if (order.every((k, j) => k === j)) {
+        if (order.every((k, j) => k === j) && !rot.size) {
           el.classList.add("done"); msg.textContent = C.ok;
           (el.dataset.unlock || "").split(",").filter(Boolean).forEach(id => { const u = document.getElementById(id); if (u) { u.style.display = "block"; u.classList.add("fade"); } });
-        } else msg.textContent = moves ? "Tippe zwei Streifen nacheinander an, um sie zu tauschen." : "";
+        } else msg.textContent = C.rot ? (order.every((k, j) => k === j) ? (C.mrot || "") : "") : (moves ? "Tippe zwei Streifen nacheinander an, um sie zu tauschen." : "");
       };
     };
     setTimeout(() => view.querySelectorAll(".shred").forEach(initShred), 0);
